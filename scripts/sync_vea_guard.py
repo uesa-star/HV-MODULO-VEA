@@ -108,36 +108,40 @@ def registrar_control(payload, contexto):
 
 def main():
     service = drive_service()
-    meta = service.files().get(fileId=FILE_ID, fields="id,name,mimeType,modifiedTime,size").execute()
+    meta = service.files().get(fileId=FILE_ID, fields="id,name,mimeType,modifiedTime,size,md5Checksum").execute()
     modified = meta.get("modifiedTime")
     if not modified:
         raise RuntimeError("Google Drive no devolvió modifiedTime.")
 
     row = leer_control()
     force_sync = os.environ.get("VEA_FORCE_SYNC", "").strip().lower() in {"1", "true", "yes"}
+    # Comparar también el contenido (md5 de Drive). Asi se detecta un Excel
+    # reemplazado aunque conserve la misma fecha de modificacion.
+    md5 = (meta.get("md5Checksum") or "").strip().lower() or None
     control_coincide = (
         row is not None
         and _instante(row.get("source_modified_time")) is not None
         and _instante(row.get("source_modified_time")) == _instante(modified)
+        and (md5 is None or (row.get("source_sha256") or "").strip().lower() == md5)
     )
     if (
         not force_sync
         and control_coincide
         and row.get("last_status") == "success"
     ):
-        print(f"VEA_SYNC_SKIP: sin cambios en Google Drive desde {modified}.")
+        print(f"VEA_SYNC_SKIP: sin cambios en Google Drive desde {modified} (md5 {md5 or 'no disponible'}).")
         return 0
     if force_sync:
         print("VEA_SYNC_FORCE: ejecución solicitada por cambio de lógica o despacho manual.")
 
-    print(f"VEA_SYNC_CHANGE: Drive modificado {modified}; ejecutando sincronización completa.")
+    print(f"VEA_SYNC_CHANGE: Drive modificado {modified} (md5 {md5 or 'no disponible'}); ejecutando sincronización completa.")
     from sync_vea import main as sync_main
     try:
         result = sync_main()
         registrar_control({
             "source_file_id": FILE_ID,
             "source_modified_time": modified,
-            "source_sha256": None,
+            "source_sha256": md5,
             "last_success_at": datetime.now(timezone.utc).isoformat(),
             "last_status": "success",
             "last_message": f"Sincronización automática OK: {meta.get('name', FILE_ID)}",
@@ -148,6 +152,7 @@ def main():
         registrar_control({
             "source_file_id": FILE_ID,
             "source_modified_time": modified,
+            "source_sha256": md5,
             "last_status": "error",
             "last_message": str(exc)[:1000],
             "updated_at": datetime.now(timezone.utc).isoformat(),
