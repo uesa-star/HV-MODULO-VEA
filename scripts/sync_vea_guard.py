@@ -35,6 +35,28 @@ def drive_service():
     )
     return build("drive", "v3", credentials=creds, cache_discovery=False)
 
+def _instante(valor):
+    """Normaliza una marca de tiempo de Drive o Supabase a datetime UTC.
+
+    Drive devuelve ``2026-12-01T16:02:05.492Z`` y PostgREST/Postgres entrega el
+    mismo instante como ``2026-12-01 16:02:05.492+00``. Comparar esas cadenas
+    nunca coincide y provoca una sincronización completa en cada ciclo; por eso
+    se comparan los instantes, no el texto.
+    """
+    if not valor:
+        return None
+    texto = str(valor).strip()
+    if texto.endswith("Z"):
+        texto = texto[:-1] + "+00:00"
+    texto = texto.replace(" ", "T", 1)
+    try:
+        fecha = datetime.fromisoformat(texto)
+    except ValueError:
+        return None
+    if fecha.tzinfo is None:
+        fecha = fecha.replace(tzinfo=timezone.utc)
+    return fecha.astimezone(timezone.utc)
+
 def leer_control():
     """Fila de control actual o None si la tabla no está disponible (fail-open)."""
     try:
@@ -54,10 +76,30 @@ def leer_control():
         return None
 
 def registrar_control(payload, contexto):
-    """Actualiza vea_sync_control sin bloquear el flujo si falla."""
+    """Actualiza (o crea) vea_sync_control sin bloquear el flujo si falla."""
     try:
-        update = sb("PATCH", "vea_sync_control", params={"id": "eq.1"}, data=json.dumps(payload))
+        update = sb(
+            "PATCH",
+            "vea_sync_control",
+            params={"id": "eq.1"},
+            data=json.dumps(payload),
+            headers={"Prefer": "return=representation"},
+        )
         update.raise_for_status()
+        filas = update.json() if update.content else []
+        if isinstance(filas, list) and not filas:
+            # La fila de control no existía: crearla para que el próximo ciclo
+            # pueda detectar que el Master no cambió y saltar la sincronización.
+            insert = sb(
+                "POST",
+                "vea_sync_control",
+                data=json.dumps([{"id": 1, **payload}]),
+                headers={"Prefer": "return=representation"},
+            )
+            insert.raise_for_status()
+            print(f"VEA_SYNC_CONTROL_{contexto}_CREADO")
+        else:
+            print(f"VEA_SYNC_CONTROL_{contexto}_OK")
     except Exception as exc:
         print(
             f"VEA_SYNC_CONTROL_{contexto}_NO_REGISTRADO: {exc}",
@@ -73,10 +115,14 @@ def main():
 
     row = leer_control()
     force_sync = os.environ.get("VEA_FORCE_SYNC", "").strip().lower() in {"1", "true", "yes"}
+    control_coincide = (
+        row is not None
+        and _instante(row.get("source_modified_time")) is not None
+        and _instante(row.get("source_modified_time")) == _instante(modified)
+    )
     if (
         not force_sync
-        and row is not None
-        and row.get("source_modified_time") == modified
+        and control_coincide
         and row.get("last_status") == "success"
     ):
         print(f"VEA_SYNC_SKIP: sin cambios en Google Drive desde {modified}.")
