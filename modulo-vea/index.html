@@ -26011,7 +26011,7 @@ window.admPresenciaCargar = admPresenciaCargar;
           }
           const totalPorAnio = {};
           years.forEach(y => { totalPorAnio[y] = 0; });
-          filtradas.forEach(r => { totalPorAnio[y] = (totalPorAnio[y] || 0) + (Number(r.total) || 0); });
+          filtradas.forEach(r => { totalPorAnio[r.anio] = (totalPorAnio[r.anio] || 0) + (Number(r.total) || 0); });
           const valsAnio = years.map(y => totalPorAnio[y] || 0);
           const maxAnio = Math.max(...valsAnio, 1);
           const colAnio = ['#60a5fa', '#22d3ee', '#3b82f6'];
