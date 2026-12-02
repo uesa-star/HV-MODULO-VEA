@@ -31,6 +31,8 @@ Fecha de protección: 2026-09-16
     <link rel="stylesheet" href="/vea-app.css?v=20261021" onerror="(function(){var s=document.createElement('script');s.src='https://cdn.tailwindcss.com';document.head.appendChild(s);})()">
     <!-- Chart.js para visualización científica de curvas y pirámides clínicas -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+
         <!-- SheetJS (XLSX) ya NO se carga al abrir el módulo: se descarga solo al
              importar un archivo (ver cargarLibreriaXLSXVea). -->
     <!-- Supabase: fuente remota; Excel/CSV permanece como respaldo manual -->
@@ -119,6 +121,7 @@ Fecha de protección: 2026-09-16
         }
         #contentDashboard,
         #contentCasos,
+        #contentArbovirosis,
         #contentCanal,
         #contentTabla,
         #contentHospitalizados,
@@ -381,8 +384,9 @@ Fecha de protección: 2026-09-16
         }
 
 
-        /* FASE 3.13 — aislamiento de pintura para Casos Individuales */
+        /* FASE 3.13 — aislamiento de pintura para módulos de análisis */
         #contentCasos,
+        #contentArbovirosis,
         #content-casos,
         [data-modulo="casos"],
         .casos-individuales {
@@ -422,7 +426,7 @@ Fecha de protección: 2026-09-16
             canvas { width: 100% !important; }
             #resumenAnualDatosAcumuladosV6B .vea-matriz-wrap { -webkit-overflow-scrolling: touch; }
             #resumenAnualDatosAcumuladosV6B .vea-matriz-tabla { min-width: 760px; }
-            #contentCasos { contain: content; }
+            #contentCasos, #contentArbovirosis { contain: content; }
 
             /* El menú lateral queda fuera del flujo y se abre sobre el contenido. */
             #veaSidebar {
@@ -937,7 +941,7 @@ Fecha de protección: 2026-09-16
  #contentDatos .da-years-menu{max-height:260px}
 }
 
-\n/* F4.55 — Selector multiaño de Acumulados igual a referencia */\n#contentDatos #btnAniosDatosAcumulados{\n  height:42px!important;min-height:42px!important;border-radius:8px!important;\n  padding:0 12px!important;background:#0f172a!important;color:#cbd5e1!important;\n  border:1px solid #26344b!important;font-size:12px!important;font-weight:700!important;\n}\n#contentDatos #btnAniosDatosAcumulados.is-open{border-color:#ef4444!important;}\n#contentDatos #aniosDatosAcumulados{\n  top:46px!important;padding:0 8px!important;background:#020817!important;\n  border:1px solid #172036!important;border-radius:8px!important;\n  max-height:274px!important;overflow-y:auto!important;scrollbar-width:thin;\n  scrollbar-color:#475569 #111827;\n}\n#contentDatos #aniosDatosAcumulados label{\n  box-sizing:border-box!important;display:flex!important;align-items:center!important;gap:12px!important;\n  min-height:37px!important;margin:0!important;padding:8px 10px!important;\n  background:transparent!important;border:0!important;border-bottom:1px solid #111c31!important;\n  border-radius:0!important;color:#f8fafc!important;font-size:12px!important;font-weight:800!important;\n}\n#contentDatos #aniosDatosAcumulados label:last-child{border-bottom:0!important;}\n#contentDatos #aniosDatosAcumulados input[type=checkbox]{\n  appearance:auto!important;width:16px!important;height:16px!important;min-width:16px!important;\n  margin:0!important;accent-color:#ff4d5a!important;cursor:pointer!important;\n}\n#contentDatos #aniosDatosAcumulados::-webkit-scrollbar{width:7px;}\n#contentDatos #aniosDatosAcumulados::-webkit-scrollbar-track{background:#111827;}\n#contentDatos #aniosDatosAcumulados::-webkit-scrollbar-thumb{background:#475569;border-radius:8px;}\n@media(max-width:767px){\n #contentDatos #aniosDatosAcumulados{position:absolute!important;left:0!important;right:0!important;width:100%!important;max-height:245px!important;}\n #contentDatos #aniosDatosAcumulados label{min-height:42px!important;font-size:13px!important;}\n}\n
+/* F4.55 - Selector multianio de Acumulados (reparado) */ #contentDatos #btnDropdownAniosDatosAcumulados{height:40px;min-height:40px;border-radius:8px;background:#0f172a;color:#cbd5e1;border:1px solid #26344b;font-size:12px;font-weight:700} #contentDatos #dropdownAniosDatosAcumulados{background:#020817;border:1px solid #172036;border-radius:8px;max-height:26rem;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#475569 #111827} #contentDatos #dropdownAniosDatosAcumulados label{min-height:38px;font-size:12px;font-weight:800;color:#f8fafc} #contentDatos #dropdownAniosDatosAcumulados input[type=checkbox]{width:16px;height:16px;min-width:16px;accent-color:#ff4d5a;cursor:pointer}
 /* F4.56 — Acumulados usa el componente visual REAL de Vigilancia */
 #contentDatos #filtrosDatosAcumuladosReferencia{overflow:visible!important}
 #contentDatos #dropdownAniosDatosAcumulados{scrollbar-width:thin;scrollbar-color:#475569 #111827}
@@ -1387,24 +1391,24 @@ html[data-vea-theme="light"] #bandaSituacionCompleta [class~="text-white"]{color
 html[data-vea-theme="light"] #bandaInfoBtn{background:rgba(255,255,255,.7)!important;border-color:currentColor!important;color:inherit!important}
 html[data-vea-theme="light"] canvas{filter:saturate(1.06) contrast(1.02)}
 /* F4.73 — Cobertura uniforme del tema claro para módulos 01–07 y contenido dinámico. */
-html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentSoat,#contentVih,#contentTbc,#contentIass){color:#0f172a!important}
-html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentSoat,#contentVih,#contentTbc,#contentIass) [class*="bg-slate-800"]{background:#e8eef6!important}
-html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentSoat,#contentVih,#contentTbc,#contentIass) [class*="bg-blue-950"]{background:#eff6ff!important}
-html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentSoat,#contentVih,#contentTbc,#contentIass) [class*="bg-cyan-950"]{background:#ecfeff!important}
-html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentSoat,#contentVih,#contentTbc,#contentIass) [class*="bg-emerald-950"]{background:#ecfdf5!important}
-html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentSoat,#contentVih,#contentTbc,#contentIass) [class*="bg-amber-950"]{background:#fffbeb!important}
-html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentSoat,#contentVih,#contentTbc,#contentIass) [class*="bg-red-950"],
-html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentSoat,#contentVih,#contentTbc,#contentIass) [class*="bg-rose-950"]{background:#fff1f2!important}
-html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentSoat,#contentVih,#contentTbc,#contentIass) [class*="divide-slate"]>*+*{border-color:#d7e0eb!important}
-html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentSoat,#contentVih,#contentTbc,#contentIass) [class*="rounded-xl"][class*="border"]:not(button):not(select):not(input),
-html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentSoat,#contentVih,#contentTbc,#contentIass) [class*="rounded-2xl"][class*="border"]:not(button):not(select):not(input){border-color:#d2ddea!important;box-shadow:0 4px 14px rgba(15,23,42,.055)}
-html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentSoat,#contentVih,#contentTbc,#contentIass) table thead,
-html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentSoat,#contentVih,#contentTbc,#contentIass) table tfoot{background:#e8eef6!important;color:#0f172a!important}
-html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentSoat,#contentVih,#contentTbc,#contentIass) table tbody tr{border-color:#d7e0eb!important}
-html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentSoat,#contentVih,#contentTbc,#contentIass) select,
-html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentSoat,#contentVih,#contentTbc,#contentIass) input{background:#f8fafc!important;border-color:#b9c8d9!important;color:#0f172a!important}
-html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentSoat,#contentVih,#contentTbc,#contentIass) ::placeholder{color:#64748b!important}
-html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentSoat,#contentVih,#contentTbc,#contentIass) [role="tooltip"]{background:#ffffff!important;border-color:#cbd8e6!important;color:#0f172a!important}
+html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentArbovirosis,#contentSoat,#contentVih,#contentTbc,#contentIass){color:#0f172a!important}
+html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentArbovirosis,#contentSoat,#contentVih,#contentTbc,#contentIass) [class*="bg-slate-800"]{background:#e8eef6!important}
+html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentArbovirosis,#contentSoat,#contentVih,#contentTbc,#contentIass) [class*="bg-blue-950"]{background:#eff6ff!important}
+html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentArbovirosis,#contentSoat,#contentVih,#contentTbc,#contentIass) [class*="bg-cyan-950"]{background:#ecfeff!important}
+html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentArbovirosis,#contentSoat,#contentVih,#contentTbc,#contentIass) [class*="bg-emerald-950"]{background:#ecfdf5!important}
+html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentArbovirosis,#contentSoat,#contentVih,#contentTbc,#contentIass) [class*="bg-amber-950"]{background:#fffbeb!important}
+html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentArbovirosis,#contentSoat,#contentVih,#contentTbc,#contentIass) [class*="bg-red-950"],
+html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentArbovirosis,#contentSoat,#contentVih,#contentTbc,#contentIass) [class*="bg-rose-950"]{background:#fff1f2!important}
+html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentArbovirosis,#contentSoat,#contentVih,#contentTbc,#contentIass) [class*="divide-slate"]>*+*{border-color:#d7e0eb!important}
+html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentArbovirosis,#contentSoat,#contentVih,#contentTbc,#contentIass) [class*="rounded-xl"][class*="border"]:not(button):not(select):not(input),
+html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentArbovirosis,#contentSoat,#contentVih,#contentTbc,#contentIass) [class*="rounded-2xl"][class*="border"]:not(button):not(select):not(input){border-color:#d2ddea!important;box-shadow:0 4px 14px rgba(15,23,42,.055)}
+html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentArbovirosis,#contentSoat,#contentVih,#contentTbc,#contentIass) table thead,
+html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentArbovirosis,#contentSoat,#contentVih,#contentTbc,#contentIass) table tfoot{background:#e8eef6!important;color:#0f172a!important}
+html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentArbovirosis,#contentSoat,#contentVih,#contentTbc,#contentIass) table tbody tr{border-color:#d7e0eb!important}
+html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentArbovirosis,#contentSoat,#contentVih,#contentTbc,#contentIass) select,
+html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentArbovirosis,#contentSoat,#contentVih,#contentTbc,#contentIass) input{background:#f8fafc!important;border-color:#b9c8d9!important;color:#0f172a!important}
+html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentArbovirosis,#contentSoat,#contentVih,#contentTbc,#contentIass) ::placeholder{color:#64748b!important}
+html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentArbovirosis,#contentSoat,#contentVih,#contentTbc,#contentIass) [role="tooltip"]{background:#ffffff!important;border-color:#cbd8e6!important;color:#0f172a!important}
 /* F4.91 — Canal Endémico legible en ambos temas, sin superficies blancas fundidas. */
 #canalPanelCompartido{background:#020817;border-color:#23324a;box-shadow:0 10px 28px rgba(2,8,23,.22)}
 #canalGraficoSuperficie{padding:14px;border:1px solid #22314a;border-radius:14px;background:#071225}
@@ -1596,7 +1600,7 @@ html[data-vea-theme="light"] .vea-alerta-fuente-visible{background:#ecfeff;borde
       @media (max-width: 1023px) {
         html, body { max-width: 100%; overflow-x: hidden; }
         #veaAppShell > main { width: 100% !important; max-width: 100% !important; padding-left: .75rem !important; padding-right: .75rem !important; }
-        #contentDashboard,#contentDatos,#contentCasos,#contentCanal,#contentTabla,#contentHospitalizados,#contentSoat,#contentVih,#contentTbc,#contentIass,#contentConfiguracion { min-width: 0 !important; max-width: 100% !important; }
+        #contentDashboard,#contentDatos,#contentCasos,#contentArbovirosis,#contentCanal,#contentTabla,#contentHospitalizados,#contentSoat,#contentVih,#contentTbc,#contentIass,#contentConfiguracion { min-width: 0 !important; max-width: 100% !important; }
         #resumenAnualDatosAcumuladosV6B,#panelCabeceraDatosAcumuladosV6B { width: 100% !important; max-width: 100% !important; margin-left: 0 !important; margin-right: 0 !important; transform: none !important; }
         canvas { max-width: 100% !important; }
         [class*="grid-cols-5"],[class*="grid-cols-4"],[class*="grid-cols-3"] { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
@@ -1632,26 +1636,26 @@ div:has(> :is(#txtVeaEdadAnioActivo,#ciGraficoEdadAnio,#txtHospGrafEdadesAnios))
 html[data-vea-theme="light"] :is(#txtVeaEdadAnioActivo,#ciGraficoEdadAnio,#txtHospGrafEdadesAnios){color:#0f172a!important}
 html[data-vea-theme="dark"] :is(#txtVeaEdadAnioActivo,#ciGraficoEdadAnio,#txtHospGrafEdadesAnios){color:#f8fafc!important}
 /* Tarjetas de gráficos: mismo layout, contraste consistente */
-html[data-vea-theme="dark"] main :is(#contentDashboard,#contentHospitalizados,#contentCasos,#contentSoat,#contentDatos,#contentVih,#contentTbc,#contentIass) :is(div,article).rounded-2xl:has(canvas){
+html[data-vea-theme="dark"] main :is(#contentDashboard,#contentHospitalizados,#contentCasos,#contentArbovirosis,#contentSoat,#contentDatos,#contentVih,#contentTbc,#contentIass) :is(div,article).rounded-2xl:has(canvas){
   background:linear-gradient(180deg,#071b33 0%,#061629 100%)!important;border-color:#1f5b91!important;border-top:4px solid #2f6df6!important;
 }
-html[data-vea-theme="light"] main :is(#contentDashboard,#contentHospitalizados,#contentCasos,#contentSoat,#contentDatos,#contentVih,#contentTbc,#contentIass) :is(div,article).rounded-2xl:has(canvas){
+html[data-vea-theme="light"] main :is(#contentDashboard,#contentHospitalizados,#contentCasos,#contentArbovirosis,#contentSoat,#contentDatos,#contentVih,#contentTbc,#contentIass) :is(div,article).rounded-2xl:has(canvas){
   background:#fff!important;border-color:#cbd8e6!important;border-top:4px solid #2f6df6!important;
 }
-html[data-vea-theme="dark"] main :is(#contentDashboard,#contentHospitalizados,#contentCasos,#contentSoat,#contentDatos,#contentVih,#contentTbc,#contentIass) :is(div,article).rounded-2xl:has(canvas) :is(h3,h4){color:#f8fafc!important}
-html[data-vea-theme="light"] main :is(#contentDashboard,#contentHospitalizados,#contentCasos,#contentSoat,#contentDatos,#contentVih,#contentTbc,#contentIass) :is(div,article).rounded-2xl:has(canvas) :is(h3,h4){color:#0f172a!important}
+html[data-vea-theme="dark"] main :is(#contentDashboard,#contentHospitalizados,#contentCasos,#contentArbovirosis,#contentSoat,#contentDatos,#contentVih,#contentTbc,#contentIass) :is(div,article).rounded-2xl:has(canvas) :is(h3,h4){color:#f8fafc!important}
+html[data-vea-theme="light"] main :is(#contentDashboard,#contentHospitalizados,#contentCasos,#contentArbovirosis,#contentSoat,#contentDatos,#contentVih,#contentTbc,#contentIass) :is(div,article).rounded-2xl:has(canvas) :is(h3,h4){color:#0f172a!important}
 </style>
 <style id="vea-reparacion-boletin-layout-20260915">
 /* VEA_REPARACION_BOLETIN_LAYOUT_20260915 — estabilización de presentación */
 html,body{width:100%;max-width:100%;overflow-x:hidden}
 #veaAppShell{width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow-x:clip}
 #veaAppShell>main{box-sizing:border-box;width:100%;max-width:96rem!important;min-width:0;margin-left:auto!important;margin-right:auto!important}
-#veaAppShell>main>:is(#contentDashboard,#contentCasos,#contentCanal,#contentTabla,#contentHospitalizados,#contentSoat,#contentVih,#contentTbc,#contentIass,#contentConfiguracion,#contentDatos){box-sizing:border-box;width:100%;max-width:none;min-width:0;margin-left:0;margin-right:0}
+#veaAppShell>main>:is(#contentDashboard,#contentCasos,#contentArbovirosis,#contentCanal,#contentTabla,#contentHospitalizados,#contentSoat,#contentVih,#contentTbc,#contentIass,#contentConfiguracion,#contentDatos){box-sizing:border-box;width:100%;max-width:none;min-width:0;margin-left:0;margin-right:0}
 #contentConfiguracion{overflow-x:hidden}
 #contentConfiguracion>*{box-sizing:border-box;max-width:100%}
 @media(max-width:767px){
  #veaAppShell>main{width:100%!important;max-width:100%!important;padding-left:0!important;padding-right:0!important}
- #veaAppShell>main>:is(#contentDashboard,#contentCasos,#contentCanal,#contentTabla,#contentHospitalizados,#contentSoat,#contentVih,#contentTbc,#contentIass,#contentConfiguracion,#contentDatos){width:100%!important;max-width:100%!important}
+ #veaAppShell>main>:is(#contentDashboard,#contentCasos,#contentArbovirosis,#contentCanal,#contentTabla,#contentHospitalizados,#contentSoat,#contentVih,#contentTbc,#contentIass,#contentConfiguracion,#contentDatos){width:100%!important;max-width:100%!important}
 }
 </style>
 <!-- VEA_REPARACION_BOLETIN_LAYOUT_20260915 -->
@@ -1742,13 +1746,20 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
     }
   }
   @media (max-width: 1023px) {
-    #veaAppShell { display: block; }
-    #veaAppShell > main { width: 100%; }
     .vea-kpis-regulares {
       display: grid !important;
       grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
       gap: .75rem !important;
     }
+  }
+  @media (min-width: 768px) and (max-width: 1023px) {
+    #veaAppShell { display: flex !important; }
+    #veaAppShell > main { width: auto !important; flex: 1 1 auto !important; min-width: 0 !important; }
+    #veaSidebar { width: 15rem !important; }
+  }
+  @media (max-width: 767px) {
+    #veaAppShell { display: block !important; }
+    #veaAppShell > main { width: 100% !important; }
   }
   @media (max-width: 640px) {
     .vea-kpis-regulares { grid-template-columns: minmax(0, 1fr) !important; }
@@ -1841,6 +1852,314 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
             }
         </style>
 
+    <!-- VEA_HEADER_MOVIL_COMPACTO_20261119 -->
+    <style id="vea-header-movil-compacto-20261119">
+      @media (max-width: 767px) {
+        header { padding: .25rem .55rem !important; }
+        header > div { align-items: stretch !important; gap: .25rem !important; }
+
+        header > div > div:first-child {
+          width: auto !important;
+          max-width: calc(100% - 9rem) !important;
+          min-width: 0 !important;
+          gap: .4rem !important;
+        }
+        header > div > div:first-child > div:nth-child(2) { min-width: 0 !important; overflow: hidden !important; }
+        #headerIconContainer {
+          width: 1.5rem !important;
+          height: 1.5rem !important;
+          padding: .2rem !important;
+          border-radius: .5rem !important;
+          flex: 0 0 auto !important;
+          display: flex !important;
+          align-items: center !important;
+          justify-content: center !important;
+        }
+        #headerIconContainer svg { width: 1rem !important; height: 1rem !important; }
+        #txtHospitalBranding {
+          font-size: .68rem !important;
+          line-height: 1.05 !important;
+          letter-spacing: .02em !important;
+          white-space: nowrap !important;
+          overflow: hidden !important;
+          text-overflow: ellipsis !important;
+        }
+        header > div > div:first-child h2 {
+          display: none !important;
+          font-size: .55rem !important;
+          line-height: 1.05 !important;
+          margin-top: .05rem !important;
+          white-space: nowrap !important;
+          overflow: hidden !important;
+          text-overflow: ellipsis !important;
+        }
+        #badgeVersion { display: none !important; }
+
+        #btnMenuMovilVea {
+          width: auto !important;
+          max-width: 9rem !important;
+          min-height: 1.75rem !important;
+          height: 1.75rem !important;
+          padding: .2rem .45rem !important;
+          font-size: .58rem !important;
+          gap: .35rem !important;
+          white-space: nowrap !important;
+          align-self: center !important;
+        }
+        #btnMenuMovilVea svg { width: .9rem !important; height: .9rem !important; }
+        #btnMenuMovilVea span { overflow: hidden !important; text-overflow: ellipsis !important; }
+
+        header > div > div:last-child { width: 100% !important; gap: .25rem !important; }
+        #veaUtilidadesTop {
+          width: 100% !important;
+          flex-wrap: nowrap !important;
+          justify-content: flex-start !important;
+          gap: .25rem !important;
+        }
+        header #veaSesionBox:not(.hidden) {
+          width: auto !important;
+          min-width: 0 !important;
+          flex: 1 1 auto !important;
+          margin: 0 !important;
+          padding: .15rem .35rem !important;
+          gap: .25rem !important;
+          border-radius: .45rem !important;
+          justify-content: flex-start !important;
+        }
+        #veaSesionBox > div.min-w-0 {
+          display: flex !important;
+          align-items: baseline !important;
+          gap: .25rem !important;
+          min-width: 0 !important;
+          overflow: hidden !important;
+        }
+        #veaSesionBox .min-w-0 > div:first-child {
+          font-size: .5rem !important;
+          letter-spacing: .04em !important;
+          white-space: nowrap !important;
+        }
+        #veaSesionCorreo {
+          font-size: .58rem !important;
+          white-space: nowrap !important;
+          max-width: 8rem !important;
+        }
+        #veaAccesoAdm { padding: .15rem .3rem !important; font-size: .5rem !important; }
+        #veaBtnSalirTop {
+          width: auto !important;
+          min-height: 1.55rem !important;
+          height: 1.55rem !important;
+          padding: .15rem .4rem !important;
+          font-size: .53rem !important;
+          gap: .2rem !important;
+          flex: 0 0 auto !important;
+        }
+        #veaBtnSalirTop svg { width: .7rem !important; height: .7rem !important; }
+        #btnTemaVea { flex: 0 0 auto !important; transform: scale(.8); transform-origin: right center; }
+
+        #veaIndicadorCargaMaster {
+          display: none !important;
+          padding: .12rem 0 !important;
+          border-top-width: 1px !important;
+          min-height: 1rem !important;
+        }
+        #veaIndicadorCargaMaster .vea-carga-titulo,
+        #veaIndicadorCargaMaster .vea-carga-separador,
+        #veaIndicadorCargaMaster .vea-carga-fecha { font-size: .5rem !important; }
+
+        #selectorEventosVea {
+          display: flex !important;
+          flex-wrap: nowrap !important;
+          overflow-x: auto !important;
+          gap: .2rem !important;
+          padding: .1rem !important;
+          min-height: 0 !important;
+        }
+        #selectorEventosVea > button,
+        #selectorEventosVea > div {
+          flex: 0 0 auto !important;
+          width: auto !important;
+          max-width: none !important;
+          min-height: 1.35rem !important;
+          height: 1.35rem !important;
+          padding: .1rem .3rem !important;
+          font-size: .53rem !important;
+          gap: .15rem !important;
+        }
+        #selectorEventosVea svg { width: .7rem !important; height: .7rem !important; }
+        #selectorEventosVea > div > button { padding: .1rem .2rem !important; }
+
+        /* El contenido.previo a los KPI se compacta sin quitar controles. */
+        #carruselAlertasVea {
+          padding: .2rem .4rem !important;
+          gap: .2rem !important;
+          min-height: 0 !important;
+        }
+        #carruselAlertasVea .vea-alerta-viewport { min-height: 1rem !important; font-size: .58rem !important; }
+        #carruselAlertasVea .vea-alertas-controles {
+          min-height: 1.25rem !important;
+          font-size: .5rem !important;
+          gap: .35rem !important;
+        }
+        #carruselAlertasVea .vea-alertas-controles > :not(button) { display: none !important; }
+
+        #bandaSituacionCompleta {
+          padding: .3rem .5rem !important;
+          gap: .35rem !important;
+          min-height: 0 !important;
+          border-radius: .6rem !important;
+        }
+        #bandaSituacionCompleta > div:first-child {
+          height: 1rem !important;
+          min-height: 1rem !important;
+          font-size: .55rem !important;
+          line-height: 1 !important;
+        }
+        #bandaSituacionCompleta > div:last-child {
+          margin-left: 0 !important;
+          height: 1.15rem !important;
+          min-height: 1.15rem !important;
+          font-size: .5rem !important;
+          line-height: 1.05 !important;
+          overflow: hidden !important;
+        }
+        #bandaSituacionCompleta > div:last-child p { font-size: .5rem !important; line-height: 1.05 !important; }
+
+        #filtrosVigilancia {
+          padding: .55rem !important;
+          border-radius: .6rem !important;
+        }
+        #identidadVigilanciaFiltros {
+          margin-bottom: .35rem !important;
+          padding-bottom: .3rem !important;
+          border-bottom-width: 1px !important;
+        }
+        #bandaModuloKickerVea,
+        #bandaDescripcionEventoVea { display: none !important; }
+        #bandaModuloEventoVea {
+          margin-top: 0 !important;
+          font-size: .8rem !important;
+          line-height: 1.1 !important;
+        }
+        #filtrosVigilancia > div:nth-child(2) {
+          margin-bottom: .35rem !important;
+          gap: .35rem !important;
+        }
+        #filtrosVigilancia > div:nth-child(2) svg { width: 1rem !important; height: 1rem !important; }
+        #filtrosVigilancia > div:nth-child(2) h2 { font-size: .7rem !important; }
+        #filtrosVigilancia > div:nth-child(2) p { display: none !important; }
+        #filtrosVigilancia .vea-filtros-dashboard-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+          gap: .35rem !important;
+        }
+        #filtrosVigilancia .vea-filtros-dashboard-grid > div { min-height: 0 !important; }
+        #filtrosVigilancia .vea-filtros-dashboard-grid label {
+          font-size: .52rem !important;
+          line-height: 1 !important;
+          margin-bottom: .2rem !important;
+        }
+        #filtrosVigilancia .vea-filtros-dashboard-grid label[aria-hidden="true"] { display: none !important; }
+        #filtrosVigilancia .vea-filtros-dashboard-grid select,
+        #filtrosVigilancia .vea-filtros-dashboard-grid #btnDropdownAnios {
+          height: 1.75rem !important;
+          min-height: 1.75rem !important;
+          padding-top: 0 !important;
+          padding-bottom: 0 !important;
+          font-size: .58rem !important;
+        }
+        #filtrosVigilancia .vea-filtros-dashboard-grid > div:last-child {
+          display: grid !important;
+          grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+          height: 1.75rem !important;
+          min-height: 1.75rem !important;
+          gap: .25rem !important;
+        }
+        #filtrosVigilancia .vea-filtros-dashboard-grid > div:last-child > button {
+          height: 1.75rem !important;
+          min-height: 1.75rem !important;
+          font-size: .52rem !important;
+          padding-left: .25rem !important;
+          padding-right: .25rem !important;
+        }
+      }
+    </style>
+
+    <style id="vea-arbovirosis-menu-led-20261119">
+      @keyframes vea-led-latido {
+        0%, 100% { opacity: .35; transform: scale(.85); box-shadow: 0 0 0 0 rgba(163,230,53,.0); }
+        50% { opacity: 1; transform: scale(1); box-shadow: 0 0 6px 2px rgba(163,230,53,.55); }
+      }
+      #btnTabArbovirosis .vea-led-latente {
+        background-color: #a3e635;
+        animation: vea-led-latido 1.8s ease-in-out infinite;
+      }
+    </style>
+
+    <style id="vea-movil-cuadros-alineados-20261119">
+      /* Alineación final en celular: mismos márgenes, cuadrícula pareja y sin texto cortado. */
+      @media (max-width: 767px) {
+        html body #bandaSituacionCompleta { align-items: stretch !important; }
+        html body #bandaSituacionCompleta > div {
+          width: 100% !important;
+          max-width: 100% !important;
+          margin-left: 0 !important;
+          margin-right: 0 !important;
+          align-self: stretch !important;
+          text-align: left !important;
+        }
+        html body #bandaSituacionCompleta > div:first-child {
+          white-space: normal !important;
+          overflow-wrap: anywhere !important;
+        }
+      }
+      @media (max-width: 480px) {
+        html body #filtrosVigilancia .vea-filtros-dashboard-grid {
+          grid-template-columns: minmax(0, 1fr) !important;
+          gap: .5rem !important;
+        }
+        html body #filtrosVigilancia .vea-filtros-dashboard-grid > div {
+          width: 100% !important;
+          min-height: 2.35rem !important;
+        }
+        html body #filtrosVigilancia .vea-filtros-dashboard-grid > div:last-child {
+          grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+          width: 100% !important;
+          height: auto !important;
+          min-height: 1.75rem !important;
+        }
+      }
+      @media (min-width: 361px) and (max-width: 767px) {
+        html body #veaAppShell main #contentDashboard .vea-kpis-regulares {
+          grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+          gap: .5rem !important;
+        }
+        html body #veaAppShell main #contentDashboard .vea-kpis-regulares > div {
+          padding: .55rem !important;
+          height: 112px !important;
+          min-height: 112px !important;
+          overflow: hidden !important;
+        }
+        html body #veaAppShell main #contentDashboard .vea-kpis-regulares .flex.items-start.justify-between > p {
+          white-space: normal !important;
+          font-size: .5rem !important;
+          line-height: 1.15 !important;
+          letter-spacing: .02em !important;
+          padding-right: 0 !important;
+        }
+        html body #veaAppShell main #contentDashboard .vea-kpis-regulares .vea-kpi-icon-shell {
+          width: 1.35rem !important;
+          height: 1.35rem !important;
+          border-radius: .4rem !important;
+        }
+        html body #veaAppShell main #contentDashboard .vea-kpis-regulares .vea-kpi-icon-shell svg {
+          width: .85rem !important;
+          height: .85rem !important;
+        }
+        html body #veaAppShell main #contentDashboard .vea-kpis-regulares h3 {
+          font-size: 1.15rem !important;
+        }
+      }
+    </style>
+
 </head>
 <body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col relative">
 
@@ -1902,14 +2221,24 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
   .admMod.on { border-color: var(--c, #22d3ee); color: #e2e8f0; background: rgba(34, 211, 238, .10); }
   .admMod:hover { border-color: var(--c, #22d3ee); }
             </style>
-            <div id="veaSesionBox" class="hidden w-full xl:w-auto xl:self-start mb-1 rounded-xl border border-slate-700 bg-slate-900/80 px-3 py-2">
-                <div class="min-w-0">
-                    <div class="text-[9px] font-black uppercase tracking-widest text-slate-500">Sesión activa</div>
-                    <div id="veaSesionCorreo" class="text-[11px] font-bold text-cyan-300 truncate">—</div>
+            <div id="veaUtilidadesTop" class="w-full flex flex-wrap items-center justify-end gap-2">
+                <div id="veaSesionBox" class="hidden w-full xl:w-auto xl:self-start mb-1 rounded-xl border border-slate-700 bg-slate-900/80 px-3 py-2">
+                    <div class="min-w-0">
+                        <div class="text-[9px] font-black uppercase tracking-widest text-slate-500">Sesión activa</div>
+                        <div id="veaSesionCorreo" class="text-[11px] font-bold text-cyan-300 truncate">—</div>
+                    </div>
+                    <button id="veaBtnMiClave" type="button" onclick="location.href='/login.html?cambiar=1'" class="hidden shrink-0 rounded-lg border border-slate-700 text-slate-400 hover:text-white hover:bg-slate-800 px-3 py-1.5 text-[10px] font-black transition-all">Mi contraseña</button>
+                    <button id="veaAccesoAdm" type="button" onclick="veaMostrarAdm()" title="Acceso restringido de administración" class="relative hidden shrink-0 rounded-lg border border-slate-800 text-slate-600 hover:text-slate-300 hover:bg-slate-800 px-2 py-1.5 text-[10px] font-black transition-all">ADM<span id="veaAdmGlobo" class="hidden absolute -top-2 -right-2 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-black text-white shadow-md">0</span><span id="veaAdmGloboAccesos" class="hidden absolute -top-2 -left-2 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-cyan-400 px-1 text-[9px] font-black text-slate-900 shadow-md">0</span></button>
                 </div>
-                <button id="veaBtnMiClave" type="button" onclick="location.href='/login.html?cambiar=1'" class="hidden shrink-0 rounded-lg border border-slate-700 text-slate-400 hover:text-white hover:bg-slate-800 px-3 py-1.5 text-[10px] font-black transition-all">Mi contraseña</button>
-                <button id="veaAccesoAdm" type="button" onclick="veaMostrarAdm()" title="Acceso restringido de administración" class="relative hidden shrink-0 rounded-lg border border-slate-800 text-slate-600 hover:text-slate-300 hover:bg-slate-800 px-2 py-1.5 text-[10px] font-black transition-all">ADM<span id="veaAdmGlobo" class="hidden absolute -top-2 -right-2 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-black text-white shadow-md">0</span><span id="veaAdmGloboAccesos" class="hidden absolute -top-2 -left-2 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-cyan-400 px-1 text-[9px] font-black text-slate-900 shadow-md">0</span></button>
-                <button type="button" onclick="veaSalirVea()" class="shrink-0 rounded-lg border border-slate-700 text-slate-400 hover:text-white hover:bg-slate-800 px-3 py-1.5 text-[10px] font-black transition-all">Cerrar sesión</button>
+                <button id="veaBtnSalirTop" type="button" onclick="veaSalirVea()" title="Cerrar sesión" class="hidden w-full xl:w-auto shrink-0 inline-flex items-center justify-center gap-2 rounded-xl border border-red-500/40 bg-red-500/10 hover:bg-red-500/20 text-red-300 hover:text-red-200 px-4 py-2 text-[11px] font-black transition-all">
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                    <span>Cerrar sesión</span>
+                </button>
+                <button id="btnTemaVea" type="button" role="switch" aria-checked="false" onclick="alternarTemaVeaF469()" class="vea-theme-switch flex-none text-xs font-extrabold" title="Cambiar apariencia" aria-label="Activar modo claro">
+                    <span class="vea-theme-switch-icon vea-theme-switch-icon-dark" aria-hidden="true">🌙</span>
+                    <span class="vea-theme-switch-track" aria-hidden="true"><span class="vea-theme-switch-knob"></span></span>
+                    <span class="vea-theme-switch-icon vea-theme-switch-icon-light" aria-hidden="true">☀️</span>
+                </button>
             </div>
 
             <!-- VEA · Usuario sin módulos asignados -->
@@ -1957,11 +2286,6 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
                 <button id="btnBoletinSEVea" type="button" onclick="abrirSelectorBoletinVea()" class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs font-extrabold transition-all text-emerald-300 border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 hover:text-emerald-200" title="Seleccionar año y semana epidemiológica del boletín">
                     <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M6 3h9l3 3v15H6z"/><path stroke-linecap="round" stroke-linejoin="round" d="M14 3v4h4M9 11h6M9 15h6"/></svg>
                     <span id="textoBtnBoletinSEVea" class="whitespace-nowrap">Boletín S.E.</span>
-                </button>
-                <button id="btnTemaVea" type="button" role="switch" aria-checked="false" onclick="alternarTemaVeaF469()" class="vea-theme-switch flex-none text-xs font-extrabold" title="Cambiar entre modo claro y oscuro" aria-label="Activar modo claro">
-                    <span class="vea-theme-switch-icon vea-theme-switch-icon-dark" aria-hidden="true">🌙</span>
-                    <span class="vea-theme-switch-track" aria-hidden="true"><span class="vea-theme-switch-knob"></span></span>
-                    <span class="vea-theme-switch-icon vea-theme-switch-icon-light" aria-hidden="true">☀️</span>
                 </button>
             </div>
             </div>
@@ -2094,6 +2418,13 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
                     <button onclick="cambiarTab('casos')" id="btnTabCasos" data-vea-tab="casos" class="vea-menu-item vea-menu-item-inactive w-full flex items-center gap-3 px-3 py-2 rounded-xl border text-left text-xs font-bold transition-all">
                         <span class="w-6 h-6 flex items-center justify-center shrink-0 text-violet-300" aria-hidden="true"><svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 19h5v-1a4 4 0 0 0-4-4h-1M8 19H3v-1a4 4 0 0 1 4-4h1m4-1a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm5-6a3 3 0 1 1 0 6m-12-6a3 3 0 1 0 0 6"/></svg></span><span class="vea-menu-label truncate">Casos Individuales</span>
                     </button>
+                    <button onclick="cambiarTab('arbovirosis')" id="btnTabArbovirosis" data-vea-tab="arbovirosis" class="vea-menu-item vea-menu-item-inactive w-full flex items-center gap-3 px-3 py-2 rounded-xl border text-left text-xs font-bold transition-all">
+                        <span class="relative w-6 h-6 flex items-center justify-center shrink-0 text-lime-300" aria-hidden="true">
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21s7-4.35 7-10a7 7 0 10-14 0c0 5.65 7 10 7 10z"/><circle cx="12" cy="11" r="2.5"/></svg>
+                            <span class="vea-led-latente absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-lime-400"></span>
+                        </span>
+                        <span class="vea-menu-label truncate">Arbovirosis</span>
+                    </button>
                     <button onclick="cambiarTab('datos')" id="btnTabDatos" data-vea-tab="datos" class="vea-menu-item vea-menu-item-inactive w-full flex items-center gap-3 px-3 py-2 rounded-xl border text-left text-xs font-bold transition-all">
                         <span class="w-6 h-6 flex items-center justify-center shrink-0 text-emerald-300" aria-hidden="true"><svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 19V5m0 14h16M8 16v-4m4 4V8m4 8V5m4 11v-7"/></svg></span><span class="vea-menu-label truncate">Datos Acumulados</span>
                     </button>
@@ -2121,9 +2452,6 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
                     <div id="admSubMenu" class="hidden mt-1 ml-4 pl-3 border-l-2 border-red-500/30 space-y-1">
                         <button type="button" data-adm-seccion="general" onclick="admIrSeccion('general')" class="vea-menu-item vea-menu-item-active w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg border text-left text-[11px] font-bold transition-all">
                             <span class="w-5 text-center shrink-0" aria-hidden="true">🏠</span><span class="vea-menu-label truncate">General</span>
-                        </button>
-                        <button type="button" data-adm-seccion="boletin" onclick="admIrSeccion('boletin')" class="vea-menu-item vea-menu-item-inactive w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg border text-left text-[11px] font-bold transition-all">
-                            <span class="w-5 text-center shrink-0" aria-hidden="true">📰</span><span class="vea-menu-label truncate">Boletín</span>
                         </button>
                         <button type="button" data-adm-seccion="usuarios" onclick="admIrSeccion('usuarios')" class="vea-menu-item vea-menu-item-inactive w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg border text-left text-[11px] font-bold transition-all">
                             <span class="w-5 text-center shrink-0" aria-hidden="true">👤</span><span class="vea-menu-label truncate">Usuarios</span>
@@ -2521,7 +2849,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
                 </svg>
             </button>
             <div id="dropdownAniosDatosAcumulados"
-                 class="absolute left-0 right-0 mt-1.5 bg-slate-950 border border-slate-800 rounded-xl shadow-2xl z-[100] p-2.5 hidden max-h-52 overflow-y-auto divide-y divide-slate-900">
+                 class="absolute left-0 mt-1.5 w-max min-w-full max-w-[24rem] bg-slate-950 border border-slate-800 rounded-xl shadow-2xl z-[100] p-2.5 hidden max-h-[26rem] overflow-y-auto divide-y divide-slate-900">
             </div>
         </div>
 
@@ -3281,6 +3609,187 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 
 </div>
 
+        <!-- MÓDULO: ARBOVIROSIS / METAXÉNICAS — ESTRUCTURA PARA REVISIÓN (SIN DATOS) -->
+        <div id="contentArbovirosis" class="hidden space-y-6">
+            <div data-vea-module-identity="arbovirosis" class="vea-module-identity bg-slate-950 border border-slate-800 rounded-2xl p-4 md:p-5 shadow-sm space-y-4">
+                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
+                    <div>
+                        <div class="text-[10px] font-black uppercase tracking-[0.22em] text-lime-400">Módulo 04 · Vigilancia de vectores · Arbovirosis</div>
+                        <h3 class="text-lg md:text-xl font-black text-slate-100 mt-0.5">Arbovirosis / Metaxénicas</h3>
+                        <p id="arboModuloDesc" class="text-[11px] text-slate-400 mt-1">Dengue, malaria, chikungunya, zika y leishmaniasis. Datos desde la base de Vigilancia.</p>
+                    </div>
+                    <div id="arboDemoBadge" class="hidden text-[10px] font-bold text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-1.5 shrink-0">Vista de ejemplo · datos demostrativos</div>
+                </div>
+
+                <!-- Filtros de Segmentación (una sola línea) -->
+                <div class="rounded-2xl border border-slate-800 bg-[#020817] p-4">
+                    <div class="flex items-center gap-2 mb-3">
+                        <svg class="h-4 w-4 text-cyan-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4h18l-7 8v6l-4 2v-8L3 4z"/></svg>
+                        <h4 class="text-sm font-black text-slate-100">Filtros de Segmentación</h4>
+                        <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wide">· Años de análisis / Comparar</span>
+                    </div>
+                    <div class="flex flex-col xl:flex-row xl:flex-nowrap xl:items-end gap-2">
+                        <div class="flex-1 min-w-0 relative" id="arboAniosActivos">
+                            <span class="mb-1 flex items-end min-h-[28px] text-[10px] font-black uppercase tracking-wide text-slate-500 leading-tight">Años de análisis / Comparar</span>
+                            <button type="button" id="arboAniosBtn" onclick="document.getElementById('arboAniosPanel').classList.toggle('hidden')" class="h-[38px] w-full inline-flex items-center justify-between gap-2 px-3 rounded-lg border border-slate-700 bg-[#0f172a] text-xs font-bold text-slate-200 hover:border-slate-500 outline-none focus:border-cyan-500">
+                                <span id="arboAniosBtnLabel" class="truncate">Todos (3)</span>
+                                <svg class="h-3.5 w-3.5 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                            </button>
+                            <div id="arboAniosPanel" class="hidden absolute left-0 top-full mt-1 z-30 w-full min-w-[150px] rounded-lg border border-slate-700 bg-[#0f172a] p-2 shadow-xl">
+                                <label class="flex items-center gap-2 px-2 py-1.5 text-xs text-slate-200 cursor-pointer hover:bg-slate-800/60 rounded"><input type="checkbox" data-arbo-anio="2024" checked onchange="var c=document.querySelectorAll('#arboAniosActivos [data-arbo-anio]');var n=[].filter.call(c,function(x){return x.checked}).length;document.getElementById('arboAniosBtnLabel').textContent=n===c.length?'Todos ('+n+')':(n===0?'Ninguno':n+' seleccionado'+(n===1?'':'s')); " class="accent-cyan-500 h-3.5 w-3.5"> 2024</label>
+                                <label class="flex items-center gap-2 px-2 py-1.5 text-xs text-slate-200 cursor-pointer hover:bg-slate-800/60 rounded"><input type="checkbox" data-arbo-anio="2025" checked onchange="var c=document.querySelectorAll('#arboAniosActivos [data-arbo-anio]');var n=[].filter.call(c,function(x){return x.checked}).length;document.getElementById('arboAniosBtnLabel').textContent=n===c.length?'Todos ('+n+')':(n===0?'Ninguno':n+' seleccionado'+(n===1?'':'s')); " class="accent-cyan-500 h-3.5 w-3.5"> 2025</label>
+                                <label class="flex items-center gap-2 px-2 py-1.5 text-xs text-slate-200 cursor-pointer hover:bg-slate-800/60 rounded"><input type="checkbox" data-arbo-anio="2026" checked onchange="var c=document.querySelectorAll('#arboAniosActivos [data-arbo-anio]');var n=[].filter.call(c,function(x){return x.checked}).length;document.getElementById('arboAniosBtnLabel').textContent=n===c.length?'Todos ('+n+')':(n===0?'Ninguno':n+' seleccionado'+(n===1?'':'s')); " class="accent-cyan-500 h-3.5 w-3.5"> 2026</label>
+                            </div>
+                        </div>
+                        <label class="flex-1 min-w-0 block">
+                            <span class="mb-1 flex items-end min-h-[28px] text-[10px] font-black uppercase tracking-wide text-slate-500 leading-tight">Mes de análisis</span>
+                            <select id="arboFiltroMes" class="h-[38px] w-full rounded-lg border border-slate-700 bg-[#0f172a] px-3 text-xs font-bold text-slate-200 focus:border-cyan-500 outline-none"><option selected>Todos los meses</option><option>Enero</option><option>Febrero</option><option>Marzo</option><option>Abril</option><option>Mayo</option><option>Junio</option><option>Julio</option><option>Agosto</option><option>Septiembre</option><option>Octubre</option><option>Noviembre</option><option>Diciembre</option></select>
+                        </label>
+                        <label class="flex-1 min-w-0 block">
+                            <span class="mb-1 flex items-end min-h-[28px] text-[10px] font-black uppercase tracking-wide text-slate-500 leading-tight">Semana epidemiológica</span>
+                            <select id="arboFiltroSE" class="h-[38px] w-full rounded-lg border border-slate-700 bg-[#0f172a] px-3 text-xs font-bold text-slate-200 focus:border-cyan-500 outline-none"><option selected>Todas las semanas</option><option>S.E. 01</option><option>S.E. 10</option><option>S.E. 19</option><option>S.E. 20</option><option>S.E. 30</option><option>S.E. 40</option><option>S.E. 52</option></select>
+                        </label>
+                        <label class="flex-1 min-w-0 block">
+                            <span class="mb-1 flex items-end min-h-[28px] text-[10px] font-black uppercase tracking-wide text-slate-500 leading-tight">Enfermedad</span>
+                            <select id="arboFiltroEnfermedad" class="h-[38px] w-full rounded-lg border border-slate-700 bg-[#0f172a] px-3 text-xs font-bold text-slate-200 focus:border-cyan-500 outline-none"><option selected>Todas</option><option>Dengue</option><option>Malaria</option><option>Chikungunya</option><option>Zika</option><option>Leishmaniasis</option></select>
+                        </label>
+                        <label class="flex-1 min-w-0 block">
+                            <span class="mb-1 flex items-end min-h-[28px] text-[10px] font-black uppercase tracking-wide text-cyan-300 leading-tight">Toma de muestra</span>
+                            <select id="arboFiltroTipoPrueba" class="h-[38px] w-full rounded-lg border border-cyan-700/60 bg-[#0f172a] px-3 text-xs font-bold text-slate-200 focus:border-cyan-500 outline-none"><option selected>Todas</option><option>Muestra tomada</option><option>Sin muestra</option><option>Muestra insuficiente</option><option>No registra</option><option>NS1</option><option>IgM</option><option>IgG</option><option>PCR</option><option>Gota gruesa</option></select>
+                        </label>
+                        <label class="flex-1 min-w-0 block">
+                            <span class="mb-1 flex items-end min-h-[28px] text-[10px] font-black uppercase tracking-wide text-cyan-300 leading-tight">Resultado</span>
+                            <select id="arboFiltroResultado" class="h-[38px] w-full rounded-lg border border-cyan-700/60 bg-[#0f172a] px-3 text-xs font-bold text-slate-200 focus:border-cyan-500 outline-none"><option selected>Todos</option><option>Positivo</option><option>Negativo</option><option>Pendiente</option><option>Indeterminado</option></select>
+                        </label>
+                        <label class="flex-1 min-w-0 block">
+                            <span class="mb-1 flex items-end min-h-[28px] text-[10px] font-black uppercase tracking-wide text-slate-500 leading-tight">Condición</span>
+                            <select id="arboFiltroCondicion" class="h-[38px] w-full rounded-lg border border-slate-700 bg-[#0f172a] px-3 text-xs font-bold text-slate-200 focus:border-cyan-500 outline-none"><option selected>Todas</option><option>Ambulatorio</option><option>Hospitalizado</option><option>UCI</option><option>Fallecido</option></select>
+                        </label>
+                        <label class="flex-1 min-w-0 block">
+                            <span class="mb-1 flex items-end min-h-[28px] text-[10px] font-black uppercase tracking-wide text-slate-500 leading-tight">Grupo etario</span>
+                            <select id="arboFiltroEdad" class="h-[38px] w-full rounded-lg border border-slate-700 bg-[#0f172a] px-3 text-xs font-bold text-slate-200 focus:border-cyan-500 outline-none"><option selected>Todos</option><option>&lt; 1 año</option><option>1-4</option><option>5-11</option><option>12-17</option><option>18-29</option><option>30-59</option><option>60+</option></select>
+                        </label>
+                        <div class="flex-1 min-w-0">
+                            <span class="mb-1 flex items-end min-h-[28px] text-[10px] font-black uppercase tracking-wide text-transparent select-none">Acción</span>
+                            <button type="button" id="arboLimpiarFiltros" onclick="document.querySelectorAll('#contentArbovirosis select').forEach(s=>s.selectedIndex=0);var ac=document.querySelectorAll('#arboAniosActivos [data-arbo-anio]');ac.forEach(function(c){c.checked=true;});var lbl=document.getElementById('arboAniosBtnLabel');if(lbl)lbl.textContent='Todos ('+ac.length+')';var p=document.getElementById('arboAniosPanel');if(p)p.classList.add('hidden');" class="h-[38px] w-full whitespace-nowrap flex items-center justify-center gap-1.5 bg-slate-950 hover:bg-slate-900 border border-slate-700 text-slate-200 px-4 rounded-lg text-xs font-bold transition-colors duration-200" title="Borrar filtros">
+                                <svg class="h-3.5 w-3.5 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                </svg>
+                                Limpiar Filtros
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KPIs (se actualizan con datos reales y filtros) -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3">
+                    <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-3 min-h-[96px] flex flex-col">
+                        <div class="text-[9px] font-black uppercase tracking-wider text-slate-400">Total histórico</div>
+                        <div id="arboKpiTotal" class="text-2xl font-black text-slate-100 mt-1">—</div>
+                        <div id="arboKpiTotalFoot" class="text-[10px] text-slate-500 mt-auto pt-1">—</div>
+                    </div>
+                    <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-3 min-h-[96px] flex flex-col">
+                        <div class="text-[9px] font-black uppercase tracking-wider text-slate-400">Casos según filtros</div>
+                        <div id="arboKpiFiltros" class="text-2xl font-black text-slate-100 mt-1">—</div>
+                        <div id="arboKpiFiltrosFoot" class="mt-auto pt-1 text-[9px] font-bold text-cyan-400">—</div>
+                    </div>
+                    <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-3 min-h-[96px] flex flex-col">
+                        <div class="text-[9px] font-black uppercase tracking-wider text-slate-400">Casos registrados</div>
+                        <div id="arboKpiRegistrados" class="text-2xl font-black text-slate-100 mt-1">—</div>
+                        <div id="arboKpiRegistradosFoot" class="text-[10px] text-slate-500 mt-auto pt-1">—</div>
+                    </div>
+                    <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-3 min-h-[96px] flex flex-col">
+                        <div class="text-[9px] font-black uppercase tracking-wider text-slate-400">Casos registrados S.E.</div>
+                        <div id="arboKpiRegistradosSE" class="text-2xl font-black text-slate-100 mt-1">—</div>
+                        <div id="arboKpiRegistradosSEFoot" class="text-[10px] text-slate-500 mt-auto pt-1">—</div>
+                    </div>
+                    <div class="bg-slate-900/60 border border-red-900/30 rounded-xl p-3 min-h-[96px] flex flex-col">
+                        <div class="text-[9px] font-black uppercase tracking-wider text-slate-400">Positivos</div>
+                        <div id="arboKpiPos" class="text-2xl font-black text-red-400 mt-1">—</div>
+                        <div class="text-[10px] text-slate-500 mt-auto pt-1">Resultado +</div>
+                    </div>
+                    <div class="bg-slate-900/60 border border-emerald-900/30 rounded-xl p-3 min-h-[96px] flex flex-col">
+                        <div class="text-[9px] font-black uppercase tracking-wider text-slate-400">Negativos</div>
+                        <div id="arboKpiNeg" class="text-2xl font-black text-emerald-400 mt-1">—</div>
+                        <div class="text-[10px] text-slate-500 mt-auto pt-1">Resultado −</div>
+                    </div>
+                    <div class="bg-slate-900/60 border border-amber-900/30 rounded-xl p-3 min-h-[96px] flex flex-col">
+                        <div class="text-[9px] font-black uppercase tracking-wider text-slate-400">Pendientes</div>
+                        <div id="arboKpiPend" class="text-2xl font-black text-amber-400 mt-1">—</div>
+                        <div class="text-[10px] text-slate-500 mt-auto pt-1">Sin resultado</div>
+                    </div>
+                    <div class="bg-slate-900/60 border border-cyan-900/30 rounded-xl p-3 min-h-[96px] flex flex-col">
+                        <div class="text-[9px] font-black uppercase tracking-wider text-slate-400">% Positividad</div>
+                        <div id="arboKpiPositividad" class="text-2xl font-black text-cyan-400 mt-1">—</div>
+                        <div class="text-[10px] text-slate-500 mt-auto pt-1">Pos / (Pos + Neg)</div>
+                    </div>
+                    <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-3 min-h-[96px] flex flex-col">
+                        <div class="text-[9px] font-black uppercase tracking-wider text-slate-400">Hospitalizados</div>
+                        <div id="arboKpiHosp" class="text-2xl font-black text-slate-100 mt-1">—</div>
+                        <div class="text-[10px] text-slate-500 mt-auto pt-1">Total</div>
+                    </div>
+                    <div class="bg-slate-900/60 border border-red-900/30 rounded-xl p-3 min-h-[96px] flex flex-col">
+                        <div class="text-[9px] font-black uppercase tracking-wider text-slate-400">Hosp. positivos</div>
+                        <div id="arboKpiHospPos" class="text-2xl font-black text-red-400 mt-1">—</div>
+                        <div class="text-[10px] text-slate-500 mt-auto pt-1">Hospitalizado +</div>
+                    </div>
+                    <div class="bg-slate-900/60 border border-emerald-900/30 rounded-xl p-3 min-h-[96px] flex flex-col">
+                        <div class="text-[9px] font-black uppercase tracking-wider text-slate-400">Hosp. negativos</div>
+                        <div id="arboKpiHospNeg" class="text-2xl font-black text-emerald-400 mt-1">—</div>
+                        <div class="text-[10px] text-slate-500 mt-auto pt-1">Hospitalizado −</div>
+                    </div>
+                    <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-3 min-h-[96px] flex flex-col">
+                        <div class="text-[9px] font-black uppercase tracking-wider text-slate-400">Enfermedad predominante</div>
+                        <div id="arboKpiEnfermedad" class="text-sm font-black text-slate-100 mt-1 leading-tight">—</div>
+                        <div id="arboKpiEnfermedadFoot" class="text-[10px] text-slate-500 mt-auto pt-1">—</div>
+                    </div>
+                </div>
+
+                <div class="mt-6">
+                    <div id="arboChartsTitulo" class="text-[11px] font-black uppercase tracking-wider text-slate-300 mb-3">Gráficos — Año, mes, S.E. (notificados/probables/confirmados), toma de muestra, enfermedad y condición</div>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                        <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-4">
+                            <div class="flex items-center justify-between mb-2"><h4 class="text-sm font-black text-slate-100">Casos por año y resultado</h4><span class="text-[10px] text-slate-500">Comparativo 2024–2026</span></div>
+                            <div class="text-[10px] text-slate-400 mb-2"><span class="text-red-400">Positivo</span> / <span class="text-emerald-400">Negativo</span> / <span class="text-amber-400">Pendiente</span> por año.</div>
+                            <div class="h-52 relative"><canvas id="arboChartAnio"></canvas></div>
+                        </div>
+                        <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-4">
+                            <div class="flex items-center justify-between mb-2"><h4 class="text-sm font-black text-slate-100">Casos por mes y resultado</h4><span class="text-[10px] text-slate-500">Distribución mensual</span></div>
+                            <div class="text-[10px] text-slate-400 mb-2"><span class="text-red-400">Positivo</span> / <span class="text-emerald-400">Negativo</span> / <span class="text-amber-400">Pendiente</span> por mes.</div>
+                            <div class="h-52 relative"><canvas id="arboChartMes"></canvas></div>
+                        </div>
+                        <div class="lg:col-span-2 bg-slate-900/60 border border-slate-800 rounded-xl p-4">
+                            <div class="flex items-center justify-between mb-2"><h4 class="text-sm font-black text-slate-100">Casos notificados, probables y confirmados por S.E.</h4><span id="arboSEEstadoFuente" class="text-[10px] text-slate-500">Comparativo por año (2024–2026) · S.E. 1–52</span></div>
+                            <div class="text-[10px] text-slate-400 mb-2">Una sola gráfica con S.E. en el eje X y los 3 años por separado (2024, 2025, 2026) para <span class="text-sky-400">Notificados</span>, <span class="text-amber-400">Probables</span> y <span class="text-red-400">Confirmados</span>. <span id="arboSEEstadoDetalle" class="text-slate-500"></span></div>
+                            <div class="overflow-x-auto overflow-y-hidden rounded-lg border border-slate-800/60 bg-slate-950/30">
+                                <div class="h-[34rem] relative" style="min-width: 1800px;">
+                                    <canvas id="arboChartNotifProbConfSE"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-slate-900/60 border border-cyan-900/40 rounded-xl p-4 ring-1 ring-cyan-500/10">
+                            <div class="flex items-center justify-between mb-2"><h4 class="text-sm font-black text-slate-100">Casos por toma de muestra y resultado</h4><span class="text-[10px] text-cyan-300 font-bold">Clave</span></div>
+                            <div class="text-[10px] text-slate-400 mb-2">Muestra tomada, sin muestra, insuficiente o no registra: <span class="text-red-400">Positivo</span> / <span class="text-emerald-400">Negativo</span> / <span class="text-amber-400">Pendiente</span>.</div>
+                            <div class="h-52 relative"><canvas id="arboChartPrueba"></canvas></div>
+                        </div>
+                        <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-4">
+                            <div class="flex items-center justify-between mb-2"><h4 class="text-sm font-black text-slate-100">Casos por enfermedad y resultado</h4><span class="text-[10px] text-slate-500">Dengue, malaria, etc.</span></div>
+                            <div class="text-[10px] text-slate-400 mb-2">Distribución por enfermedad y resultado de laboratorio.</div>
+                            <div class="h-52 relative"><canvas id="arboChartEnfermedad"></canvas></div>
+                        </div>
+                        <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-4">
+                            <div class="flex items-center justify-between mb-2"><h4 class="text-sm font-black text-slate-100">Condición por resultado</h4><span class="text-[10px] text-slate-500">Hospitalizados +/-</span></div>
+                            <div class="text-[10px] text-slate-400 mb-2">Ambulatorio / Hospitalizado / UCI por <span class="text-red-400">Positivo</span> / <span class="text-emerald-400">Negativo</span> / <span class="text-amber-400">Pendiente</span>.</div>
+                            <div class="h-52 relative"><canvas id="arboChartCondicion"></canvas></div>
+                        </div>
+                        <div class="hidden lg:block"></div>
+                    </div>
+                </div>
+
+
+            </div>
+        </div>
+
 
         <!-- MÓDULOS INDEPENDIENTES PREPARADOS PARA DESARROLLO POSTERIOR -->
         <div id="contentSoat" class="hidden space-y-5">
@@ -3439,6 +3948,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
                     <button type="button" class="inf-tab inf-tab-act" data-inf-vista="boletin">Boletín</button>
                     <button type="button" class="inf-tab" data-inf-vista="sala">Sala Situacional</button>
                     <button type="button" class="inf-tab" data-inf-vista="informe">Informe</button>
+                    <button type="button" class="inf-tab hidden" id="infTabCorreo" data-inf-vista="correo">Correo de boletín</button>
                 </div>
                 <div class="flex gap-3 flex-wrap items-end" id="infFiltros">
                     <label class="block">
@@ -3491,6 +4001,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
                     </label>
                     <button type="button" id="infVer" class="rounded-xl bg-emerald-600 hover:bg-emerald-500 px-4 py-2.5 text-xs font-black text-white">VER BOLETÍN</button>
                     <button type="button" id="infImprimir" class="rounded-xl border border-slate-700 px-4 py-2.5 text-xs font-black text-slate-200">Imprimir / PDF</button>
+                    <button type="button" id="infWord" class="rounded-xl border border-sky-700 px-4 py-2.5 text-xs font-black text-sky-200 hover:border-sky-500">WORD</button>
                 </div>
                 <div id="infEstado" class="inf-estado" hidden></div>
             </div>
@@ -3642,6 +4153,70 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
                 <div id="infVeaCuerpo"></div>
             </article>
             </section>
+            <!-- VEA · Publicar / Enviar boletín (solo ADM). Movido aquí desde Administración. -->
+            <div id="admBoletinEnReportes" class="hidden space-y-4">
+                <div class="bg-slate-950 border border-slate-800 rounded-2xl p-5 shadow-sm">
+                    <div class="text-[10px] font-black uppercase tracking-[0.2em] text-amber-400">Correo de boletín · solo administradores</div>
+                    <h3 class="mt-1 text-lg font-bold text-slate-100">Envío y publicación de boletín</h3>
+                    <p class="mt-1 text-xs text-slate-400">Todo en una sola vista: destinos, publicación, correo y programación semanal. «Guardar» guarda lo que ve aquí (Para, Cc, día y hora) y «PUBLICAR Y ENVIAR» usa esos destinos. Los usuarios normales no ven esta opción.</p>
+                    <div class="mt-4 grid gap-3 md:grid-cols-4 max-w-4xl">
+                        <div>
+                            <label for="admBoletinAnio" class="block text-[10px] font-black text-slate-400 mb-1">AÑO</label>
+                            <select id="admBoletinAnio" onchange="admBoletinAlCambiarPeriodo()" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-500/50"></select>
+                        </div>
+                        <div>
+                            <label for="admBoletinSe" class="block text-[10px] font-black text-slate-400 mb-1">SEMANA (S.E.)</label>
+                            <select id="admBoletinSe" onchange="admBoletinAlCambiarPeriodo()" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-500/50"></select>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label for="admBoletinCorreo" class="block text-[10px] font-black text-slate-400 mb-1">CORREO DESTINO (PARA — MÁX. 3)</label>
+                            <input id="admBoletinCorreo" type="text" maxlength="400" placeholder="comunicaciones@hospitaldeventanilla.gob.pe, ..." class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-500/50">
+                        </div>
+                        <div class="md:col-span-4">
+                            <label for="admBoletinCorreoCc" class="block text-[10px] font-black text-slate-400 mb-1">EN COPIA (CC — MÁX. 7; TAMBIÉN SE USA EN LOS ENVÍOS MANUALES)</label>
+                            <input id="admBoletinCorreoCc" type="text" maxlength="700" placeholder="epidemiologia@hospitaldeventanilla.gob.pe, direccion@hospitaldeventanilla.gob.pe" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-500/50">
+                            <p id="admBoletinCorreoHint" class="hidden mt-1 text-[10px] text-slate-500"></p>
+                        </div>
+                        <div class="md:col-span-4">
+                            <label for="admBoletinTitulo" class="block text-[10px] font-black text-slate-400 mb-1">TÍTULO</label>
+                            <input id="admBoletinTitulo" type="text" maxlength="200" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-500/50">
+                        </div>
+                        <div class="md:col-span-4">
+                            <label for="admBoletinResumen" class="block text-[10px] font-black text-slate-400 mb-1">RESUMEN (va en el listado)</label>
+                            <textarea id="admBoletinResumen" rows="2" maxlength="600" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-500/50"></textarea>
+                        </div>
+                        <div class="md:col-span-4 flex flex-wrap gap-x-6 gap-y-2 items-center">
+                            <label class="text-xs text-slate-300 font-bold flex items-center gap-2"><input type="checkbox" id="admBoletinChkPublicar" checked class="accent-emerald-500 w-4 h-4"> Subir al listado público (/boletines)</label>
+                            <label class="text-xs text-slate-300 font-bold flex items-center gap-2"><input type="checkbox" id="admBoletinChkEnviar" checked class="accent-emerald-500 w-4 h-4"> Enviar correo a los destinos (PDF o botón)</label>
+                        </div>
+                        <div class="md:col-span-4 flex flex-wrap items-center gap-3">
+                            <button type="button" id="btnAdmBoletinPublicar" onclick="admBoletinPublicar()" class="rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs px-5 py-2.5 transition-all disabled:opacity-50">PUBLICAR Y ENVIAR</button>
+                            <div id="admBoletinEstado" class="hidden text-xs font-bold"></div>
+                        </div>
+                        <div class="md:col-span-4 mt-1 border-t border-slate-800 pt-4">
+                            <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
+                                <label class="text-xs font-bold text-slate-300 flex items-center gap-2"><input type="checkbox" id="admAutoActivo" class="accent-emerald-500 w-4 h-4"> ⏱ Envío automático semanal</label>
+                                <div class="flex items-center gap-2">
+                                    <label for="admAutoDia" class="text-[10px] font-black text-slate-400">DÍA</label>
+                                    <select id="admAutoDia" class="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-500/50"></select>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <label for="admAutoHora" class="text-[10px] font-black text-slate-400">HORA (PERÚ, GMT-5)</label>
+                                    <select id="admAutoHora" class="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-500/50"></select>
+                                </div>
+                                <button type="button" id="btnAdmGuardarTodo" onclick="admGuardarTodo()" class="rounded-xl border border-slate-600 bg-slate-800 hover:bg-slate-700 text-slate-200 px-4 py-2 text-xs font-black transition-all disabled:opacity-50">Guardar</button>
+                                <a href="#" onclick="admAutoPrueba(); return false;" class="text-xs font-bold text-sky-400 hover:text-sky-300 underline underline-offset-2">Enviar prueba ahora</a>
+                            </div>
+                            <div id="admAutoProx" class="mt-3 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-[11px] font-bold text-sky-300" style="font-family:Consolas,Menlo,monospace">Próximo envío: —</div>
+                            <div id="admAutoEstado" class="hidden mt-2 text-xs font-bold"></div>
+                            <p class="mt-2 text-[10px] text-slate-500">Máximo 10 correos en total: hasta 3 en Para y hasta 7 en Cc. «Guardar» guarda todo junto; el automático corre el día y hora elegidos y, si ese día no hay boletín publicado, envía un recordatorio en su lugar.</p>
+                        </div>
+                    </div>
+                    <p class="mt-3 text-[11px] text-slate-500">El PDF se genera en este equipo (puede tardar unos segundos). Si pesa ≤ 700 KB va adjunto al correo; si pesa más, el correo va con botón «Descargar PDF» y el texto siempre llega completo. Supera 2.5 MB: publique sin PDF (irá con enlace).</p>
+                </div>
+            </div>
+
+
         </div>
 
         <div id="contentConfiguracion" class="hidden bg-slate-950 border border-slate-800 rounded-2xl p-6 shadow-sm">
@@ -3700,7 +4275,6 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
             <div id="admPanel" class="hidden space-y-4">
                 <div class="flex flex-wrap gap-2 p-1.5 bg-slate-950 border border-slate-800 rounded-2xl shadow-sm" id="admBarraSecciones">
                     <button type="button" data-adm-seccion="general" onclick="admIrSeccion('general')" class="vea-menu-item vea-menu-item-active flex items-center gap-2 px-4 py-2 rounded-xl border text-xs font-black transition-all"><span aria-hidden="true">🏠</span><span>General</span></button>
-                    <button type="button" data-adm-seccion="boletin" onclick="admIrSeccion('boletin')" class="vea-menu-item vea-menu-item-inactive flex items-center gap-2 px-4 py-2 rounded-xl border text-xs font-black transition-all"><span aria-hidden="true">📰</span><span>Boletín</span></button>
                     <button type="button" data-adm-seccion="usuarios" onclick="admIrSeccion('usuarios')" class="vea-menu-item vea-menu-item-inactive flex items-center gap-2 px-4 py-2 rounded-xl border text-xs font-black transition-all"><span aria-hidden="true">👤</span><span>Usuarios</span></button>
                     <button type="button" data-adm-seccion="permisos" onclick="admIrSeccion('permisos')" class="vea-menu-item vea-menu-item-inactive flex items-center gap-2 px-4 py-2 rounded-xl border text-xs font-black transition-all"><span aria-hidden="true">🔑</span><span>Reglas de usuario</span><span id="admPermisosPendientesBarra" class="hidden rounded bg-amber-500/20 border border-amber-500/40 text-amber-300 px-1.5 py-0.5 text-[9px] font-black"></span></button>
                     <button type="button" data-adm-seccion="registro" onclick="admIrSeccion('registro')" class="vea-menu-item vea-menu-item-inactive flex items-center gap-2 px-4 py-2 rounded-xl border text-xs font-black transition-all"><span aria-hidden="true">📋</span><span>Registro</span></button>
@@ -3735,66 +4309,26 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
                         <button type="button" onclick="admSalir()" class="rounded-xl border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-red-300 px-4 py-2 text-xs font-black transition-all">Cerrar sesión ADM</button>
                     </div>
                 </div>
-                </div>
-                <div id="admSecBoletin" class="hidden space-y-4">
+
                 <div class="bg-slate-950 border border-slate-800 rounded-2xl p-5 shadow-sm">
-                    <div class="text-[10px] font-black uppercase tracking-[0.2em] text-amber-400">Boletín epidemiológico · solo administradores</div>
-                    <h3 class="mt-1 text-lg font-bold text-slate-100">Publicar / Enviar boletín</h3>
-                    <p class="mt-1 text-xs text-slate-400">Todo en una sola vista: destinos, publicación, correo y programación semanal. «Guardar» guarda lo que ve aquí (Para, Cc, día y hora) y «PUBLICAR Y ENVIAR» usa esos destinos. Los usuarios normales no ven esta opción.</p>
-                    <div class="mt-4 grid gap-3 md:grid-cols-4 max-w-4xl">
+                    <div class="text-[10px] font-black uppercase tracking-[0.2em] text-amber-400">Acceso al login</div>
+                    <h3 class="mt-1 text-lg font-bold text-slate-100">Código de acceso ADM</h3>
+                    <p class="mt-1 text-xs text-slate-400">Escriba su código personalizado y guárdelo con «Guardar código permanente»: no vence, no se consume y le permite entrar directo al módulo sin correo ni contraseña. «Generar temporal» crea un código aleatorio de 6 dígitos, válido 10 minutos y de un solo uso.</p>
+                    <div class="mt-4 grid gap-3 md:grid-cols-2 max-w-2xl">
                         <div>
-                            <label for="admBoletinAnio" class="block text-[10px] font-black text-slate-400 mb-1">AÑO</label>
-                            <select id="admBoletinAnio" onchange="admBoletinAlCambiarPeriodo()" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-500/50"></select>
+                            <label for="admCodigoPropio" class="block text-[10px] font-black text-slate-400 mb-1">MI CÓDIGO PERSONALIZADO (6 DÍGITOS)</label>
+                            <input id="admCodigoPropio" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" placeholder="Ej. 120485" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm tracking-[0.35em] text-white focus:outline-none focus:ring-2 focus:ring-amber-500/50">
                         </div>
-                        <div>
-                            <label for="admBoletinSe" class="block text-[10px] font-black text-slate-400 mb-1">SEMANA (S.E.)</label>
-                            <select id="admBoletinSe" onchange="admBoletinAlCambiarPeriodo()" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-500/50"></select>
-                        </div>
-                        <div class="md:col-span-2">
-                            <label for="admBoletinCorreo" class="block text-[10px] font-black text-slate-400 mb-1">CORREO DESTINO (PARA — MÁX. 3)</label>
-                            <input id="admBoletinCorreo" type="text" maxlength="400" placeholder="comunicaciones@hospitaldeventanilla.gob.pe, ..." class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-500/50">
-                        </div>
-                        <div class="md:col-span-4">
-                            <label for="admBoletinCorreoCc" class="block text-[10px] font-black text-slate-400 mb-1">EN COPIA (CC — MÁX. 7; TAMBIÉN SE USA EN LOS ENVÍOS MANUALES)</label>
-                            <input id="admBoletinCorreoCc" type="text" maxlength="700" placeholder="epidemiologia@hospitaldeventanilla.gob.pe, direccion@hospitaldeventanilla.gob.pe" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-500/50">
-                            <p id="admBoletinCorreoHint" class="hidden mt-1 text-[10px] text-slate-500"></p>
-                        </div>
-                        <div class="md:col-span-4">
-                            <label for="admBoletinTitulo" class="block text-[10px] font-black text-slate-400 mb-1">TÍTULO</label>
-                            <input id="admBoletinTitulo" type="text" maxlength="200" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-500/50">
-                        </div>
-                        <div class="md:col-span-4">
-                            <label for="admBoletinResumen" class="block text-[10px] font-black text-slate-400 mb-1">RESUMEN (va en el listado)</label>
-                            <textarea id="admBoletinResumen" rows="2" maxlength="600" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-500/50"></textarea>
-                        </div>
-                        <div class="md:col-span-4 flex flex-wrap gap-x-6 gap-y-2 items-center">
-                            <label class="text-xs text-slate-300 font-bold flex items-center gap-2"><input type="checkbox" id="admBoletinChkPublicar" checked class="accent-emerald-500 w-4 h-4"> Subir al listado público (/boletines)</label>
-                            <label class="text-xs text-slate-300 font-bold flex items-center gap-2"><input type="checkbox" id="admBoletinChkEnviar" checked class="accent-emerald-500 w-4 h-4"> Enviar correo a los destinos (PDF o botón)</label>
-                        </div>
-                        <div class="md:col-span-4 flex flex-wrap items-center gap-3">
-                            <button type="button" id="btnAdmBoletinPublicar" onclick="admBoletinPublicar()" class="rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs px-5 py-2.5 transition-all disabled:opacity-50">PUBLICAR Y ENVIAR</button>
-                            <div id="admBoletinEstado" class="hidden text-xs font-bold"></div>
-                        </div>
-                        <div class="md:col-span-4 mt-1 border-t border-slate-800 pt-4">
-                            <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
-                                <label class="text-xs font-bold text-slate-300 flex items-center gap-2"><input type="checkbox" id="admAutoActivo" class="accent-emerald-500 w-4 h-4"> ⏱ Envío automático semanal</label>
-                                <div class="flex items-center gap-2">
-                                    <label for="admAutoDia" class="text-[10px] font-black text-slate-400">DÍA</label>
-                                    <select id="admAutoDia" class="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-500/50"></select>
-                                </div>
-                                <div class="flex items-center gap-2">
-                                    <label for="admAutoHora" class="text-[10px] font-black text-slate-400">HORA (PERÚ, GMT-5)</label>
-                                    <select id="admAutoHora" class="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-500/50"></select>
-                                </div>
-                                <button type="button" id="btnAdmGuardarTodo" onclick="admGuardarTodo()" class="rounded-xl border border-slate-600 bg-slate-800 hover:bg-slate-700 text-slate-200 px-4 py-2 text-xs font-black transition-all disabled:opacity-50">Guardar</button>
-                                <a href="#" onclick="admAutoPrueba(); return false;" class="text-xs font-bold text-sky-400 hover:text-sky-300 underline underline-offset-2">Enviar prueba ahora</a>
-                            </div>
-                            <div id="admAutoProx" class="mt-3 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-[11px] font-bold text-sky-300" style="font-family:Consolas,Menlo,monospace">Próximo envío: —</div>
-                            <div id="admAutoEstado" class="hidden mt-2 text-xs font-bold"></div>
-                            <p class="mt-2 text-[10px] text-slate-500">Máximo 10 correos en total: hasta 3 en Para y hasta 7 en Cc. «Guardar» guarda todo junto; el automático corre el día y hora elegidos y, si ese día no hay boletín publicado, envía un recordatorio en su lugar.</p>
+                        <div class="flex flex-wrap items-end gap-2">
+                            <button type="button" id="admGenCodigoPropioBtn" onclick="admGenerarCodigoAcceso(true)" class="rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-black text-xs px-4 py-2.5 transition-all">Guardar código permanente</button>
+                            <button type="button" id="admGenCodigoBtn" onclick="admGenerarCodigoAcceso(false)" class="rounded-xl border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-200 font-black text-xs px-4 py-2.5 transition-all">Generar temporal</button>
                         </div>
                     </div>
-                    <p class="mt-3 text-[11px] text-slate-500">El PDF se genera en este equipo (puede tardar unos segundos). Si pesa ≤ 700 KB va adjunto al correo; si pesa más, el correo va con botón «Descargar PDF» y el texto siempre llega completo. Supera 2.5 MB: publique sin PDF (irá con enlace).</p>
+                    <div class="mt-4 flex flex-wrap items-center gap-3">
+                        <div id="admGenCodigoValor" class="hidden text-2xl font-black tracking-[0.35em] text-amber-300 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-2"></div>
+                        <div id="admGenCodigoAviso" class="hidden text-xs font-bold text-emerald-300"></div>
+                        <div id="admGenCodigoError" class="hidden text-xs font-bold text-red-300"></div>
+                    </div>
                 </div>
                 </div>
                 <div id="admSecRegistro" class="hidden space-y-4">
@@ -4663,6 +5197,28 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
             );
             if (listas.some(s => s.size === 0)) return [];
             return [...listas[0]].filter(anio => listas.slice(1).every(s => s.has(anio))).sort((a, b) => a - b);
+        }
+
+        // VEA_FIX_SELECTOR_ANIOS: el selector de "Años de Análisis / Comparar"
+        // debe listar TODOS los años que la matriz resumen anual puede mostrar.
+        // Antes solo se mostraban los años presentes en las TRES tablas a la vez,
+        // por lo que la lista podía quedar vacía o incompleta.
+        function obtenerAniosDisponiblesDatosAcumuladosV6B() {
+            const unicos = new Set();
+            // Años que la matriz resumen anual puede dibujar.
+            try {
+                if (typeof obtenerAniosResumenAnualDatosV6B === 'function') {
+                    normalizarListaAniosVea(obtenerAniosResumenAnualDatosV6B()).forEach(a => unicos.add(a));
+                }
+            } catch (e) { /* respaldo abajo */ }
+            // Años presentes en las vigilancias principales.
+            ['EDAs', 'IRAs', 'Febriles'].forEach(evento => {
+                (databaseActiva[evento] || []).forEach(r => {
+                    const anio = Number(getValByCandidatos(r, ["ANO", "ano", "ANIO", "anio", "YEAR", "year"]));
+                    if (Number.isFinite(anio) && anio >= 1900 && anio <= 2100) unicos.add(anio);
+                });
+            });
+            return normalizarListaAniosVea([...unicos]);
         }
 
         function sincronizarReferenciasFiltrosVigilanciaVea() {
@@ -5540,20 +6096,28 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
         function sincronizarControlesDatosAcumuladosV6B() {
             const estado = obtenerEstadoDatosAcumuladosV6B();
             const comunes = obtenerAniosComunesVigilanciaVea();
+            const disponibles = obtenerAniosDisponiblesDatosAcumuladosV6B();
+            const aniosValidos = disponibles.length ? disponibles : comunes;
             const seleccionValida = normalizarListaAniosVea(estado.anios || [])
-                .filter(anio => comunes.includes(anio));
+                .filter(anio => aniosValidos.includes(anio));
+            // Año por defecto: el más reciente de las vigencias comunes (como antes),
+            // de modo que al abrir el módulo siempre haya datos visibles.
+            const aniosPreferidos = comunes.length ? comunes : disponibles;
             estado.anios = seleccionValida.length
                 ? [Math.max(...seleccionValida)]
-                : (comunes.length ? [Math.max(...comunes)] : []);
+                : (aniosPreferidos.length ? [Math.max(...aniosPreferidos)] : []);
             const contenedor = document.getElementById('dropdownAniosDatosAcumulados');
             if (contenedor) {
-                const firmaActual = comunes.join('|');
+                // Si el contenedor quedó vacío (por ejemplo tras un re-render),
+                // se fuerza a repintar la lista completa de años.
+                if (!contenedor.children.length) firmaAniosSelectorDatosV6B = '';
+                const firmaActual = disponibles.join('|');
                 if (firmaActual !== firmaAniosSelectorDatosV6B) {
                     firmaAniosSelectorDatosV6B = firmaActual;
-                    if (!comunes.length) {
-                        contenedor.innerHTML = '<span class="text-xs text-slate-500">Sin años comunes disponibles.</span>';
+                    if (!disponibles.length) {
+                        contenedor.innerHTML = '<span class="text-xs text-slate-500">Sin años disponibles en la base.</span>';
                     } else {
-                        contenedor.innerHTML = comunes.slice().sort((a,b)=>b-a).map(anio => `
+                        contenedor.innerHTML = disponibles.slice().sort((a,b)=>b-a).map(anio => `
                             <label class="flex items-center gap-3 p-2.5 hover:bg-slate-900 rounded-lg cursor-pointer text-xs font-semibold text-slate-300 transition-colors w-full select-none">
                                 <input type="checkbox" id="daAnio${anio}" value="${anio}"
                                        onchange="cambiarAnioDatosAcumuladosV6B(${anio}, this.checked)"
@@ -5563,7 +6127,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
                     }
                 }
                 const seleccionados = new Set(normalizarListaAniosVea(estado.anios || []));
-                comunes.forEach(anio => {
+                disponibles.forEach(anio => {
                     const checkbox = document.getElementById(`daAnio${anio}`);
                     if (checkbox && checkbox.checked !== seleccionados.has(anio)) checkbox.checked = seleccionados.has(anio);
                 });
@@ -5647,7 +6211,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
         function cambiarAnioDatosAcumuladosV6B(anio, activo) {
             const inicioEvento = performance.now();
             const estado = obtenerEstadoDatosAcumuladosV6B();
-            const comunes = new Set(obtenerAniosComunesVigilanciaVea());
+            const comunes = new Set(obtenerAniosDisponiblesDatosAcumuladosV6B());
             const valor = Number(anio);
             if (!activo || !comunes.has(valor)) {
                 sincronizarControlesDatosAcumuladosV6B();
@@ -8701,7 +9265,7 @@ const veaMetricasPrimerIngresoF402 = window.veaMetricasPrimerIngresoF402 || {};
                 });
             }
             tabActiva = tab;
-            const tabsMenuVea = ['dashboard', 'datos', 'casos', 'canal', 'tabla', 'hospitalizados', 'soat', 'vih', 'tbc', 'iass', 'informes', 'configuracion', 'adm'];
+            const tabsMenuVea = ['dashboard', 'datos', 'casos', 'arbovirosis', 'canal', 'tabla', 'hospitalizados', 'soat', 'vih', 'tbc', 'iass', 'informes', 'configuracion', 'adm'];
 
             tabsMenuVea.forEach(t => {
                 const btn = document.querySelector(`[data-vea-tab="${t}"]`);
@@ -8748,6 +9312,9 @@ const veaMetricasPrimerIngresoF402 = window.veaMetricasPrimerIngresoF402 || {};
 
             // Reubicar paneles compartidos y renderizar después del primer pintado.
             diferirRenderNavegacionF311(tab, () => {
+                if (tab === 'arbovirosis' && typeof veaArbovirosisChartsDemoInit === 'function') {
+                    veaArbovirosisChartsDemoInit();
+                }
                 const esCasosIndividuales = ['casos', 'casos-individuales', 'individuales', 'individual'].includes(tab);
                 if (!esCasosIndividuales) {
                     ubicarCanalEndemicoCompartido(tab);
@@ -8812,6 +9379,13 @@ const veaMetricasPrimerIngresoF402 = window.veaMetricasPrimerIngresoF402 || {};
                     try { programaRenderVea('soat'); } catch (e) { console.warn('[VEA SOAT panel]', e); }
                 } else if (tab === 'vih' || tab === 'tbc' || tab === 'iass') {
                     try { programaRenderVea(tab); } catch (e) { console.warn('[VEA Programas]', e); }
+                } else if (tab === 'informes') {
+                    const tabCorreo = document.getElementById('infTabCorreo');
+                    if (tabCorreo && !tabCorreo.classList.contains('hidden')
+                        && tabCorreo.classList.contains('inf-tab-act')
+                        && typeof admBoletinCargar === 'function') {
+                        try { admBoletinCargar(); } catch (e) { console.warn('[VEA Boletín ADM]', e); }
+                    }
                 }
             }, 0);
         }
@@ -10473,6 +11047,7 @@ const veaMetricasPrimerIngresoF402 = window.veaMetricasPrimerIngresoF402 || {};
             if (destino.tipo === "modulo" && destino.clave === "vih") return parseVIH(worksheet);
             if (destino.tipo === "modulo" && destino.clave === "tbc") return parseTBC(worksheet);
             if (destino.tipo === "modulo" && destino.clave === "iass") return parseIASS(worksheet);
+            if (destino.tipo === "modulo" && destino.clave === "invi") return parseHojaNoReconocidaVea(worksheet, nombreHoja);
             return parseHojaNoReconocidaVea(worksheet, nombreHoja);
         }
 
@@ -11535,7 +12110,8 @@ const veaMetricasPrimerIngresoF402 = window.veaMetricasPrimerIngresoF402 || {};
                 soat: ["SOAT"],
                 vih: ["VIH"],
                 tbc: ["TBC", "TUBERCULOSIS"],
-                iass: ["IASS", "IAAS", "INFECCIONES ASOCIADAS A LA ATENCION DE SALUD", "INFECCIONES ASOCIADAS A LA ATENCIÓN DE SALUD"]
+                iass: ["IASS", "IAAS", "INFECCIONES ASOCIADAS A LA ATENCION DE SALUD", "INFECCIONES ASOCIADAS A LA ATENCIÓN DE SALUD"],
+                invi: ["INVI", "INVI BASE", "INVI DATOS", "INV I"]
             };
 
             const coincide = (lista) => lista.some(alias => n === alias || n.startsWith(alias + " ") || n.endsWith(" " + alias));
@@ -11547,6 +12123,7 @@ const veaMetricasPrimerIngresoF402 = window.veaMetricasPrimerIngresoF402 || {};
             if (coincide(aliases.vih)) return { tipo: "modulo", clave: "vih", nombreNormalizado: n };
             if (coincide(aliases.tbc)) return { tipo: "modulo", clave: "tbc", nombreNormalizado: n };
             if (coincide(aliases.iass)) return { tipo: "modulo", clave: "iass", nombreNormalizado: n };
+            if (coincide(aliases.invi)) return { tipo: "modulo", clave: "invi", nombreNormalizado: n };
 
             const slug = n.toLowerCase()
                 .replace(/[^a-z0-9]+/g, "_")
@@ -16857,18 +17434,15 @@ tr.act td.barra span{background:linear-gradient(90deg,#0b7a5a,#10b981)}
             if (txtEstadoSupabase) txtEstadoSupabase.textContent = 'Conectando con Supabase…';
             if (barraSupabase) barraSupabase.style.width = '15%';
             const modoRestMovil = true; // F6.00 motor universal same-origin vía Vercel
-            // F6.10 — carga inicial adaptativa + F6.30 progresiva: en móvil/tablet
-            // entra PRIMERO el año vigente (rápido) y la historia completa baja
-            // después en segundo plano para comparativos y canal endémico.
-            // PC/laptop trae todo desde el inicio.
+            // Móvil: carga rápida del año vigente para mostrar pronto, y completa
+            // historia en segundo plano de inmediato para quedar igual que PC/web.
             const anioCargaInicialVea = veaDispositivoLimitadoF321() ? new Date().getFullYear() : null;
-            // Con este arranque liviano la base en memoria es PARCIAL (solo el año
-            // vigente): no debe guardarse en caché ni darse por completa hasta que
-            // llegue la historia en segundo plano.
             window.__veaCargaParcialMovil = !!anioCargaInicialVea;
             // En una primera visita no se anteponen siete consultas de firma a la descarga real.
             // La firma se obtiene después, cuando la interfaz ya tiene datos visibles.
-            if (txtEstadoSupabase) txtEstadoSupabase.textContent = anioCargaInicialVea ? `Cargando datos ${anioCargaInicialVea} · modo móvil optimizado…` : 'Cargando datos vía Vercel…';
+            if (txtEstadoSupabase) txtEstadoSupabase.textContent = anioCargaInicialVea
+                ? `Cargando ${anioCargaInicialVea} · completando historial en segundo plano…`
+                : 'Cargando datos vía Vercel…';
             if (barraSupabase) barraSupabase.style.width = '35%';
             const mapa = [
                 ['edas','EDAs','vigilancia'], ['iras','IRAs','vigilancia'], ['febriles','Febriles','vigilancia'],
@@ -17023,12 +17597,8 @@ tr.act td.barra span{background:linear-gradient(90deg,#0b7a5a,#10b981)}
                 if (window.__veaHistoriaCompletaFondo || window.__veaHistoriaProgramada) return;
                 window.__veaHistoriaProgramada = true;
                 const lanzarHistoria = () => veaCargarHistoriaFondoF630(0);
-                if ('requestIdleCallback' in window) {
-                    try { requestIdleCallback(lanzarHistoria, { timeout: 8000 }); }
-                    catch (eP) { setTimeout(lanzarHistoria, 4000); }
-                } else {
-                    setTimeout(lanzarHistoria, 4000);
-                }
+                // Iniciar pronto para que el móvil converja rápido a los mismos datos que PC/web.
+                setTimeout(lanzarHistoria, 400);
             }
             await aplicarResultados(await descargarGrupo(prioritarias));
 
@@ -17180,8 +17750,8 @@ tr.act td.barra span{background:linear-gradient(90deg,#0b7a5a,#10b981)}
 
         // VEA_SYNC_GUARD_F623 — actualización remota automática de alta frecuencia.
         // El módulo NO espera una semana ni seis horas para detectar una nueva S.E.
-        // Revisa la firma liviana periódicamente y solo descarga/recalcula cuando cambia.
-        const VEA_SYNC_AUTO_MS = 5 * 60 * 1000;
+        // Revisa la firma liviana cada 60 s y solo descarga/recalcula cuando cambia.
+        const VEA_SYNC_AUTO_MS = 60 * 1000;
         const VEA_SYNC_ULTIMA_REVISION_KEY = 'veaSyncUltimaRevisionRemota';
         const VEA_SYNC_ULTIMA_FIRMA_KEY = 'veaSyncUltimaFirmaRemota';
         let veaSyncEnCurso = false;
@@ -17200,17 +17770,39 @@ tr.act td.barra span{background:linear-gradient(90deg,#0b7a5a,#10b981)}
                 if (!forzar && firmaActual && firmaAnterior && firmaActual === firmaAnterior) {
                     localStorage.setItem(VEA_SYNC_ULTIMA_REVISION_KEY, String(Date.now()));
                     veaCargarModulosProgramasFondo().catch(errFondo => console.warn('[VEA Programas] Carga de fondo (firma intacta):', errFondo));
+                    // Si Arbovirosis aún no cargó datos reales, reintentar aunque la firma global no cambie.
+                    try {
+                        const arboCanvas = document.getElementById('arboChartNotifProbConfSE');
+                        const arboSinReal = !window.__arboSEDatosReales;
+                        const arboCooldown = Date.now() - (window.__arboSEUltimoIntentoSync || 0) > 60000;
+                        if (arboCanvas && arboSinReal && arboCooldown && typeof window.veaArbovirosisRefrescarSE === 'function') {
+                            window.__arboSEUltimoIntentoSync = Date.now();
+                            window.veaArbovirosisRefrescarSE({ motivo: origen + ':firma-intacta' });
+                        }
+                    } catch (_) {}
                     return { sinCambios:true, firma:firmaActual, origen };
                 }
 
                 const resultado = await cargarRepositorioVeaDesdeSupabase();
+                const cargaReal = !!(resultado && resultado.totalRemoto > 0 && !resultado.cacheConservada);
                 if (resultado && (resultado.totalRemoto > 0 || resultado.cacheConservada)) {
                     try { actualizarCalculosYGraficos(); } catch (error) { console.warn('[VEA SYNC] Cálculos pendientes:', error); }
                     try { actualizarKpisVigilancia(); } catch (error) { console.warn('[VEA SYNC] KPI pendientes:', error); }
                     try { actualizarCabeceraDinamicaVeaF483(); } catch (error) { console.warn('[VEA SYNC] Cabecera pendiente:', error); }
                 }
+                // Arbovirosis es una vista independiente (derivada de `individual`):
+                // se refresca SIEMPRE que cambie la firma, aunque la carga principal
+                // haya caído a caché. Así nunca se queda con datos viejos.
+                try {
+                    if (typeof window.veaArbovirosisRefrescarSE === 'function') {
+                        window.__arboSEUltimoIntentoSync = Date.now();
+                        window.veaArbovirosisRefrescarSE({ motivo: origen + ':sync' });
+                    }
+                } catch (error) { console.warn('[VEA SYNC] Arbovirosis pendiente:', error); }
                 veaCargarModulosProgramasFondo().catch(errFondo => console.warn('[VEA Programas] Carga de fondo (tras sync):', errFondo));
-                if (firmaActual) {
+                // La firma solo se guarda si la carga fue real. Si se usó la caché
+                // por un fallo de red, NO se guarda: la próxima revisión reintenta.
+                if (firmaActual && cargaReal) {
                     veaFirmaRemotaActual = firmaActual;
                     localStorage.setItem(VEA_SYNC_ULTIMA_FIRMA_KEY, firmaActual);
                 }
@@ -17232,9 +17824,9 @@ tr.act td.barra span{background:linear-gradient(90deg,#0b7a5a,#10b981)}
             };
             // Primera comprobación al abrir el módulo: detecta una S.E. nueva sin esperar.
             setTimeout(() => revisar('inicio'), 1500);
-            // Después, comprobación cada 5 minutos. No redibuja si la firma no cambió.
+            // Después, comprobación cada 60 s. No redibuja si la firma no cambió.
             if (veaSyncAutoTimer) clearInterval(veaSyncAutoTimer);
-            veaSyncAutoTimer = setInterval(() => revisar('auto 5 min'), VEA_SYNC_AUTO_MS);
+            veaSyncAutoTimer = setInterval(() => revisar('auto 60 s'), VEA_SYNC_AUTO_MS);
             window.addEventListener('focus', () => revisar('ventana activa'), { passive:true });
             window.addEventListener('online', () => revisar('conexión restablecida'), { passive:true });
             document.addEventListener('visibilitychange', () => {
@@ -17455,6 +18047,11 @@ function toggleAniosDropdownDatosAcumuladosV656(ev){
     if(ev){ ev.preventDefault(); ev.stopPropagation(); }
     const dropdown=document.getElementById('dropdownAniosDatosAcumulados');
     if(dropdown){
+        // VEA_FIX_SELECTOR_ANIOS: refrescar la lista cada vez que se abre,
+        // para que nunca aparezca vacía aunque los datos lleguen después.
+        if(dropdown.classList.contains('hidden') && typeof sincronizarControlesDatosAcumuladosV6B === 'function'){
+            try { sincronizarControlesDatosAcumuladosV6B(); } catch(e) { console.error('anios', e); }
+        }
         dropdown.classList.toggle('hidden');
         document.getElementById('btnDropdownAniosDatosAcumulados')?.setAttribute('aria-expanded',String(!dropdown.classList.contains('hidden')));
     }
@@ -20725,9 +21322,11 @@ async function veaActualizarSesionUI() {
     const sesion = await veaConsultarSesion();
     const caja = document.getElementById('veaSesionBox');
     if (caja) {
-        if (sesion.autenticado && sesion.email) {
-            document.getElementById('veaSesionCorreo').textContent = sesion.email;
+        if (sesion.autenticado === true) {
+            document.getElementById('veaSesionCorreo').textContent = sesion.email || (sesion.adm ? 'Administrador' : 'Sesión activa');
             caja.classList.remove('hidden');
+            const btnSalir = document.getElementById('veaBtnSalirTop');
+            if (btnSalir) btnSalir.classList.remove('hidden');
             const btnClave = document.getElementById('veaBtnMiClave');
             if (btnClave) btnClave.classList.toggle('hidden', sesion.proveedor !== 'registro');
             const btnAdm = document.getElementById('veaAccesoAdm');
@@ -21508,7 +22107,7 @@ function admActualizarSubMenu() {
 }
 
 function admIrSeccion(seccion) {
-    const secciones = ['general', 'boletin', 'usuarios', 'permisos', 'registro', 'presencia'];
+    const secciones = ['general', 'usuarios', 'permisos', 'registro', 'presencia'];
     if (secciones.indexOf(seccion) < 0) seccion = 'general';
     admSeccionActual = seccion;
     secciones.forEach(function (s) {
@@ -21520,8 +22119,7 @@ function admIrSeccion(seccion) {
         btn.classList.toggle('vea-menu-item-active', activo);
         btn.classList.toggle('vea-menu-item-inactive', !activo);
     });
-    if (seccion === 'boletin') admBoletinCargar();
-    else if (seccion === 'usuarios') admCargarUsuarios();
+    if (seccion === 'usuarios') admCargarUsuarios();
     else if (seccion === 'permisos') admCargarPermisos();
     else if (seccion === 'registro') admCargarLog();
     else if (seccion === 'presencia') { admPresenciaCargar(); admPresenciaIniciar(); }
@@ -21600,6 +22198,15 @@ async function admSalir() {
 function admAplicarVisibilidad(sesion) {
     const btnTab = document.querySelector('[data-vea-tab="adm"]');
     const mostrarAdm = Boolean((sesion && (sesion.adm || sesion.admEmail)) || window.__veaAdmVisible);
+    window.__veaEsAdm = mostrarAdm;
+    const tabCorreo = document.getElementById('infTabCorreo');
+    if (tabCorreo) {
+        tabCorreo.classList.toggle('hidden', !mostrarAdm);
+        if (!mostrarAdm && tabCorreo.classList.contains('inf-tab-act')) {
+            const tabBoletin = document.querySelector('.inf-tab[data-inf-vista="boletin"]');
+            if (tabBoletin) tabBoletin.click();
+        }
+    }
     if (btnTab) btnTab.classList.toggle('hidden', !mostrarAdm);
     const seccionSistema = document.getElementById('veaMenuSeccionSistema');
     if (seccionSistema) seccionSistema.classList.toggle('hidden', !mostrarAdm);
@@ -21615,8 +22222,8 @@ function veaMostrarAdm() {
     cambiarTab('adm');
 }
 
-/* ===== VEA ADM · Publicar / Enviar boletín — la pestaña ADM es la única que
-   renderiza estos controles; el servidor además revalida la sesión ADM en
+/* ===== VEA ADM · Publicar / Enviar boletín — ahora vive en Reportes y solo se
+   muestra con sesión ADM; el servidor revalida la sesión en
    /api/boletines?adm=1 (401 para cualquier usuario normal). ===== */
 function admBoletinCaja(txt, tipo) {
     const caja = document.getElementById('admBoletinEstado');
@@ -22117,6 +22724,45 @@ async function admCambiarClave(ev) {
             'ok');
     } catch (e) {
         admCaja(err, 'Sin conexión con el servidor.', 'error');
+    }
+}
+
+async function admGenerarCodigoAcceso(usarPropio) {
+    const valor = document.getElementById('admGenCodigoValor');
+    const aviso = document.getElementById('admGenCodigoAviso');
+    const err = document.getElementById('admGenCodigoError');
+    const btnPropio = document.getElementById('admGenCodigoPropioBtn');
+    const btnRandom = document.getElementById('admGenCodigoBtn');
+    const input = document.getElementById('admCodigoPropio');
+    const propio = Boolean(usarPropio) ? String(input ? input.value.trim() : '') : '';
+
+    valor.classList.add('hidden');
+    if (aviso) { aviso.textContent = ''; aviso.classList.add('hidden'); }
+    if (err) { err.textContent = ''; err.classList.add('hidden'); }
+    if (btnPropio) { btnPropio.disabled = true; btnPropio.textContent = 'Guardando…'; }
+    if (btnRandom) { btnRandom.disabled = true; btnRandom.textContent = 'Generando…'; }
+
+    try {
+        const r = await fetch('/api/auth/adm', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ accion: 'generarCodigoAcceso', codigo: propio })
+        });
+        const d = await r.json().catch(function () { return {}; });
+        if (!r.ok) {
+            admCaja(err, d.error || 'No se pudo guardar el código.', 'error');
+            return;
+        }
+        valor.textContent = String(d.codigo || '');
+        valor.classList.remove('hidden');
+        admCaja(aviso, d.permanente
+            ? 'Código personalizado guardado: es permanente, no vence y entra directo al módulo. Guárdelo en un lugar seguro.'
+            : 'Código temporal generado: vence en 10 minutos y es de un solo uso.', 'ok');
+    } catch (e) {
+        admCaja(err, 'Sin conexión con el servidor.', 'error');
+    } finally {
+        if (btnPropio) { btnPropio.disabled = false; btnPropio.textContent = 'Guardar código permanente'; }
+        if (btnRandom) { btnRandom.disabled = false; btnRandom.textContent = 'Generar temporal'; }
     }
 }
 
@@ -23756,7 +24402,10 @@ window.admPresenciaCargar = admPresenciaCargar;
 
   function informeVeaDatos(){
     const anio = Number(estado.anio) || new Date().getFullYear();
-    const limiteMes = Math.min(12, Math.max(1, mesDeSe(estado.se)));
+    let limiteMes = Math.min(12, Math.max(1, mesDeSe(estado.se)));
+    if (estado.mes !== 'Todos' && Number.isInteger(Number(estado.mes)) && Number(estado.mes) >= 1 && Number(estado.mes) <= 12) {
+        limiteMes = Number(estado.mes);
+    }
     const baseAnio = FILAS.filter(r => r.tema === 'VEA' && r.anio === anio && Number.isInteger(r.mes) && r.mes >= 1 && r.mes <= limiteMes);
     const meses = [...new Set(baseAnio.map(r => r.mes))].sort((a,b)=>a-b);
     const mesCorte = meses.length ? meses[meses.length - 1] : limiteMes;
@@ -23965,10 +24614,10 @@ window.admPresenciaCargar = admPresenciaCargar;
     const anio = Number(estado.anio) || new Date().getFullYear();
     const mesSe = mesDeSe(estado.se);
     const mesNum = Number(estado.mes);
-    const mes = (Number.isInteger(mesNum) && mesNum >= 1 && mesNum <= 12) ? mesNum : mesSe;
-    const mesNom = MESES[mes] || '';
-    const periodo = mesNom + ' de ' + anio;
-    const periodoLargo = (mesNom ? mesNom.toLowerCase() : '') + ' de ' + anio;
+    let mes = (Number.isInteger(mesNum) && mesNum >= 1 && mesNum <= 12) ? mesNum : mesSe;
+    let mesNom = MESES[mes] || '';
+    let periodo = mesNom + ' de ' + anio;
+    let periodoLargo = (mesNom ? mesNom.toLowerCase() : '') + ' de ' + anio;
     const nombreLargo = { tbc: 'Tuberculosis', vih: 'VIH', soat: 'Accidentes de tránsito (SOAT)', iass: 'Infecciones asociadas a la atención de salud (IAAS)' }[clave] || cfg.nombre;
     const color = { tbc: '#b45309', vih: '#be123c', soat: '#0e7490', iass: '#047857' }[clave] || '#0e7490';
     const hoy = new Date().toLocaleDateString('es-PE');
@@ -23988,7 +24637,22 @@ window.admPresenciaCargar = admPresenciaCargar;
       return INF_MES_ABR.findIndex(m => m.toLowerCase() === t) + 1;
     };
     const delAnio = registros.filter(r => anioDe(r) === anio);
-    const delMes = delAnio.filter(r => mesDe(r) === mes);
+    let delMes = delAnio.filter(r => mesDe(r) === mes);
+    let mesVacio = false;
+    if (!delMes.length && delAnio.length) {
+      const conDatos = [...new Set(delAnio.map(mesDe))].filter(m => m >= 1 && m <= 12).sort((a,b)=>a-b);
+      if (conDatos.length) {
+        mes = conDatos[conDatos.length - 1];
+        mesNom = MESES[mes] || '';
+        periodo = mesNom + ' de ' + anio;
+        periodoLargo = (mesNom ? mesNom.toLowerCase() : '') + ' de ' + anio;
+        delMes = delAnio.filter(r => mesDe(r) === mes);
+        mesVacio = true;
+        estado.mes = mes;
+        const selMes = $('infMes');
+        if (selMes) selMes.value = String(mes);
+      }
+    }
     const prevAnio = anio - 1;
     const prevRegistros = registros.filter(r => anioDe(r) === prevAnio);
     const prevMes = prevRegistros.filter(r => mesDe(r) === mes).length;
@@ -24219,6 +24883,7 @@ window.admPresenciaCargar = admPresenciaCargar;
         ${edadTop ? `<li>El grupo de edad con más casos fue <b>${esc(edadTop[0])}</b> (${nf(edadTop[1])} casos).</li>` : '<li>No se reportó edad en los registros del mes.</li>'}
         ${hospMes !== null ? `<li>Se reportaron <b>${nf(hospMes)}</b> hospitalizaciones (${pct(hospMes, totalMes)}% de los casos).</li>` : ''}
       </ul>
+      ${mesVacio ? `<div class="if-nota">Nota: el mes seleccionado no tiene registros; se presenta el último mes con datos disponible (${esc(mesNom)} de ${anio}).</div>` : ''}
       <div class="if-nota">Limitaciones: el informe se basa en la notificación registrada y puede estar afectado por subregistro, duplicados o variables incompletas. Los resultados deben interpretarse junto con la verificación de las fuentes primarias.</div>
       <div class="if-fuente">Fuente: repositorio ${esc(cfg.nombre)} · UESA · Hospital de Ventanilla, ${periodo}.</div>
     `);
@@ -24281,6 +24946,10 @@ window.admPresenciaCargar = admPresenciaCargar;
     $('infVistaBoletin').classList.toggle('hidden', estado.vista!=='boletin');
     $('infVistaSala').classList.toggle('hidden', estado.vista!=='sala');
     $('infVistaInforme').classList.toggle('hidden', estado.vista!=='informe');
+    const bloqueCorreo = $('admBoletinEnReportes');
+    if (bloqueCorreo) bloqueCorreo.classList.toggle('hidden', estado.vista!=='correo');
+    const filtrosCorreo = $('infFiltros');
+    if (filtrosCorreo) filtrosCorreo.style.display = estado.vista==='correo' ? 'none' : '';
     const esInformeNuevo = estado.vista==='informe';
     const hojaInforme = $('infHojaInforme');
     const hojaInformeVea = $('infHojaInformeVea');
@@ -24292,10 +24961,31 @@ window.admPresenciaCargar = admPresenciaCargar;
     const wrapSe = $('infSeWrap');
     const wrapMes = $('infMesWrap');
     if (wrapSe) wrapSe.classList.toggle('hidden', mesEnPrograma);
-    if (wrapMes) wrapMes.classList.toggle('hidden', !mesEnPrograma);
+    if (wrapMes) wrapMes.classList.toggle('hidden', !mesEnPrograma && estado.vista !== 'informe');
     document.querySelectorAll('.inf-tab').forEach(b=>b.classList.toggle('inf-tab-act', b.dataset.infVista===estado.vista));
     $('infVer').textContent = (estado.vista==='boletin' || estado.vista==='sala' || estado.vista==='informe') ? 'VISTA PREVIA' : 'VER INFORME';
     $('infImprimir').textContent = 'Imprimir / PDF';
+    const btnWord = $('infWord');
+    if (btnWord) btnWord.classList.toggle('hidden', estado.vista !== 'informe');
+  }
+
+  function ultimoMesConDatosPrograma(tema){
+    const clave = CLAVE_PROGRAMA[tema];
+    if (!clave || typeof programaRegistrosVea !== 'function') return null;
+    const anio = Number(estado.anio) || new Date().getFullYear();
+    const registros = programaRegistrosVea(clave) || [];
+    let ultimo = null;
+    registros.forEach(r => {
+      if (programaAnioRegistroVea(r) !== anio) return;
+      const raw = programaMesRegistroVea(r);
+      let m = Number(raw);
+      if (!Number.isInteger(m) || m < 1 || m > 12) {
+        const t = String(raw || '').slice(0, 3).toLowerCase();
+        m = INF_MES_ABR.findIndex(x => x.toLowerCase() === t) + 1;
+      }
+      if (m >= 1 && m <= 12 && (ultimo === null || m > ultimo)) ultimo = m;
+    });
+    return ultimo;
   }
 
   function render(){
@@ -24567,6 +25257,155 @@ window.admPresenciaCargar = admPresenciaCargar;
     setTimeout(()=>{ try { w.print(); } catch(_){} }, 600);
   }
 
+  function descargarInformeWord(){
+    const cont = $('infVeaCuerpo');
+    if (!cont || !cont.innerHTML.trim()){ estadoInf('No hay informe para descargar en Word', true); return; }
+    const btn = $('infWord');
+    const etiqueta = btn ? btn.textContent : '';
+    if (btn){ btn.disabled = true; btn.textContent = 'GENERANDO WORD…'; }
+    estadoInf('Preparando documento de Word…');
+
+    const limpiarNodo = (nodo)=>{
+      if (nodo.nodeType === 3) return document.createTextNode(nodo.nodeValue);
+      if (nodo.nodeType !== 1) return null;
+      const clase = typeof nodo.className === 'string' ? nodo.className : '';
+      const etq = nodo.tagName.toLowerCase();
+      if (etq === 'svg' || etq === 'img'){
+        const clon = nodo.cloneNode(true);
+        clon.removeAttribute('style');
+        clon.removeAttribute('class');
+        return clon;
+      }
+      if (/\bif-kpis\b/.test(clase)){
+        const tabla = document.createElement('table');
+        tabla.className = 'wp-kpis';
+        const tr = document.createElement('tr');
+        [...nodo.children].forEach(k=>{
+          const td = document.createElement('td');
+          const span = k.querySelector('span'), b = k.querySelector('b'), i = k.querySelector('i');
+          if (span){ const d=document.createElement('div'); d.className='wp-kpi-label'; d.textContent=span.textContent; td.appendChild(d); }
+          if (b){ const d=document.createElement('div'); d.className='wp-kpi-val'; d.textContent=b.textContent; td.appendChild(d); }
+          if (i){ const d=document.createElement('div'); d.className='wp-kpi-nota'; d.textContent=i.textContent; td.appendChild(d); }
+          tr.appendChild(td);
+        });
+        tabla.appendChild(tr);
+        return tabla;
+      }
+      const clon = document.createElement(etq);
+      ['colspan','rowspan','width','align','scope'].forEach(a=>{ if (nodo.hasAttribute(a)) clon.setAttribute(a, nodo.getAttribute(a)); });
+      const clases = [];
+      if (/\bif-page\b/.test(clase)) clases.push('wp-page');
+      if (/\bif-nota\b/.test(clase)) clases.push('wp-nota');
+      if (/\bif-fuente\b/.test(clase)) clases.push('wp-fuente');
+      if (/\bif-chart-t\b/.test(clase)) clases.push('wp-chart-t');
+      if (/\bif-firmas\b/.test(clase)) clases.push('wp-firmas');
+      if (/\bif-pie\b/.test(clase)) clases.push('wp-pie');
+      if (/\bif-asunto\b/.test(clase)) clases.push('wp-asunto');
+      if (/\bif-asunto-txt\b/.test(clase)) clases.push('wp-titulo');
+      if (/\bif-asunto-kicker\b/.test(clase)) clases.push('wp-kicker');
+      if (/\bif-ev\b/.test(clase)) clases.push('wp-ev');
+      if (/\bif-cierre\b/.test(clase)) clases.push('wp-cierre');
+      if (/\bif-up\b/.test(clase)) clases.push('wp-up');
+      if (/\bif-down\b/.test(clase)) clases.push('wp-down');
+      if (/\bn\b/.test(clase)) clases.push('n');
+      if (/\bif-table\b/.test(clase)) clases.push('wp-table');
+      if (clases.length) clon.setAttribute('class', clases.join(' '));
+      [...nodo.childNodes].forEach(hijo=>{
+        const procesado = limpiarNodo(hijo);
+        if (procesado) clon.appendChild(procesado);
+      });
+      return clon;
+    };
+
+    (async ()=>{
+      try {
+        const destino = document.createElement('div');
+        const paginas = [...cont.querySelectorAll('.if-page')];
+        (paginas.length ? paginas : [cont]).forEach(p=>{
+          const limpio = limpiarNodo(p);
+          if (limpio) destino.appendChild(limpio);
+        });
+        for (const svg of [...destino.querySelectorAll('svg')]){
+          try {
+            const xml = new XMLSerializer().serializeToString(svg);
+            const url = URL.createObjectURL(new Blob([xml], { type:'image/svg+xml;charset=utf-8' }));
+            try {
+              const img = await new Promise((resolve, reject)=>{
+                const i = new Image();
+                i.onload = ()=>resolve(i);
+                i.onerror = ()=>reject(new Error('No se pudo convertir el gráfico.'));
+                i.src = url;
+              });
+              const vb = String(svg.getAttribute('viewBox') || '').split(/\s+/).map(Number);
+              const ancho = vb[2] || Number(svg.getAttribute('width')) || 680;
+              const alto = vb[3] || Number(svg.getAttribute('height')) || 220;
+              const cv = document.createElement('canvas');
+              cv.width = 1200;
+              cv.height = Math.round(1200 * alto / ancho);
+              const ctx = cv.getContext('2d');
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(0, 0, cv.width, cv.height);
+              ctx.drawImage(img, 0, 0, cv.width, cv.height);
+              const png = document.createElement('img');
+              png.src = cv.toDataURL('image/png');
+              png.setAttribute('width', '600');
+              png.setAttribute('height', String(Math.round(600 * alto / ancho)));
+              png.setAttribute('alt', 'Gráfico del informe');
+              svg.parentNode.replaceChild(png, svg);
+            } finally { URL.revokeObjectURL(url); }
+          } catch (_) { /* se conserva el SVG si no se puede rasterizar */ }
+        }
+        const css = '@page{size:A4 portrait;margin:14mm 16mm}' +
+          'body{font-family:Arial,"Segoe UI",sans-serif;font-size:10.5pt;line-height:1.45;color:#1f2937;margin:0;padding:0;background:#fff}' +
+          '.wp-page{page-break-after:always;break-after:page;margin:0;padding:0}' +
+          '.wp-page:last-child{page-break-after:auto;break-after:auto}' +
+          '.wp-asunto{border:1pt solid #cbd5e1;border-left:4pt solid #0e7490;background:#f8fafc;padding:8pt 10pt;margin:0 0 10pt}' +
+          '.wp-kicker{font-size:8pt;font-weight:bold;letter-spacing:1pt;color:#0e7490;margin-bottom:2pt}' +
+          'h1.wp-titulo{font-size:14pt;line-height:1.3;color:#0b2a4a;margin:0}' +
+          'h2{font-size:12pt;color:#0b2a4a;border-bottom:1pt solid #94a3b8;padding-bottom:3pt;margin:14pt 0 7pt;page-break-after:avoid}' +
+          'h3{font-size:11pt;color:#0e7490;margin:10pt 0 4pt;page-break-after:avoid}' +
+          'h4{font-size:10.5pt;color:#0b2a4a;margin:8pt 0 3pt;page-break-after:avoid}' +
+          'p{font-size:10.5pt;line-height:1.45;text-align:justify;margin:0 0 7pt}' +
+          'ul,ol{font-size:10.5pt;line-height:1.4;margin:0 0 8pt;padding-left:18pt}' +
+          'li{margin:2pt 0}' +
+          'table{width:100%;border-collapse:collapse;margin:6pt 0 10pt;font-size:9pt;page-break-inside:avoid}' +
+          'th,td{border:1pt solid #94a3b8;padding:4pt 5pt;vertical-align:top;text-align:left}' +
+          'th{background:#0b2a4a;color:#fff;font-weight:bold;text-align:center}' +
+          'td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}' +
+          'tr.total td{background:#ecfeff;font-weight:bold}' +
+          '.wp-table{width:100%;border-collapse:collapse}' +
+          '.wp-kpis{margin:8pt 0 10pt;table-layout:fixed}' +
+          '.wp-kpis td{background:#f8fafc;border:1pt solid #cbd5e1;padding:6pt;text-align:center;vertical-align:middle}' +
+          '.wp-kpi-label{font-size:7.5pt;font-weight:bold;text-transform:uppercase;color:#64748b}' +
+          '.wp-kpi-val{font-size:16pt;font-weight:bold;color:#0b2a4a;margin:2pt 0}' +
+          '.wp-kpi-nota{font-size:7.5pt;color:#475569}' +
+          '.wp-ev{border:1pt solid #cbd5e1;border-top:3pt solid #0e7490;background:#f8fafc;padding:6pt 8pt;margin:6pt 0;page-break-inside:avoid}' +
+          '.wp-nota{font-size:8.5pt;line-height:1.4;color:#475569;background:#f1f5f9;border-left:3pt solid #94a3b8;padding:5pt 7pt;margin:6pt 0}' +
+          '.wp-fuente{font-size:8pt;color:#64748b;margin:3pt 0 0}' +
+          '.wp-chart-t{font-size:8.5pt;font-weight:bold;color:#334155;text-align:center;margin:3pt 0 0}' +
+          '.wp-up{color:#047857;font-weight:bold}.wp-down{color:#b91c1c;font-weight:bold}' +
+          '.wp-firmas{display:table;width:100%;margin-top:14pt}' +
+          '.wp-firmas div{display:table-cell;width:50%;border-top:1pt solid #94a3b8;padding-top:4pt;font-size:9pt;text-align:center}' +
+          '.wp-pie{border-top:1pt solid #cbd5e1;padding-top:4pt;margin-top:10pt;font-size:8pt;color:#64748b}' +
+          'img{display:block;margin:8pt auto;max-width:100%}';
+        const titulo = 'Informe ' + (estado.tema || 'VEA') + ' · ' + (estado.anio || '');
+        const html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>' + titulo + '</title><style>' + css + '</style></head><body>' + destino.innerHTML + '</body></html>';
+        const blob = new Blob(['\ufeff' + html], { type:'application/msword;charset=utf-8' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = 'Informe-' + (estado.tema || 'VEA') + '-Hospital-Ventanilla.doc';
+        document.body.appendChild(link);
+        link.click();
+        setTimeout(()=>{ URL.revokeObjectURL(link.href); link.remove(); }, 2000);
+        estadoInf('Word descargado correctamente');
+      } catch (e) {
+        estadoInf('No se pudo generar el Word: ' + (e && e.message ? e.message : e), true);
+      } finally {
+        if (btn){ btn.disabled = false; btn.textContent = etiqueta; }
+      }
+    })();
+  }
+
   let arrancado = false;
   function arrancar(){
     if (arrancado) return;
@@ -24586,20 +25425,26 @@ window.admPresenciaCargar = admPresenciaCargar;
       const valorNuevo = $('infTema').value || '';
       if (CLAVE_PROGRAMA[valorNuevo] && !estado.mesTocado){
         const selMesNuevo = $('infMes');
-        if (selMesNuevo) selMesNuevo.value = String(mesDeSe(Number($('infSe').value) || estado.se));
+        const mesDatos = ultimoMesConDatosPrograma(valorNuevo);
+        if (selMesNuevo) selMesNuevo.value = String(mesDatos || mesDeSe(Number($('infSe').value) || estado.se));
       }
-      leer(); FILAS = construirFilas(); poblar(); render();
+      leer(); vistas(); FILAS = construirFilas(); poblar(); render();
       if (CLAVE_PROGRAMA[estado.tema]){
         const temaSolicitado = estado.tema;
         asegurarDatosPrograma(temaSolicitado).then(ok=>{
           if (!ok || estado.tema !== temaSolicitado) return;
-          FILAS = construirFilas(); poblar(); render();
+          if (!estado.mesTocado){
+            const mesDatos = ultimoMesConDatosPrograma(temaSolicitado);
+            const selMes = $('infMes');
+            if (selMes && mesDatos && selMes.value !== String(mesDatos)) selMes.value = String(mesDatos);
+          }
+          leer(); FILAS = construirFilas(); poblar(); render();
         });
       }
     });
     $('infAnio').addEventListener('change', ()=>{ leer(); if (estado.vista==='sala') poblar(); render(); });
     $('infSe').addEventListener('change', ()=>{ estado.seTocado = true; leer(); render(); });
-    $('infMes').addEventListener('change', ()=>{ estado.mesTocado = true; leer(); render(); });
+    $('infMes').addEventListener('change', ()=>{ estado.mesTocado = true; estado.mes = this.value; leer(); render(); });
     $('infSalaAnios').addEventListener('change', ev=>{
       const input = ev.target.closest('input[type="checkbox"]');
       if (input) cambiarAnioSala(input);
@@ -24640,9 +25485,39 @@ window.admPresenciaCargar = admPresenciaCargar;
         } else if (estado.vista === 'sala') {
           await abrirSala(ventanaPreabierta);
         } else {
+          // Informe – vista previa en pestaña nueva como documento completo e imprimible
           estadoInf('');
-          const vista = $('infVistaInforme');
-          if (vista) vista.scrollIntoView({ behavior:'smooth', block:'start' });
+          const cont = $('infVeaCuerpo');
+          if (cont && cont.innerHTML.trim()) {
+            const copia = cont.cloneNode(true);
+            copia.querySelectorAll('canvas').forEach(cv => {
+              try {
+                const img = document.createElement('img');
+                img.src = cv.toDataURL('image/png');
+                img.style.width = '100%';
+                img.style.height = 'auto';
+                cv.replaceWith(img);
+              } catch(_) { cv.remove(); }
+            });
+            const hoja = document.createElement('article');
+            hoja.className = 'vh-sheet if-sheet';
+            hoja.appendChild(copia);
+            const estilos = $('vea-informes-estilos');
+            const css = estilos ? estilos.textContent : '';
+            const titulo = 'Informe · ' + (estado.tema || 'VEA');
+            const html = '<!doctype html><html lang="es"><head><meta charset="utf-8"><title>' + titulo + '</title><style>' + css + '</style>' +
+              '<style>@page{size:A4 portrait;margin:10mm}html,body{background:#e2e8f0;margin:0;padding:20px;font-family:"Segoe UI",Arial,sans-serif}.if-sheet{max-width:none;margin:0 auto}.if-page{box-shadow:0 12px 30px rgba(0,0,0,.25)}@media print{html,body{background:#fff;padding:0}.if-sheet{max-width:none;padding:0}.if-page{box-shadow:none;margin:0;padding:0;min-height:auto;break-after:page;page-break-after:always}.if-page:last-child{break-after:auto;page-break-after:auto}}</style></head><body>' +
+              hoja.outerHTML + '</body></html>';
+            ventanaPreabierta = escribirDocumentoEnVentana(html);
+            if (ventanaPreabierta) {
+              ventanaPreabierta.focus();
+              estadoInf('Vista previa abierta en una pestaña nueva');
+            } else {
+              estadoInf('Permite las ventanas emergentes para ver la vista previa', true);
+            }
+          } else {
+            estadoInf('No hay contenido de informe para preview', true);
+          }
         }
       } catch (e) {
         if (ventanaPreabierta && !ventanaPreabierta.closed) { try { ventanaPreabierta.close(); } catch(_){} }
@@ -24653,6 +25528,8 @@ window.admPresenciaCargar = admPresenciaCargar;
       }
     });
     $('infImprimir').addEventListener('click', imprimir);
+    const btnWord = $('infWord');
+    if (btnWord) btnWord.addEventListener('click', descargarInformeWord);
     const bolCerrar = $('infBolCerrar');
     if (bolCerrar) bolCerrar.addEventListener('click', cerrarBoletin);
     const bolDescargar = $('infBolDescargar');
@@ -24690,6 +25567,11 @@ window.admPresenciaCargar = admPresenciaCargar;
     document.querySelectorAll('.inf-tab').forEach(b=>{
       b.addEventListener('click', ()=>{
         estado.vista = b.dataset.infVista;
+        if (estado.vista==='correo'){
+          vistas();
+          if (typeof admBoletinCargar === 'function') admBoletinCargar();
+          return;
+        }
         ajustarOpcionesTema();
         leer();
         FILAS = construirFilas();
@@ -24736,5 +25618,622 @@ window.admPresenciaCargar = admPresenciaCargar;
 })();
 </script>
 
+<script>
+/* Ojitos para ver/ocultar las contraseñas del panel ADM */
+(function () {
+  var IDS = ['admClave', 'admCodigoNueva', 'admCodigoNueva2', 'admClaveActual', 'admClaveNueva'];
+  var OJO = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+  var OJO_OFF = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="23" x2="23" y2="1"/></svg>';
+
+  function instalar() {
+    IDS.forEach(function (id) {
+      var input = document.getElementById(id);
+      if (!input || input.type !== 'password') return;
+      var cont = input.parentElement;
+      if (!cont || cont.querySelector('.vea-ver-clave')) return;
+      cont.style.position = 'relative';
+      input.style.paddingRight = '2.5rem';
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'vea-ver-clave';
+      btn.setAttribute('aria-label', 'Mostrar contraseña');
+      btn.title = 'Mostrar contraseña';
+      btn.style.cssText = 'position:absolute;right:8px;display:flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border:0;background:transparent;color:#94a3b8;cursor:pointer;transform:translateY(-50%)';
+      btn.style.top = (input.offsetTop + input.offsetHeight / 2) + 'px';
+      btn.innerHTML = OJO;
+      btn.addEventListener('mouseenter', function () { btn.style.color = '#fbbf24'; });
+      btn.addEventListener('mouseleave', function () { btn.style.color = '#94a3b8'; });
+      btn.addEventListener('click', function () {
+        var ver = input.type === 'password';
+        input.type = ver ? 'text' : 'password';
+        btn.innerHTML = ver ? OJO_OFF : OJO;
+        btn.setAttribute('aria-label', ver ? 'Ocultar contraseña' : 'Mostrar contraseña');
+        btn.title = ver ? 'Ocultar contraseña' : 'Mostrar contraseña';
+        input.focus();
+      });
+      cont.appendChild(btn);
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', instalar);
+  else instalar();
+})();
+</script>
+<script>
+(function () {
+  const demoCharts = {};
+  function destroy(id) { if (demoCharts[id]) { try { demoCharts[id].destroy(); } catch (_) {} delete demoCharts[id]; } }
+  function mk(id, config) {
+    const canvas = document.getElementById(id);
+    if (!canvas || typeof Chart === 'undefined') return;
+    destroy(id);
+    const ctx = canvas.getContext('2d');
+    demoCharts[id] = new Chart(ctx, config);
+  }
+  function commonOpts(stacked) {
+    return {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: { legend: { labels: { color: '#cbd5e1', boxWidth: 10, font: { size: 10 } } } },
+      scales: {
+        x: { stacked: !!stacked, ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.12)' } },
+        y: { stacked: !!stacked, beginAtZero: true, ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.12)' } }
+      }
+    };
+  }
+  window.veaArbovirosisChartsDemoInit = function () {
+    const ANIOS = ['2024', '2025', '2026'];
+    const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+    const MESES_CORTOS = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Set','Oct','Nov','Dic'];
+    const SEMANAS = Array.from({ length: 52 }, (_, i) => String(i + 1));
+    const ENFERMEDADES = ['Dengue','Chikungunya','Zika','Malaria','Leishmaniasis'];
+    const PRUEBAS = ['Muestra tomada', 'Sin muestra', 'Muestra insuficiente', 'No registra'];
+    const CONDICIONES = ['Ambulatorio','Hospitalizado','UCI','Fallecido'];
+    const RESULTADOS = ['Positivo','Negativo','Pendiente','Indeterminado'];
+    const EDADES = ['< 1 año','1-4','5-11','12-17','18-29','30-59','60+'];
+    const colPos = 'rgba(248,113,113,0.75)';
+    const colNeg = 'rgba(52,211,153,0.7)';
+    const colPend = 'rgba(251,191,36,0.75)';
+    const colInd = 'rgba(148,163,184,0.7)';
+    const colores = { Positivo: colPos, Negativo: colNeg, Pendiente: colPend, Indeterminado: colInd };
+
+    const norm = (v) => String(v ?? '').trim().toUpperCase();
+    const pick = (obj, keys) => {
+      for (const k of keys) { const v = obj[k]; if (v !== undefined && v !== null && v !== '') return v; }
+      const lower = {};
+      Object.keys(obj || {}).forEach(x => { lower[x.toLowerCase()] = obj[x]; });
+      for (const k of keys) { const v = lower[k.toLowerCase()]; if (v !== undefined && v !== null && v !== '') return v; }
+      return undefined;
+    };
+    const arboMesDesdeSE = (se) => Math.min(12, Math.max(1, Math.ceil(Number(se) / 4.345)));
+    const arboMapTexto = (v, mapa, fallback) => {
+      const t = norm(v);
+      if (!t) return fallback;
+      if (mapa[t]) return mapa[t];
+      for (const k of Object.keys(mapa)) {
+        if (k.length >= 3 && (t.includes(k) || k.includes(t))) return mapa[k];
+      }
+      return fallback;
+    };
+    const arboMapEdad = (v) => {
+      const n = parseFloat(String(v ?? '').replace(',', '.'));
+      if (Number.isFinite(n)) {
+        if (n < 1) return '< 1 año';
+        if (n <= 4) return '1-4';
+        if (n <= 11) return '5-11';
+        if (n <= 17) return '12-17';
+        if (n <= 29) return '18-29';
+        if (n <= 59) return '30-59';
+        return '60+';
+      }
+      const t = norm(v);
+      if (!t) return '';
+      if (t.includes('<') || t.includes('MENOR')) return '< 1 año';
+      if (t.includes('1-4') || t.includes('1 A 4')) return '1-4';
+      if (t.includes('5-11') || t.includes('5 A 11')) return '5-11';
+      if (t.includes('12-17') || t.includes('12 A 17')) return '12-17';
+      if (t.includes('18-29') || t.includes('18 A 29')) return '18-29';
+      if (t.includes('30-59') || t.includes('30 A 59')) return '30-59';
+      if (t.includes('60')) return '60+';
+      return '';
+    };
+
+    const ARBO_ALIAS_ENF = {
+      DENGUE: 'Dengue', 'DENGUE CLASICO': 'Dengue', 'DENGUE GRAVE': 'Dengue',
+      CHIKUNGUNYA: 'Chikungunya', CHIK: 'Chikungunya',
+      ZIKA: 'Zika',
+      MALARIA: 'Malaria', PALUDISMO: 'Malaria',
+      LEISHMANIASIS: 'Leishmaniasis', LEISHMANIA: 'Leishmaniasis'
+    };
+    const ARBO_ALIAS_PRUEBA = {
+      S: 'Muestra tomada', SI: 'Muestra tomada', 'MUESTRA TOMADA': 'Muestra tomada', 'TOMA DE MUESTRA': 'Muestra tomada',
+      N: 'Sin muestra', NO: 'Sin muestra', 'SIN MUESTRA': 'Sin muestra',
+      I: 'Muestra insuficiente', INSUFICIENTE: 'Muestra insuficiente', 'MUESTRA INSUFICIENTE': 'Muestra insuficiente',
+      'NO REGISTRA': 'No registra', 'NO REGISTRADO': 'No registra',
+      NS1: 'NS1', 'NS1 ANTIGENO': 'NS1',
+      IGM: 'IgM', 'IGM DENGUE': 'IgM',
+      IGG: 'IgG',
+      PCR: 'PCR',
+      'GOTA GRUESA': 'Gota gruesa', GOTA: 'Gota gruesa'
+    };
+    const ARBO_ALIAS_RES = {
+      POSITIVO: 'Positivo', POS: 'Positivo', '+': 'Positivo', '1': 'Positivo', REACTIVO: 'Positivo',
+      NEGATIVO: 'Negativo', NEG: 'Negativo', '-': 'Negativo', '0': 'Negativo', 'NO REACTIVO': 'Negativo',
+      PENDIENTE: 'Pendiente', 'EN PROCESO': 'Pendiente', 'SIN RESULTADO': 'Pendiente',
+      INDETERMINADO: 'Indeterminado', DUDA: 'Indeterminado'
+    };
+    const ARBO_ALIAS_COND = {
+      AMBULATORIO: 'Ambulatorio', AMBULATORIA: 'Ambulatorio', CONSULTORIO: 'Ambulatorio', EXTERNO: 'Ambulatorio',
+      HOSPITALIZADO: 'Hospitalizado', HOSPITALIZADA: 'Hospitalizado', HOSPITAL: 'Hospitalizado', INTERNADO: 'Hospitalizado',
+      UCI: 'UCI', UCIN: 'UCI', 'CUIDADOS INTENSIVOS': 'UCI',
+      FALLECIDO: 'Fallecido', MUERTE: 'Fallecido', DEFUNCION: 'Fallecido'
+    };
+    const ARBO_ALIAS_CLAS = {
+      NOTIFICADO: 'Notificado', NOTIFICADOS: 'Notificado', SOSPECHOSO: 'Notificado', SOSPECHOSA: 'Notificado',
+      PROBABLE: 'Probable', PROBABLES: 'Probable',
+      CONFIRMADO: 'Confirmado', CONFIRMADOS: 'Confirmado',
+      DESCARTADO: 'Descartado', DESCARTADOS: 'Descartado'
+    };
+
+    function arboNormalizarFilas(filas) {
+      const out = [];
+      (Array.isArray(filas) ? filas : []).forEach((r) => {
+        const anio = String(pick(r, ['ano','anio','año','AÑO','ANO','year','periodo']) ?? '').trim().slice(0, 4);
+        const seRaw = parseInt(pick(r, ['semana','se','semana_epi','SEMANA','SE','semana_epidemiologica','semana_epi_id']) ?? '', 10);
+        if (!/^\d{4}$/.test(anio) || !Number.isFinite(seRaw) || seRaw < 1) return;
+        const se = Math.min(52, seRaw);
+        const mesRaw = pick(r, ['mes','MES','month','mes_epi','mes_epidemiologico']);
+        let mes = 0;
+        if (mesRaw !== undefined && mesRaw !== null && mesRaw !== '') {
+          const n = parseInt(mesRaw, 10);
+          if (Number.isFinite(n) && n >= 1 && n <= 12) mes = n;
+          else {
+            const idx = MESES.findIndex(m => norm(m) === norm(mesRaw));
+            if (idx >= 0) mes = idx + 1;
+          }
+        }
+        if (!mes) mes = arboMesDesdeSE(se);
+        const condRaw = pick(r, ['condicion','CONDICION','tipo_paciente','TIPO_PACIENTE','hospitalizado','HOSPITALIZADO','to_hos','TO_HOS','condicion_paciente']);
+        const condNum = parseFloat(String(condRaw ?? '').replace(',', '.'));
+        const condicion = Number.isFinite(condNum)
+          ? (condNum > 0 ? 'Hospitalizado' : 'Ambulatorio')
+          : arboMapTexto(condRaw, ARBO_ALIAS_COND, 'Ambulatorio');
+        const base = {
+          anio, se, mes,
+          enfermedad: arboMapTexto(pick(r, ['enfermedad','ENFERMEDAD','diagnostico','DIAGNOSTICO','evento','EVENTO','tipo_evento','enfermedad_evento']), ARBO_ALIAS_ENF, 'Otro'),
+          prueba: arboMapTexto(pick(r, ['tipo_prueba','TIPO_PRUEBA','prueba','PRUEBA','examen','EXAMEN','tipo_examen','laboratorio','LABORATORIO','test']), ARBO_ALIAS_PRUEBA, 'Otra'),
+          resultado: arboMapTexto(pick(r, ['resultado','RESULTADO','resultado_prueba','RESULTADO_PRUEBA','resultado_laboratorio','laboratorio_resultado','positivo_negativo']), ARBO_ALIAS_RES, 'Pendiente'),
+          condicion,
+          clasificacion: arboMapTexto(pick(r, ['clasificacion','CLASIFICACION','clase_caso','CLASE_CASO','tipo_caso','TIPO_CASO','categoria','CATEGORIA','resultado_clasificacion','clasificacion_caso']), ARBO_ALIAS_CLAS, ''),
+          edad: arboMapEdad(pick(r, ['edad','EDAD','grupo_etario','GRUPO_ETARIO','grupo_edad','GRUPO_EDAD','rango_edad','RANGO_EDAD','edad_grupo']))
+        };
+        if (!base.clasificacion) base.clasificacion = base.resultado === 'Positivo' ? 'Confirmado' : 'Notificado';
+        const totalRaw = parseFloat(String(pick(r, ['total','TOTAL','casos','CASOS','cantidad','CANTIDAD','n','N','num_casos','numero_casos']) ?? '').replace(',', '.'));
+        const conteos = [
+          ['notificados','Notificado','Pendiente'], ['notificado','Notificado','Pendiente'],
+          ['probables','Probable','Pendiente'], ['probable','Probable','Pendiente'],
+          ['confirmados','Confirmado','Positivo'], ['confirmado','Confirmado','Positivo'],
+          ['positivos','Confirmado','Positivo'], ['positivo','Confirmado','Positivo'],
+          ['negativos','Notificado','Negativo'], ['negativo','Notificado','Negativo'],
+          ['pendientes','Notificado','Pendiente'], ['pendiente','Notificado','Pendiente']
+        ];
+        let agrego = false;
+        conteos.forEach(([key, clas, res]) => {
+          const v = parseFloat(String(pick(r, [key, key.toUpperCase()]) ?? '').replace(',', '.'));
+          if (!Number.isFinite(v) || v <= 0) return;
+          out.push(Object.assign({}, base, { clasificacion: clas, resultado: res, total: v }));
+          agrego = true;
+        });
+        if (!agrego) {
+          const total = Number.isFinite(totalRaw) && totalRaw > 0 ? totalRaw : 1;
+          out.push(Object.assign({}, base, { total }));
+        }
+      });
+      return out.map(x => Object.assign({}, x, { hosp: x.condicion === 'Hospitalizado' || x.condicion === 'UCI' }));
+    }
+
+    function arboGenerarDemo() {
+      let seed = 20261127;
+      const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+      const out = [];
+      const condPeso = ['Ambulatorio','Ambulatorio','Ambulatorio','Hospitalizado','UCI'];
+      ANIOS.forEach((anio, ai) => {
+        for (let se = 1; se <= 52; se++) {
+          const base = 3 + Math.round(se * 0.35) + ai * 2;
+          const n = Math.max(1, Math.round(base * (0.55 + rnd() * 0.9)));
+          for (let i = 0; i < n; i++) {
+            const r = rnd();
+            const resultado = r < 0.27 ? 'Positivo' : r < 0.88 ? 'Negativo' : 'Pendiente';
+            const condicion = condPeso[Math.floor(rnd() * condPeso.length)];
+            out.push({
+              anio, se, mes: arboMesDesdeSE(se),
+              enfermedad: ENFERMEDADES[Math.floor(rnd() * ENFERMEDADES.length)],
+              prueba: PRUEBAS[Math.floor(rnd() * PRUEBAS.length)],
+              resultado, condicion,
+              clasificacion: resultado === 'Positivo' ? (rnd() < 0.6 ? 'Confirmado' : 'Probable') : (rnd() < 0.5 ? 'Notificado' : 'Probable'),
+              edad: EDADES[Math.floor(rnd() * EDADES.length)],
+              total: 1,
+              hosp: condicion === 'Hospitalizado' || condicion === 'UCI'
+            });
+          }
+        }
+      });
+      return out;
+    }
+
+    function arboLeerFiltros() {
+      const anios = new Set();
+      document.querySelectorAll('#arboAniosActivos [data-arbo-anio]').forEach(c => { if (c.checked) anios.add(c.getAttribute('data-arbo-anio')); });
+      const val = (id) => { const el = document.getElementById(id); return el ? String(el.value || '').trim() : ''; };
+      const mesTxt = val('arboFiltroMes');
+      const seTxt = val('arboFiltroSE');
+      const seMatch = seTxt.match(/(\d{1,2})/);
+      return {
+        anios,
+        mes: MESES.indexOf(mesTxt) + 1,
+        se: seMatch ? parseInt(seMatch[1], 10) : 0,
+        enfermedad: val('arboFiltroEnfermedad'),
+        prueba: val('arboFiltroTipoPrueba'),
+        resultado: val('arboFiltroResultado'),
+        condicion: val('arboFiltroCondicion'),
+        edad: val('arboFiltroEdad')
+      };
+    }
+
+    function arboPasaFiltros(r, f) {
+      if (f.anios.size === 0) return false;
+      if (!f.anios.has(r.anio)) return false;
+      if (f.mes && r.mes !== f.mes) return false;
+      if (f.se && r.se !== f.se) return false;
+      if (f.enfermedad && f.enfermedad !== 'Todas' && r.enfermedad !== f.enfermedad) return false;
+      if (f.prueba && f.prueba !== 'Todas' && r.prueba !== f.prueba) return false;
+      if (f.resultado && f.resultado !== 'Todos' && r.resultado !== f.resultado) return false;
+      if (f.condicion && f.condicion !== 'Todas' && r.condicion !== f.condicion) return false;
+      if (f.edad && f.edad !== 'Todos' && r.edad !== f.edad) return false;
+      return true;
+    }
+
+    const renderArboSE = (seriesPorAnio) => {
+      const years = Object.keys(seriesPorAnio);
+      const pal = {
+        Notificados: ['#60a5fa', '#3b82f6', '#1d4ed8'],
+        Probables:   ['#fcd34d', '#f59e0b', '#b45309'],
+        Confirmados: ['#fca5a5', '#ef4444', '#b91c1c']
+      };
+      const dash = [[6,4], [2,2], []];
+      const w = [2, 2.2, 2.8];
+      const datasets = [];
+      ['Notificados','Probables','Confirmados'].forEach((cat) => {
+        years.forEach((y, i) => {
+          const data = (seriesPorAnio[y] && seriesPorAnio[y][cat]) ? seriesPorAnio[y][cat] : Array(52).fill(0);
+          datasets.push({ label: cat + ' ' + y + ': ' + data.reduce((a, b) => a + b, 0) + ' casos', data, borderColor: pal[cat][i % 3], backgroundColor: pal[cat][i % 3], tension: 0.3, pointRadius: 0, pointHoverRadius: 4, borderWidth: w[i % 3], borderDash: dash[i % 3], fill: false });
+        });
+      });
+      mk('arboChartNotifProbConfSE', {
+        type: 'line',
+        data: { labels: SEMANAS, datasets },
+        options: (function () {
+          const o = commonOpts(false);
+          o.interaction = { mode: 'index', intersect: false };
+          o.plugins.legend.position = 'bottom';
+          o.plugins.legend.labels = { color: '#e2e8f0', usePointStyle: true, pointStyle: 'line', boxWidth: 20, font: { size: 10, weight: '700' }, padding: 8 };
+          o.plugins.tooltip = { mode: 'index', intersect: false };
+          o.scales.x.ticks = { color: '#cbd5e1', font: { size: 10, weight: '600' }, maxRotation: 0, minRotation: 0, autoSkip: true, maxTicksLimit: 52 };
+          o.scales.x.grid = { color: 'rgba(148,163,184,0.10)' };
+          o.scales.y.ticks = { color: '#94a3b8', font: { size: 11 }, precision: 0 };
+          o.scales.y.grid = { color: 'rgba(148,163,184,0.12)' };
+          o.scales.y.title = { display: true, text: 'Número de casos', color: '#cbd5e1', font: { size: 12, weight: '700' } };
+          o.scales.x.title = { display: true, text: 'Semana Epidemiológica', color: '#cbd5e1', font: { size: 12, weight: '700' } };
+          o.scales.y.beginAtZero = true;
+          return o;
+        })()
+      });
+    };
+
+    function arboRender(filas, meta) {
+      const esDemo = !!(meta && meta.demo);
+      const f = arboLeerFiltros();
+      const filtradas = (Array.isArray(filas) ? filas : []).filter(r => arboPasaFiltros(r, f));
+      const total = (arr) => arr.reduce((a, b) => a + (Number(b && b.total) || 0), 0);
+      const cuenta = (arr, pred) => total(arr.filter(pred));
+      const kpi = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      const setTxt = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
+      const fmt = (n) => Number(n || 0).toLocaleString('es-PE');
+
+      const pos = cuenta(filtradas, r => r.resultado === 'Positivo');
+      const neg = cuenta(filtradas, r => r.resultado === 'Negativo');
+      const pend = cuenta(filtradas, r => r.resultado === 'Pendiente');
+      const hosp = filtradas.filter(r => r.hosp);
+      const porEnf = {};
+      filtradas.forEach(r => { porEnf[r.enfermedad] = (porEnf[r.enfermedad] || 0) + (Number(r.total) || 0); });
+      const pred = Object.keys(porEnf).sort((a, b) => porEnf[b] - porEnf[a])[0] || '—';
+      const seMax = filtradas.reduce((m, r) => Math.max(m, r.se || 0), 0);
+
+      kpi('arboKpiTotal', fmt(total(filas)));
+      kpi('arboKpiFiltros', fmt(total(filtradas)));
+      kpi('arboKpiRegistrados', fmt(total(filtradas)));
+      kpi('arboKpiRegistradosSE', fmt(cuenta(filtradas, r => r.se === seMax)));
+      kpi('arboKpiPos', fmt(pos));
+      kpi('arboKpiNeg', fmt(neg));
+      kpi('arboKpiPend', fmt(pend));
+      kpi('arboKpiPositividad', (pos + neg) ? ((pos / (pos + neg)) * 100).toFixed(1) + '%' : '0.0%');
+      kpi('arboKpiHosp', fmt(total(hosp)));
+      kpi('arboKpiHospPos', fmt(cuenta(hosp, r => r.resultado === 'Positivo')));
+      kpi('arboKpiHospNeg', fmt(cuenta(hosp, r => r.resultado === 'Negativo')));
+      kpi('arboKpiEnfermedad', pred);
+
+      const aniosDatos = [...new Set((Array.isArray(filas) ? filas : []).map(r => r.anio))].sort();
+      setTxt('arboKpiTotalFoot', aniosDatos.length ? (aniosDatos.length > 1 ? aniosDatos[0] + '–' + aniosDatos[aniosDatos.length - 1] : aniosDatos[0]) : '—');
+      setTxt('arboKpiFiltrosFoot', f.anios.size ? [...f.anios].sort().join(' · ') : '—');
+      setTxt('arboKpiRegistradosFoot', f.mes ? MESES[f.mes - 1] : 'Todos los meses');
+      setTxt('arboKpiRegistradosSEFoot', f.se ? 'S.E. ' + String(f.se).padStart(2, '0') : 'Todas las S.E.');
+      setTxt('arboKpiEnfermedadFoot', f.enfermedad && f.enfermedad !== 'Todas' ? 'Filtro: ' + f.enfermedad : (esDemo ? 'Sin filtrar (demo)' : 'Según filtros'));
+
+      const badge = document.getElementById('arboDemoBadge');
+      if (badge) badge.classList.toggle('hidden', !esDemo);
+      const desc = document.getElementById('arboModuloDesc');
+      if (desc) desc.textContent = esDemo
+        ? 'Dengue, malaria, chikungunya, zika y leishmaniasis. Vista de ejemplo (datos demostrativos).'
+        : 'Dengue, malaria, chikungunya, zika y leishmaniasis. Datos desde la base de Vigilancia.';
+      const tit = document.getElementById('arboChartsTitulo');
+      if (tit) tit.textContent = (esDemo ? 'Gráficos (vista de ejemplo) — ' : 'Gráficos — ') + 'Año, mes, S.E. (notificados/probables/confirmados), toma de muestra, enfermedad y condición';
+
+      const years = [...f.anios].sort();
+      const agg = (arr, keyFn, cats) => {
+        const map = {};
+        cats.forEach(c => { map[c] = {}; RESULTADOS.forEach(rr => { map[c][rr] = 0; }); });
+        arr.forEach(r => {
+          const c = keyFn(r);
+          if (map[c] === undefined) return;
+          map[c][r.resultado] = (map[c][r.resultado] || 0) + (Number(r.total) || 0);
+        });
+        return map;
+      };
+      const barras = (id, cats, map, stacked, horizontal) => {
+        const datasets = RESULTADOS.map(res => ({
+          label: res,
+          data: cats.map(c => (map[c] && map[c][res]) || 0),
+          backgroundColor: colores[res],
+          borderRadius: 3
+        }));
+        const opts = commonOpts(!!stacked);
+        if (horizontal) opts.indexAxis = 'y';
+        mk(id, { type: 'bar', data: { labels: cats, datasets }, options: opts });
+      };
+
+      const catsAnio = years;
+      // --- Comparativo por Año: una barra por año con el valor encima (estilo IAAS) ---
+      (function () {
+        try {
+          if (typeof Chart !== 'undefined' && typeof ChartDataLabels !== 'undefined') {
+            try { Chart.register(ChartDataLabels); } catch (_) {}
+          }
+          const totalPorAnio = {};
+          years.forEach(y => { totalPorAnio[y] = 0; });
+          filtradas.forEach(r => { totalPorAnio[y] = (totalPorAnio[y] || 0) + (Number(r.total) || 0); });
+          const valsAnio = years.map(y => totalPorAnio[y] || 0);
+          const maxAnio = Math.max(...valsAnio, 1);
+          const colAnio = ['#60a5fa', '#22d3ee', '#3b82f6'];
+          mk('arboChartAnio', {
+            type: 'bar',
+            data: {
+              labels: years.map(y => '20' + y.slice(-2)),
+              datasets: [{
+                label: 'Casos',
+                data: valsAnio,
+                backgroundColor: years.map((_, i) => colAnio[i % colAnio.length]),
+                borderRadius: 6,
+                borderSkipped: false,
+                barPercentage: 0.6,
+                categoryPercentage: 0.8
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              interaction: { mode: 'index', intersect: false },
+              plugins: {
+                legend: { display: false },
+                tooltip: { enabled: true, mode: 'index', intersect: false },
+                datalabels: {
+                  display: true,
+                  align: 'end',
+                  anchor: 'end',
+                  color: '#e2e8f0',
+                  font: { weight: '700', size: 12 },
+                  formatter: v => v > 0 ? String(v) : ''
+                }
+              },
+              scales: {
+                x: { ticks: { color: '#cbd5e1', font: { size: 11, weight: '600' } }, grid: { display: false } },
+                y: { beginAtZero: true, max: maxAnio * 1.15, ticks: { color: '#94a3b8', font: { size: 10 }, stepSize: Math.ceil(maxAnio/5) }, grid: { color: 'rgba(148,163,184,0.12)' } }
+              }
+            }
+          });
+        } catch (e) { console.warn('[Arbovirosis] gráfico año falló:', e); }
+      })();
+
+      // --- Comparativo por Mes: una línea por año, sin completar meses inexistentes ---
+      (function () {
+        try {
+          const labelsMes = MESES_CORTOS;
+          const dataPorAnioMes = {};
+          years.forEach(y => { dataPorAnioMes[y] = Array(12).fill(null); });
+          filtradas.forEach(r => {
+            const m = Number(r.mes);
+            if (m >= 1 && m <= 12) {
+              dataPorAnioMes[r.anio][m - 1] = (dataPorAnioMes[r.anio][m - 1] || 0) + (Number(r.total) || 0);
+            }
+          });
+          const colMes = ['#60a5fa', '#22d3ee', '#3b82f6', '#818cf8', '#f472b6'];
+          const datasetsMes = years.map((y, i) => ({
+            label: '20' + y.slice(-2),
+            data: dataPorAnioMes[y],
+            borderColor: colMes[i % colMes.length],
+            backgroundColor: colMes[i % colMes.length],
+            tension: 0.3,
+            pointRadius: 3,
+            pointHoverRadius: 5,
+            borderWidth: 2.5,
+            fill: false,
+            spanGaps: false
+          }));
+          mk('arboChartMes', {
+            type: 'line',
+            data: { labels: labelsMes, datasets: datasetsMes },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              interaction: { mode: 'index', intersect: false },
+              plugins: {
+                legend: { position: 'top', labels: { color: '#cbd5e1', boxWidth: 14, font: { size: 11, weight: '600' } } },
+                tooltip: { mode: 'index', intersect: false }
+              },
+              scales: {
+                x: { ticks: { color: '#cbd5e1', font: { size: 10, weight: '600' } }, grid: { color: 'rgba(148,163,184,0.10)' } },
+                y: { beginAtZero: true, ticks: { color: '#94a3b8', font: { size: 10 }, precision: 0 }, grid: { color: 'rgba(148,163,184,0.12)' } }
+              }
+            }
+          });
+        } catch (e) { console.warn('[Arbovirosis] gráfico mes falló:', e); }
+      })();
+
+      const catsPrueba = PRUEBAS.filter(p => filtradas.some(r => r.prueba === p));
+      barras('arboChartPrueba', catsPrueba.length ? catsPrueba : PRUEBAS, agg(filtradas, r => r.prueba, catsPrueba.length ? catsPrueba : PRUEBAS), false, false);
+      const catsEnf = ENFERMEDADES.filter(e => filtradas.some(r => r.enfermedad === e));
+      barras('arboChartEnfermedad', catsEnf.length ? catsEnf : ENFERMEDADES, agg(filtradas, r => r.enfermedad, catsEnf.length ? catsEnf : ENFERMEDADES), true, true);
+      const catsCond = CONDICIONES.filter(c => filtradas.some(r => r.condicion === c));
+      barras('arboChartCondicion', catsCond.length ? catsCond : CONDICIONES, agg(filtradas, r => r.condicion, catsCond.length ? catsCond : CONDICIONES), true, false);
+
+      const seriesPorAnio = {};
+      years.forEach(y => {
+        seriesPorAnio[y] = { Notificados: Array(52).fill(0), Probables: Array(52).fill(0), Confirmados: Array(52).fill(0) };
+      });
+      filtradas.forEach(r => {
+        const s = seriesPorAnio[r.anio];
+        if (!s) return;
+        const idx = Math.max(0, Math.min(51, (r.se || 1) - 1));
+        const v = Number(r.total) || 0;
+        // Notificados = todos los casos reportados (incluye descartados).
+        s.Notificados[idx] += v;
+        if (r.clasificacion === 'Confirmado') s.Confirmados[idx] += v;
+        else if (r.clasificacion === 'Probable') s.Probables[idx] += v;
+      });
+      renderArboSE(seriesPorAnio);
+    }
+
+    function arboRenderActual() {
+      const reales = window.__arboFilasReales;
+      const usarReal = Array.isArray(reales) && reales.length > 0;
+      arboRender(usarReal ? reales : (window.__arboFilasDemo || []), { demo: !usarReal });
+    }
+    window.__arboRenderActual = arboRenderActual;
+
+    window.__arboFilasDemo = arboGenerarDemo();
+    window.__arboFilasReales = window.__arboFilasReales || null;
+    arboRenderActual();
+
+    const setArboSEEstado = (texto, tipo) => {
+      const el = document.getElementById('arboSEEstadoFuente');
+      const det = document.getElementById('arboSEEstadoDetalle');
+      if (el) {
+        el.textContent = texto || 'Comparativo por año (2024–2026) · S.E. 1–52';
+        el.className = 'text-[10px] ' + (tipo === 'ok' ? 'text-emerald-400' : tipo === 'error' ? 'text-amber-400' : 'text-slate-500');
+      }
+      if (det && tipo !== 'ok') det.textContent = '';
+    };
+
+    // Carga/refresco real desde base Vigilancia (Supabase). Siempre actualizable.
+    window.veaArbovirosisRefrescarSE = async function (opts) {
+      const opciones = opts || {};
+      const reqId = (window.__arboSEReqId || 0) + 1;
+      window.__arboSEReqId = reqId;
+      window.__arboSEUltimoIntentoSync = Date.now();
+      const esActual = () => window.__arboSEReqId === reqId;
+      const setEstado = (t, tipo) => { if (esActual()) setArboSEEstado(t, tipo); };
+
+      if (typeof veaSupabaseLeerTablaCompleta !== 'function') {
+        setEstado('Base no disponible en esta vista · mostrando demo', 'error');
+        return { ok: false, motivo: 'sin-cliente' };
+      }
+
+      setEstado('Actualizando desde base Vigilancia…', 'loading');
+      const maxIntentos = 3;
+      let ultimoError = null;
+      for (let intento = 1; intento <= maxIntentos; intento++) {
+        try {
+          const filas = await veaSupabaseLeerTablaCompleta('arbovirosis');
+          if (!esActual()) return { ok: false, motivo: 'stale' };
+          if (!Array.isArray(filas) || !filas.length) {
+            window.__arboSEUltimaCargaOk = Date.now();
+            setEstado('Sin datos reales en arbovirosis · mostrando demo', 'error');
+            console.info('[Arbovirosis] Tabla arbovirosis sin filas; se mantiene demo.');
+            return { ok: true, fuente: 'demo', filas: 0 };
+          }
+          const normalizadas = arboNormalizarFilas(filas);
+          if (!esActual()) return { ok: false, motivo: 'stale' };
+          if (!normalizadas.length) {
+            window.__arboSEUltimaCargaOk = Date.now();
+            setEstado('Base arbovirosis sin esquema compatible · mostrando demo', 'error');
+            console.warn('[Arbovirosis] Filas recibidas pero sin campos compatibles.', { filas: filas.length });
+            return { ok: true, fuente: 'demo', filas: filas.length };
+          }
+          window.__arboFilasReales = normalizadas;
+          window.__arboSEDatosReales = true;
+          window.__arboSEUltimaCargaOk = Date.now();
+          arboRenderActual();
+          const hora = new Date().toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          const seFuente = normalizadas.reduce((m, r) => Math.max(m, Number(r.se) || 0), 0);
+          setEstado('Datos reales · S.E. ' + (seFuente || '—') + ' · actualizado ' + hora, 'ok');
+          const detalleFuente = document.getElementById('arboSEEstadoDetalle');
+          if (detalleFuente) detalleFuente.textContent = 'S.E. según inicio de síntomas; la notificación puede ser posterior.';
+          console.info('[Arbovirosis] Datos reales cargados', { filas: filas.length, normalizadas: normalizadas.length, seMax: seFuente, motivo: opciones.motivo || 'manual' });
+          return { ok: true, fuente: 'real', filas: filas.length, normalizadas: normalizadas.length };
+        } catch (e) {
+          ultimoError = e;
+          if (!esActual()) return { ok: false, motivo: 'stale' };
+          const msg = String(e && e.message ? e.message : e || '');
+          const es404 = /HTTP 404|404/.test(msg);
+          console.warn('[Arbovirosis] Error carga intento ' + intento + '/' + maxIntentos, e);
+          if (es404) {
+            setEstado('Tabla arbovirosis no disponible en base · mostrando demo', 'error');
+            return { ok: false, motivo: '404', error: msg };
+          }
+          if (intento < maxIntentos) {
+            setEstado('Error al actualizar · reintento ' + intento + '/' + maxIntentos, 'error');
+            await new Promise(r => setTimeout(r, Math.min(4000, 700 * Math.pow(2, intento - 1))));
+          }
+        }
+      }
+      if (!esActual()) return { ok: false, motivo: 'stale' };
+      setEstado('No se pudo actualizar desde base · mostrando demo', 'error');
+      return { ok: false, motivo: 'error', error: String(ultimoError && ultimoError.message ? ultimoError.message : ultimoError || '') };
+    };
+
+    window.veaArbovirosisRefrescarSE({ motivo: 'init' });
+
+    // Filtros: re-render al cambiar cualquier control
+    if (!window.__arboFiltrosWired) {
+      window.__arboFiltrosWired = true;
+      const reRender = () => { if (typeof window.__arboRenderActual === 'function') window.__arboRenderActual(); };
+      document.querySelectorAll('#contentArbovirosis select').forEach(s => s.addEventListener('change', reRender));
+      document.querySelectorAll('#arboAniosActivos [data-arbo-anio]').forEach(c => c.addEventListener('change', reRender));
+      const btnLimpiar = document.getElementById('arboLimpiarFiltros');
+      if (btnLimpiar) btnLimpiar.addEventListener('click', () => setTimeout(reRender, 0));
+    }
+  };
+  // Cerrar selector de años al hacer clic fuera
+  document.addEventListener('click', function (e) {
+    var wrap = document.getElementById('arboAniosActivos');
+    var panel = document.getElementById('arboAniosPanel');
+    if (wrap && panel && !wrap.contains(e.target)) panel.classList.add('hidden');
+  });
+  // Si ya está visible al cargar (caso poco común), intenta inicializar.
+  if (document.getElementById('contentArbovirosis') && !document.getElementById('contentArbovirosis').classList.contains('hidden')) {
+    setTimeout(window.veaArbovirosisChartsDemoInit, 80);
+  }
+})();
+</script>
 </body>
 </html>

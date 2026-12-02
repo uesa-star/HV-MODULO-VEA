@@ -15,7 +15,7 @@ on:
       - "lib/**"
       - "vercel.json"
       - "login.html"
-      - "node_modules/modulo-vea/index.html"
+      - "modulo-vea/index.html"
       - "scripts/verificar_seguridad.mjs"
 
 permissions:

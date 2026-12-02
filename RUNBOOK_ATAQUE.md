@@ -75,7 +75,7 @@ y coordinación con SUSALUD si aplica).
 | `sesion_v` se sube al cambiar clave (mata cookies viejas) | `api/auth/cuentas.js` |
 | XSS del panel ADM corregido | `admEsc`/`admAttr` en el módulo |
 | Llave pública sin SELECT en tablas de vigilancia | Supabase (REVOKE) |
-| Sin fallback directo a Supabase en producción | `node_modules/modulo-vea/index.html` |
+| Sin fallback directo a Supabase en producción | `modulo-vea/index.html` |
 | Cabeceras: HSTS, CSP, nosniff, frame | `vercel.json` |
 | Verificación automática + alerta por correo | `.github/workflows/seguridad-semanal.yml` (lunes 06:00 UTC y en cada push) |
 | Respaldo semanal de la BD (artefacto 90 días) | `.github/workflows/backup-semanal.yml` (domingos 05:00 UTC) |

@@ -37,12 +37,15 @@ async function manejarMe(req, res) {
   res.setHeader('Cache-Control', 'no-store, max-age=0');
   // Misma regla que /api/vea-data, /api/alerts y /api/app: cookie vigente +
   // dominio Google permitido + cuenta activa + sesion_v sin cambiar.
+  const soloAdm = await admActivo(req);
   const activa = await sesionActiva(req);
-  if (!activa.ok) {
+  if (!activa.ok && !soloAdm) {
     return res.status(401).json({ autenticado: false, adm: false });
   }
-  const datos = activa.datos;
-  let adm = false;
+  const datos = activa.ok ? activa.datos : {
+    proveedor: 'adm', email: '', nombre: 'Administrador'
+  };
+  let adm = Boolean(soloAdm);
   const vistas = [];
   if (datos.sid) vistas.push(datos.sid);
   if (sesionAdm(req)) {

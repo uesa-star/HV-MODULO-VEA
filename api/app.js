@@ -1,23 +1,42 @@
 /**
  * VEA — Servidor del módulo (protegido).
  * GET / → exige cookie de sesión Google y devuelve el HTML del módulo.
- * Sin sesión → 302 a /login.html. El HTML vive en node_modules/modulo-vea/
- * (Vercel excluye node_modules del output estático: nadie puede copiarlo
- * con wget/curl directo, solo pasa por esta función autenticada).
+ * Sin sesión → 302 a /login.html. El HTML vive en modulo-vea/ (raíz del
+ * proyecto). Antes vivía en node_modules/modulo-vea/, pero Vercel NO sube
+ * node_modules al servidor de build: la función terminaba leyendo una copia
+ * vieja de la caché de build y los cambios nunca llegaban a producción.
+ * El acceso público a /modulo-vea/** se bloquea en vercel.json.
  */
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const { sesionActiva, esAdminSesion, leerPermisosModulos } = require('../lib/control');
+const { sesionActiva, esAdminSesion, leerPermisosModulos, admActivo } = require('../lib/control');
+
+// Orden de búsqueda: ruta nueva (siempre se despliega) y respaldo legado.
+const BASES_MODULO = [
+  path.join(process.cwd(), 'modulo-vea'),
+  path.join(process.cwd(), 'node_modules', 'modulo-vea')
+];
 
 let htmlCache = null;
 let semillaCache = null;
 let buildCache = null;
 
+function leerRecursoModulo(nombre) {
+  let ultimoError = null;
+  for (const base of BASES_MODULO) {
+    try {
+      return fs.readFileSync(path.join(base, nombre), 'utf8');
+    } catch (err) {
+      ultimoError = err;
+    }
+  }
+  throw ultimoError || new Error('Recurso del módulo no encontrado: ' + nombre);
+}
+
 function cargarHtml() {
   if (htmlCache) return htmlCache;
-  const ruta = path.join(process.cwd(), 'node_modules', 'modulo-vea', 'index.html');
-  htmlCache = fs.readFileSync(ruta, 'utf8');
+  htmlCache = leerRecursoModulo('index.html');
   return htmlCache;
 }
 
@@ -38,9 +57,18 @@ function conMarcaBuild(html) {
  */
 function cargarSemillaIass() {
   if (semillaCache) return semillaCache;
-  const ruta = path.join(process.cwd(), 'node_modules', 'modulo-vea', 'vea-seed-iass.json');
-  semillaCache = fs.readFileSync(ruta, 'utf8');
+  semillaCache = leerRecursoModulo('vea-seed-iass.json');
   return semillaCache;
+}
+
+/**
+ * Huella del HTML activo. Se expone en la cabecera X-Vea-Build incluso en la
+ * redirección a /login.html, así se puede verificar desde fuera qué versión
+ * está sirviendo producción sin necesidad de autenticarse.
+ */
+function marcaBuildSegura() {
+  try { return huellaBuild(cargarHtml()); }
+  catch (_) { return 'sin-html'; }
 }
 
 const SEMILLA_VACIA = '{"registros":[]}';
@@ -63,17 +91,19 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ error: 'Method Not Allowed' });
   }
 
+  const esAdm = await admActivo(req);
   const sesionOk = await sesionActiva(req);
-  if (!sesionOk.ok) {
+  if (!sesionOk.ok && !esAdm) {
     res.setHeader('Location', '/login.html');
     res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('X-Vea-Build', marcaBuildSegura());
     return res.status(302).end();
   }
 
   try {
-    const admin = await esAdminSesion(req, sesionOk.datos);
+    const admin = esAdm || (sesionOk.ok ? await esAdminSesion(req, sesionOk.datos) : false);
     let modulos = [];
-    if (!admin) {
+    if (!admin && sesionOk.ok) {
       const mapa = await leerPermisosModulos();
       const correo = String((sesionOk.datos && sesionOk.datos.email) || '').trim().toLowerCase();
       modulos = (mapa && mapa[correo]) || [];
@@ -98,6 +128,7 @@ module.exports = async function handler(req, res) {
     return res.status(200).send(html);
   } catch (err) {
     console.error('[VEA app]', err);
+    res.setHeader('X-Vea-Build', marcaBuildSegura());
     return res.status(500).json({ error: 'Módulo no disponible' });
   }
 };

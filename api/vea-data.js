@@ -6,16 +6,19 @@
  *        (antes era /api/alerts: el cliente lo pide con ruta=alerts y el
  *        rewrite de vercel.json conserva la URL vieja para HTML cacheado).
  */
+const { obtenerArbovirosis } = require('../lib/arbovirosis');
+
 module.exports = async function handler(req, res) {
   if (req.method !== 'GET') {
     res.setHeader('Allow', 'GET');
     return res.status(405).json({ error: 'Method Not Allowed' });
   }
 
-  const { sesionActiva, esAdminSesion, leerPermisosModulos, TABLAS_POR_MODULO } = require('../lib/control');
+  const { sesionActiva, esAdminSesion, leerPermisosModulos, TABLAS_POR_MODULO, admActivo } = require('../lib/control');
   res.setHeader('Cache-Control', 'no-store, max-age=0');
+  const soloAdm = await admActivo(req);
   const sesionOk = await sesionActiva(req);
-  if (!sesionOk.ok) {
+  if (!sesionOk.ok && !soloAdm) {
     return res.status(sesionOk.status || 401).json({ error: sesionOk.error || 'No autenticado' });
   }
 
@@ -30,13 +33,13 @@ module.exports = async function handler(req, res) {
     });
   }
 
-  const allowed = new Set(['edas', 'iras', 'febriles', 'individual', 'soat', 'vih', 'tbc']);
+  const allowed = new Set(['edas', 'iras', 'febriles', 'individual', 'soat', 'vih', 'tbc', 'arbovirosis']);
   const table = String(req.query.table || '').toLowerCase();
   if (!allowed.has(table)) return res.status(400).json({ error: 'Tabla no permitida' });
 
   /* Permisos por módulo: el bloqueo es de SERVIDOR, no del menú.
      El ADM ve todo; el resto solo descarga las tablas de sus módulos. */
-  const admin = await esAdminSesion(req, sesionOk.datos);
+  const admin = soloAdm || (sesionOk.ok ? await esAdminSesion(req, sesionOk.datos) : false);
   if (!admin) {
     const mapa = await leerPermisosModulos();
     const correo = String((sesionOk.datos && sesionOk.datos.email) || '').trim().toLowerCase();
@@ -66,6 +69,22 @@ module.exports = async function handler(req, res) {
   // la tabla `individual` (datos de pacientes) no tiene acceso anónimo.
   const k = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY;
   if (!k) return res.status(503).json({ error: 'Base de datos no configurada.' });
+
+  /* ---------- arbovirosis: vista derivada de `individual` ----------
+     No existe tabla `arbovirosis`. Los casos (dengue, malaria,
+     chikungunya, zika, leishmaniasis) se extraen de `individual` y se
+     devuelven sin datos identificables. El permiso del módulo sigue
+     siendo `arbovirosis`, no `individual`. */
+  if (table === 'arbovirosis') {
+    try {
+      const filas = await obtenerArbovirosis(k, year, offset, limit);
+      res.setHeader('Cache-Control', 'no-store, max-age=0');
+      return res.status(200).json(filas);
+    } catch (err) {
+      console.error('[vea-data] arbovirosis:', String(err?.message || err));
+      return res.status(502).json({ error: 'No se pudo consultar arbovirosis' });
+    }
+  }
 
   const params = new URLSearchParams({ select: '*', offset: String(offset), limit: String(limit) });
   // No usar _row_id: puede no existir en la tabla y dejar todos los gráficos sin datos.

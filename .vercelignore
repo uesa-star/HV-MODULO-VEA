@@ -1,7 +1,8 @@
 # VEA — Archivos que NUNCA deben publicarse en Vercel (evita fuga de informacion:
 # scripts internos, SQL, configuracion de CI, documentacion de seguridad, tests).
-# El modulo real vive en node_modules/modulo-vea (incluido por "includeFiles" en
-# vercel.json) y se sirve SOLO por /api/app con sesion valida.
+# El modulo real vive en modulo-vea/ (raiz del proyecto, incluido por
+# "includeFiles" en vercel.json) y se sirve SOLO por /api/app con sesion valida.
+# Su acceso directo por HTTP se bloquea con un rewrite en vercel.json.
 
 # Carpetas internas
 .github/

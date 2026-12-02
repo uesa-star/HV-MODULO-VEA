@@ -37,6 +37,7 @@ REQUIRED_SHEETS = {
 OPTIONAL_SHEETS = {
     "VIH": "vih",
     "TBC": "tbc",
+    "INVI": "invi",
 }
 
 BATCH = 500

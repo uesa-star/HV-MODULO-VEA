@@ -2,6 +2,11 @@ name: Sincronización VEA desde Google Drive
 
 # Automatización cada 5 minutos.
 # Revisa el Master en Google Drive y solo sincroniza Supabase cuando detecta un cambio.
+#
+# IMPORTANTE: el cron de GitHub es "best-effort" y en la práctica se retrasa
+# horas. Como el repositorio es público (Actions sin costo), cada ejecución
+# reencola la siguiente: así la revisión real ocurre cada ~5 minutos aunque el
+# programador de GitHub no dispare. El cron queda como red de seguridad.
 on:
   workflow_dispatch:
   schedule:
@@ -17,6 +22,7 @@ on:
 
 permissions:
   contents: read
+  actions: write   # necesario para reencolar la siguiente revisión
 
 concurrency:
   group: vea-sync
@@ -106,3 +112,21 @@ jobs:
               sys.exit(1)
           print("VERIFICACIÓN OK: las tablas obligatorias responden.")
           PY
+
+      # --- Cadena de revisiones cada ~5 min (independiente del cron de GitHub) ---
+      # El programador de GitHub puede tardar horas. Como el repo es público,
+      # cada ejecución deja encolada la siguiente y así la base refleja el
+      # Master en minutos, sin intervención manual.
+      # Para detener la cadena: crear la variable de repositorio VEA_SYNC_CHAIN=off.
+      - name: Reencolar la próxima revisión
+        if: always() && vars.VEA_SYNC_CHAIN != 'off'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "Manteniendo cadencia de ~5 min: esperando 4 min antes de reencolar…"
+          sleep 240
+          if gh workflow run sync-vea.yml --ref main; then
+            echo "Próxima revisión encolada correctamente."
+          else
+            echo "AVISO: no se pudo reencolar; el cron de GitHub reintentará."
+          fi
