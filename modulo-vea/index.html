@@ -31,8 +31,6 @@ Fecha de protección: 2026-09-16
     <link rel="stylesheet" href="/vea-app.css?v=20261021" onerror="(function(){var s=document.createElement('script');s.src='https://cdn.tailwindcss.com';document.head.appendChild(s);})()">
     <!-- Chart.js para visualización científica de curvas y pirámides clínicas -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
-
         <!-- SheetJS (XLSX) ya NO se carga al abrir el módulo: se descarga solo al
              importar un archivo (ver cargarLibreriaXLSXVea). -->
     <!-- Supabase: fuente remota; Excel/CSV permanece como respaldo manual -->
@@ -26003,102 +26001,8 @@ window.admPresenciaCargar = admPresenciaCargar;
       };
 
       const catsAnio = years;
-      // --- Comparativo por Año: una barra por año con el valor encima (estilo IAAS) ---
-      (function () {
-        try {
-          if (typeof Chart !== 'undefined' && typeof ChartDataLabels !== 'undefined') {
-            try { Chart.register(ChartDataLabels); } catch (_) {}
-          }
-          const totalPorAnio = {};
-          years.forEach(y => { totalPorAnio[y] = 0; });
-          filtradas.forEach(r => { totalPorAnio[r.anio] = (totalPorAnio[r.anio] || 0) + (Number(r.total) || 0); });
-          const valsAnio = years.map(y => totalPorAnio[y] || 0);
-          const maxAnio = Math.max(...valsAnio, 1);
-          const colAnio = ['#60a5fa', '#22d3ee', '#3b82f6'];
-          mk('arboChartAnio', {
-            type: 'bar',
-            data: {
-              labels: years.map(y => '20' + y.slice(-2)),
-              datasets: [{
-                label: 'Casos',
-                data: valsAnio,
-                backgroundColor: years.map((_, i) => colAnio[i % colAnio.length]),
-                borderRadius: 6,
-                borderSkipped: false,
-                barPercentage: 0.6,
-                categoryPercentage: 0.8
-              }]
-            },
-            options: {
-              responsive: true,
-              maintainAspectRatio: false,
-              interaction: { mode: 'index', intersect: false },
-              plugins: {
-                legend: { display: false },
-                tooltip: { enabled: true, mode: 'index', intersect: false },
-                datalabels: {
-                  display: true,
-                  align: 'end',
-                  anchor: 'end',
-                  color: '#e2e8f0',
-                  font: { weight: '700', size: 12 },
-                  formatter: v => v > 0 ? String(v) : ''
-                }
-              },
-              scales: {
-                x: { ticks: { color: '#cbd5e1', font: { size: 11, weight: '600' } }, grid: { display: false } },
-                y: { beginAtZero: true, max: maxAnio * 1.15, ticks: { color: '#94a3b8', font: { size: 10 }, stepSize: Math.ceil(maxAnio/5) }, grid: { color: 'rgba(148,163,184,0.12)' } }
-              }
-            }
-          });
-        } catch (e) { console.warn('[Arbovirosis] gráfico año falló:', e); }
-      })();
-
-      // --- Comparativo por Mes: una línea por año, sin completar meses inexistentes ---
-      (function () {
-        try {
-          const labelsMes = MESES_CORTOS;
-          const dataPorAnioMes = {};
-          years.forEach(y => { dataPorAnioMes[y] = Array(12).fill(null); });
-          filtradas.forEach(r => {
-            const m = Number(r.mes);
-            if (m >= 1 && m <= 12) {
-              dataPorAnioMes[r.anio][m - 1] = (dataPorAnioMes[r.anio][m - 1] || 0) + (Number(r.total) || 0);
-            }
-          });
-          const colMes = ['#60a5fa', '#22d3ee', '#3b82f6', '#818cf8', '#f472b6'];
-          const datasetsMes = years.map((y, i) => ({
-            label: '20' + y.slice(-2),
-            data: dataPorAnioMes[y],
-            borderColor: colMes[i % colMes.length],
-            backgroundColor: colMes[i % colMes.length],
-            tension: 0.3,
-            pointRadius: 3,
-            pointHoverRadius: 5,
-            borderWidth: 2.5,
-            fill: false,
-            spanGaps: false
-          }));
-          mk('arboChartMes', {
-            type: 'line',
-            data: { labels: labelsMes, datasets: datasetsMes },
-            options: {
-              responsive: true,
-              maintainAspectRatio: false,
-              interaction: { mode: 'index', intersect: false },
-              plugins: {
-                legend: { position: 'top', labels: { color: '#cbd5e1', boxWidth: 14, font: { size: 11, weight: '600' } } },
-                tooltip: { mode: 'index', intersect: false }
-              },
-              scales: {
-                x: { ticks: { color: '#cbd5e1', font: { size: 10, weight: '600' } }, grid: { color: 'rgba(148,163,184,0.10)' } },
-                y: { beginAtZero: true, ticks: { color: '#94a3b8', font: { size: 10 }, precision: 0 }, grid: { color: 'rgba(148,163,184,0.12)' } }
-              }
-            }
-          });
-        } catch (e) { console.warn('[Arbovirosis] gráfico mes falló:', e); }
-      })();
-
+      barras('arboChartAnio', catsAnio, agg(filtradas, r => r.anio, catsAnio), false, false);
+      barras('arboChartMes', MESES_CORTOS, agg(filtradas, r => MESES_CORTOS[r.mes - 1] || '', MESES_CORTOS), true, false);
       const catsPrueba = PRUEBAS.filter(p => filtradas.some(r => r.prueba === p));
       barras('arboChartPrueba', catsPrueba.length ? catsPrueba : PRUEBAS, agg(filtradas, r => r.prueba, catsPrueba.length ? catsPrueba : PRUEBAS), false, false);
       const catsEnf = ENFERMEDADES.filter(e => filtradas.some(r => r.enfermedad === e));
