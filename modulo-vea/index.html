@@ -24503,9 +24503,9 @@ window.admPresenciaCargar = admPresenciaCargar;
     }
 
     // canal endémico (no aplica a Dengue: base mensual) / gráficos propios de Dengue
+    const aniosPrev = aniosComparacion.filter(a=>a<estado.anio);
     if (!esArbo) {
       destruirChart('chInfClas'); destruirChart('chInfLab'); destruirChart('chInfHosp');
-      const aniosPrev = aniosComparacion.filter(a=>a<estado.anio);
       if (aniosPrev.length){
         const series = aniosPrev.map(a => serieSemanal(estado.tema, a, estado.tema==='VEA'?estado.evento:null).arr);
         const q = (vals,p) => { const x=[...vals].sort((a,b)=>a-b); return x[Math.min(x.length-1, Math.max(0, Math.round((x.length-1)*p)))] || 0; };
@@ -24601,7 +24601,7 @@ window.admPresenciaCargar = admPresenciaCargar;
       <h4 class="vh-h4" style="margin-top:10px">Comparativo por año · años seleccionados</h4>
       <table class="vh-tabla"><thead><tr><th>Año</th><th class="n">Casos ${(estado.tema==='VEA'||esArbo)?'S.E.':'mes'} ${estado.se}</th><th class="n">Acumulado anual</th></tr></thead><tbody>${comparativoAnual}</tbody></table>`;
 
-    $('infSalaTexto').innerHTML = `${esArbo?'Sala situacional de <b>Dengue</b>. ':''}Comparativo automático de <b>${aniosComparacion.join(' · ')}</b>. En la <b>${seTxt()} de ${estado.anio}</b> se notificaron <b>${nf(t.casos)}</b> ${esArbo?'casos de dengue':'casos'}${grupos.length?`, concentrados principalmente en <b>${grupos[0][0]}</b> (${grupos[0][1]})`:''}. El acumulado de ${estado.anio} a la fecha es <b>${nf(acum)}</b>. ${vPrev!==null?`Frente a la semana previa la variación fue de <b>${fmtVar(vPrev)}</b>.`:''} ${aniosPrev.length?`El canal endémico compara los años seleccionados anteriores: ${aniosPrev.join(', ')}.`:'Selecciona al menos un año anterior para construir el canal endémico.'} ${actual.real?'':'<i>Serie semanal estimada a partir del dato mensual: la fuente de este módulo no registra S.E.</i>'}`;
+    $('infSalaTexto').innerHTML = `${esArbo?'Sala situacional de <b>Dengue</b>. ':''}Comparativo automático de <b>${aniosComparacion.join(' · ')}</b>. En la <b>${seTxt()} de ${estado.anio}</b> se notificaron <b>${nf(t.casos)}</b> ${esArbo?'casos de dengue':'casos'}${grupos.length?`, concentrados principalmente en <b>${grupos[0][0]}</b> (${grupos[0][1]})`:''}. El acumulado de ${estado.anio} a la fecha es <b>${nf(acum)}</b>. ${vPrev!==null?`Frente a la semana previa la variación fue de <b>${fmtVar(vPrev)}</b>.`:''} ${esArbo ? (aniosComparacion.length>1?`Comparativo con los años seleccionados: ${aniosComparacion.join(', ')}.`:'Selecciona más de un año para comparar.') : (aniosPrev.length?`El canal endémico compara los años seleccionados anteriores: ${aniosPrev.join(', ')}.`:'Selecciona al menos un año anterior para construir el canal endémico.')} ${actual.real?'':'<i>Serie semanal estimada a partir del dato mensual: la fuente de este módulo no registra S.E.</i>'}`;
   }
 
   // ---------- informe ----------
