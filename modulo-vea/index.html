@@ -4066,14 +4066,19 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 
                     <div id="infSalaLaminas" class="space-y-3">
                         <div class="vh-dos">
+                            <div class="rounded-xl border border-slate-200 p-2"><h4 class="vh-h4">Comparativo por Mes</h4><div class="vh-chart"><canvas id="chInfMes"></canvas></div></div>
                             <div class="rounded-xl border border-slate-200 p-2"><h4 class="vh-h4">Comparativo por Año</h4><div class="vh-chart"><canvas id="chInfAnual"></canvas></div></div>
-                            <div class="rounded-xl border border-slate-200 p-2"><h4 class="vh-h4">Distribución por Edades</h4><div class="vh-chart"><canvas id="chInfEdad"></canvas></div></div>
                         </div>
                         <div class="vh-dos">
-                            <div class="rounded-xl border border-slate-200 p-2"><h4 class="vh-h4">Comparativo por Semana Epidemiológica</h4><div class="vh-chart"><canvas id="chInfCurva"></canvas></div></div>
-                            <div class="rounded-xl border border-slate-200 p-2"><h4 class="vh-h4">Comparativo por Mes</h4><div class="vh-chart"><canvas id="chInfMes"></canvas></div></div>
+                            <div class="rounded-xl border border-slate-200 p-2"><h4 class="vh-h4">Distribución por Edades</h4><div class="vh-chart"><canvas id="chInfEdad"></canvas></div></div>
+                            <div class="rounded-xl border border-slate-200 p-2" id="salaCardCurva"><h4 class="vh-h4">Comparativo por Semana Epidemiológica</h4><div class="vh-chart"><canvas id="chInfCurva"></canvas></div></div>
+                            <div class="rounded-xl border border-slate-200 p-2 hidden" id="salaCardHosp"><h4 class="vh-h4">Hospitalizados por Mes</h4><div class="vh-chart"><canvas id="chInfHosp"></canvas></div></div>
                         </div>
-                        <div class="rounded-xl border border-slate-200 p-2"><h4 class="vh-h4">Canal Endémico Científico</h4><div class="vh-chart"><canvas id="chInfCanal"></canvas></div></div>
+                        <div class="vh-dos hidden" id="salaRowArbo">
+                            <div class="rounded-xl border border-slate-200 p-2"><h4 class="vh-h4">Clasificación de Casos</h4><div class="vh-chart"><canvas id="chInfClas"></canvas></div></div>
+                            <div class="rounded-xl border border-slate-200 p-2"><h4 class="vh-h4">Resultados de Laboratorio</h4><div class="vh-chart"><canvas id="chInfLab"></canvas></div></div>
+                        </div>
+                        <div class="rounded-xl border border-slate-200 p-2" id="salaCardCanal"><h4 class="vh-h4">Canal Endémico Científico</h4><div class="vh-chart"><canvas id="chInfCanal"></canvas></div></div>
                     </div>
 
                     <h4 class="vh-h4">5. Resumen del período</h4>
@@ -17133,7 +17138,7 @@ tr.act td.barra span{background:linear-gradient(90deg,#0b7a5a,#10b981)}
 
         async function descargarGraficosModuloVeaF469(opciones = {}) {
             const contenedor = veaContenedorModuloActivoF469();
-            const canvases = [...(contenedor?.querySelectorAll('canvas[id]') || [])].filter(canvas => canvas.width > 0 && canvas.height > 0 && veaTarjetaParaGraficoF468(canvas));
+            const canvases = [...(contenedor?.querySelectorAll('canvas[id]') || [])].filter(canvas => canvas.width > 0 && canvas.height > 0 && !canvas.closest('.hidden') && veaTarjetaParaGraficoF468(canvas));
             if (!canvases.length) { if (!opciones.silencioso) alert('Este módulo no tiene gráficos disponibles para descargar con los filtros actuales.'); return; }
             const nombres = {dashboard:'Vigilancia Epidemiológica Activa',hospitalizados:'Hospitalizados',datos:'Datos Acumulados',casos:'Casos Individuales',soat:'SOAT',vih:'VIH',tbc:'TBC'};
             const salaInforme = tabActiva === 'informes' && window.__veaSalaInformeFiltros;
@@ -23658,6 +23663,7 @@ window.admPresenciaCargar = admPresenciaCargar;
         .vh-tabla td.n,.vh-tabla th.n{text-align:right;font-variant-numeric:tabular-nums}
         .vh-tabla tr.vh-tot td{background:#ecfeff;font-weight:800;color:#0b2a4a}
         .vh-dos{display:grid;grid-template-columns:1.12fr .88fr;gap:12px}
+        .vh-dos.hidden{display:none!important}
         .vh-chart{position:relative;height:150px;border:1px solid #e2e8f0;border-radius:7px;padding:4px}
         .vh-ul{margin:0 0 0 14px;padding:0}
         .vh-ul li{font-size:9.2px;line-height:1.45;color:#1e293b;margin-bottom:1.5px}
@@ -23761,6 +23767,9 @@ window.admPresenciaCargar = admPresenciaCargar;
     const cv = $(id);
     if (!cv || typeof Chart === 'undefined') return;
     charts[id] = new Chart(cv, cfg);
+  }
+  function destruirChart(id){
+    if (charts[id]) { try { charts[id].destroy(); } catch(_){} delete charts[id]; }
   }
 
   // ---------- datos ----------
@@ -24313,6 +24322,12 @@ window.admPresenciaCargar = admPresenciaCargar;
     const esArbo = estado.tema === 'ARBO';
     const aniosComparacion = (estado.aniosSala.length ? estado.aniosSala : [estado.anio]).slice().sort((a,b)=>a-b);
 
+    const toggleSalaCard = (id, visible) => { const el = $(id); if (el) el.classList.toggle('hidden', !visible); };
+    toggleSalaCard('salaCardCurva', !esArbo);
+    toggleSalaCard('salaCardHosp', esArbo);
+    toggleSalaCard('salaRowArbo', esArbo);
+    toggleSalaCard('salaCardCanal', !esArbo);
+
     const etiquetaEvento = { EDAs:'EDAs Disentéricas / Acuosas', IRAs:'IRAs', SOBA:'SOBA / Asma', Febriles:'Febriles', ARBO:'Dengue' }[estado.evento] || estado.tema;
     $('infSalaTitulo').textContent = esArbo ? 'SALA SITUACIONAL DE DENGUE' : 'SALA SITUACIONAL DE VIGILANCIA EPIDEMIOLÓGICA';
     $('infSalaSub').textContent = esArbo ? 'Arbovirosis · Dengue · datos de la base Vigilancia' : (estado.tema==='VEA' ? `${etiquetaEvento} · filtros VEA` : tema.sub);
@@ -24373,22 +24388,26 @@ window.admPresenciaCargar = admPresenciaCargar;
     crear('chInfEdad',{type:'bar',data:{labels:etiquetasEdad,datasets:datasetsEdad},options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{position:'bottom',labels:{boxWidth:9,font:{size:8}}}},scales:{y:{beginAtZero:true,ticks:{precision:0,font:{size:8}},grid:{color:'#eef2f7'}},x:{grid:{display:false},ticks:{font:{size:7},autoSkip:false}}}}});
 
     // comparación semanal con la S.E. elegida resaltada para el año más reciente.
-    crear('chInfCurva', {
-      type:'line',
-      data:{ labels:Array.from({length:52},(_,k)=>`S.E. ${k+1}`), datasets:aniosComparacion.map((anio,i)=>{
-        const serie = serieSemanal(estado.tema, anio, estado.tema==='VEA'?estado.evento:null);
-        const color = PALETA[i % PALETA.length];
-        return { label:String(anio), data:serie.arr.map(x=>Math.round(x*10)/10),
-          borderColor:color, backgroundColor:color, borderWidth:anio===estado.anio?2.5:1.5,
-          pointRadius:serie.arr.map((_,k)=>anio===estado.anio && k+1===estado.se?4:1.5),
-          pointBackgroundColor:serie.arr.map((_,k)=>anio===estado.anio && k+1===estado.se?'#dc2626':color),
-          pointBorderColor:'#fff', tension:.2, fill:false };
-      })},
-      options:{ responsive:true, maintainAspectRatio:false, animation:false,
-        plugins:{ legend:{position:'bottom',labels:{boxWidth:9,font:{size:8}}} },
-        scales:{ y:{beginAtZero:true, ticks:{precision:0,font:{size:8},color:'#475569'}, grid:{color:'#eef2f7'}},
-                  x:{grid:{display:false}, ticks:{font:{size:6.5},color:'#64748b',autoSkip:true,maxTicksLimit:14}} } }
-    });
+    if (!esArbo) {
+      crear('chInfCurva', {
+        type:'line',
+        data:{ labels:Array.from({length:52},(_,k)=>`S.E. ${k+1}`), datasets:aniosComparacion.map((anio,i)=>{
+          const serie = serieSemanal(estado.tema, anio, estado.tema==='VEA'?estado.evento:null);
+          const color = PALETA[i % PALETA.length];
+          return { label:String(anio), data:serie.arr.map(x=>Math.round(x*10)/10),
+            borderColor:color, backgroundColor:color, borderWidth:anio===estado.anio?2.5:1.5,
+            pointRadius:serie.arr.map((_,k)=>anio===estado.anio && k+1===estado.se?4:1.5),
+            pointBackgroundColor:serie.arr.map((_,k)=>anio===estado.anio && k+1===estado.se?'#dc2626':color),
+            pointBorderColor:'#fff', tension:.2, fill:false };
+        })},
+        options:{ responsive:true, maintainAspectRatio:false, animation:false,
+          plugins:{ legend:{position:'bottom',labels:{boxWidth:9,font:{size:8}}} },
+          scales:{ y:{beginAtZero:true, ticks:{precision:0,font:{size:8},color:'#475569'}, grid:{color:'#eef2f7'}},
+                    x:{grid:{display:false}, ticks:{font:{size:6.5},color:'#64748b',autoSkip:true,maxTicksLimit:14}} } }
+      });
+    } else {
+      destruirChart('chInfCurva');
+    }
 
     const etiquetasMes = MESES.slice(1).map(m=>m.slice(0,3));
     if (esArbo) {
@@ -24410,28 +24429,90 @@ window.admPresenciaCargar = admPresenciaCargar;
       crear('chInfMes',{type:'bar',data:{labels:etiquetasMes,datasets:datasetsMes},options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{position:'bottom',labels:{boxWidth:9,font:{size:8}}}},scales:{y:{beginAtZero:true,ticks:{precision:0,font:{size:8}},grid:{color:'#eef2f7'}},x:{grid:{display:false},ticks:{font:{size:8}}}}}});
     }
 
-    // canal endémico
-    const aniosPrev = aniosComparacion.filter(a=>a<estado.anio);
-    if (aniosPrev.length){
-      const series = aniosPrev.map(a => serieSemanal(estado.tema, a, estado.tema==='VEA'?estado.evento:null).arr);
-      const q = (vals,p) => { const x=[...vals].sort((a,b)=>a-b); return x[Math.min(x.length-1, Math.max(0, Math.round((x.length-1)*p)))] || 0; };
-      const bandas = Array.from({length:52},(_,k)=>{ const vals=series.map(s=>s[k]); return { p25:q(vals,.25), p50:q(vals,.5), p75:q(vals,.75), mx:Math.max(...vals) }; });
-      crear('chInfCanal', {
-        type:'line',
-        data:{ labels:Array.from({length:52},(_,k)=>String(k+1)), datasets:[
-          { label:'Éxito',   data:bandas.map(b=>b.p25), stack:'b', borderColor:'#86efac', backgroundColor:'#86efac', fill:'origin', pointRadius:0, borderWidth:1 },
-          { label:'Seguridad', data:bandas.map(b=>Math.max(0,b.p50-b.p25)), stack:'b', borderColor:'#fde68a', backgroundColor:'#fde68a', fill:'-1', pointRadius:0, borderWidth:1 },
-          { label:'Alerta',  data:bandas.map(b=>Math.max(0,b.p75-b.p50)), stack:'b', borderColor:'#fdba74', backgroundColor:'#fdba74', fill:'-1', pointRadius:0, borderWidth:1 },
-          { label:'Epidemia',data:bandas.map(b=>Math.max(0,b.mx-b.p75)),  stack:'b', borderColor:'#fca5a5', backgroundColor:'#fca5a5', fill:'-1', pointRadius:0, borderWidth:1 },
-          { label:String(estado.anio), data:actual.arr.map(x=>Math.round(x*10)/10), stack:'a', borderColor:'#0b2a4a', backgroundColor:'transparent', borderWidth:2, pointRadius:0, tension:.25 }
-        ]},
-        options:{ responsive:true, maintainAspectRatio:false, animation:false,
-          plugins:{ legend:{labels:{boxWidth:8,font:{size:6.5}}}, tooltip:{enabled:false} },
-          scales:{ y:{stacked:true, beginAtZero:true, ticks:{precision:0,font:{size:8},color:'#475569'}, grid:{color:'#eef2f7'}},
-                    x:{stacked:true, grid:{display:false}, ticks:{font:{size:6.5},color:'#64748b',autoSkip:true,maxTicksLimit:26}} } }
-      });
+    // canal endémico (no aplica a Dengue: base mensual) / gráficos propios de Dengue
+    if (!esArbo) {
+      destruirChart('chInfClas'); destruirChart('chInfLab'); destruirChart('chInfHosp');
+      const aniosPrev = aniosComparacion.filter(a=>a<estado.anio);
+      if (aniosPrev.length){
+        const series = aniosPrev.map(a => serieSemanal(estado.tema, a, estado.tema==='VEA'?estado.evento:null).arr);
+        const q = (vals,p) => { const x=[...vals].sort((a,b)=>a-b); return x[Math.min(x.length-1, Math.max(0, Math.round((x.length-1)*p)))] || 0; };
+        const bandas = Array.from({length:52},(_,k)=>{ const vals=series.map(s=>s[k]); return { p25:q(vals,.25), p50:q(vals,.5), p75:q(vals,.75), mx:Math.max(...vals) }; });
+        crear('chInfCanal', {
+          type:'line',
+          data:{ labels:Array.from({length:52},(_,k)=>String(k+1)), datasets:[
+            { label:'Éxito',   data:bandas.map(b=>b.p25), stack:'b', borderColor:'#86efac', backgroundColor:'#86efac', fill:'origin', pointRadius:0, borderWidth:1 },
+            { label:'Seguridad', data:bandas.map(b=>Math.max(0,b.p50-b.p25)), stack:'b', borderColor:'#fde68a', backgroundColor:'#fde68a', fill:'-1', pointRadius:0, borderWidth:1 },
+            { label:'Alerta',  data:bandas.map(b=>Math.max(0,b.p75-b.p50)), stack:'b', borderColor:'#fdba74', backgroundColor:'#fdba74', fill:'-1', pointRadius:0, borderWidth:1 },
+            { label:'Epidemia',data:bandas.map(b=>Math.max(0,b.mx-b.p75)),  stack:'b', borderColor:'#fca5a5', backgroundColor:'#fca5a5', fill:'-1', pointRadius:0, borderWidth:1 },
+            { label:String(estado.anio), data:actual.arr.map(x=>Math.round(x*10)/10), stack:'a', borderColor:'#0b2a4a', backgroundColor:'transparent', borderWidth:2, pointRadius:0, tension:.25 }
+          ]},
+          options:{ responsive:true, maintainAspectRatio:false, animation:false,
+            plugins:{ legend:{labels:{boxWidth:8,font:{size:6.5}}}, tooltip:{enabled:false} },
+            scales:{ y:{stacked:true, beginAtZero:true, ticks:{precision:0,font:{size:8},color:'#475569'}, grid:{color:'#eef2f7'}},
+                      x:{stacked:true, grid:{display:false}, ticks:{font:{size:6.5},color:'#64748b',autoSkip:true,maxTicksLimit:26}} } }
+        });
+      } else {
+        crear('chInfCanal', { type:'bar', data:{labels:[],datasets:[]}, options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{display:false}}} });
+      }
     } else {
-      crear('chInfCanal', { type:'bar', data:{labels:[],datasets:[]}, options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{display:false}}} });
+      destruirChart('chInfCanal');
+      const filasAnioArbo = FILAS.filter(r => r.tema === 'ARBO' && r.anio === estado.anio);
+      const contarArbo = (campo, orden) => {
+        const mapa = {};
+        filasAnioArbo.forEach(r => {
+          const k = String(r[campo] || '').trim() || 'No registra';
+          mapa[k] = (mapa[k] || 0) + (Number(r.casos) || 0);
+        });
+        const labels = orden.filter(k => mapa[k] > 0);
+        Object.keys(mapa).forEach(k => { if (!labels.includes(k) && mapa[k] > 0) labels.push(k); });
+        const values = labels.map(k => mapa[k]);
+        return { labels, values, total: values.reduce((a,b)=>a+b,0) };
+      };
+      const clas = contarArbo('clasificacion', ['Confirmado','Probable','Notificado','Descartado']);
+      const coloresClas = { Confirmado:'#be123c', Probable:'#ea580c', Notificado:'#0e7490', Descartado:'#64748b' };
+      crear('chInfClas', {
+        type:'bar',
+        data:{ labels:clas.labels, datasets:[{ label:'Casos', data:clas.values,
+          backgroundColor:clas.labels.map(l => coloresClas[l] || '#94a3b8'), borderRadius:4 }] },
+        options:{ responsive:true, maintainAspectRatio:false, animation:false,
+          plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:(ctx)=>{
+            const v = Number(ctx.parsed.y) || 0;
+            return `${nf(v)} casos (${clas.total ? (v*100/clas.total).toFixed(1) : '0.0'}%)`;
+          } } } },
+          scales:{ y:{ beginAtZero:true, ticks:{precision:0,font:{size:8}}, grid:{color:'#eef2f7'} },
+                   x:{ grid:{display:false}, ticks:{font:{size:8},autoSkip:false} } } }
+      });
+      const lab = contarArbo('resultado', ['Positivo','Negativo','Pendiente','Indeterminado']);
+      const coloresLab = { Positivo:'#be123c', Negativo:'#16a34a', Pendiente:'#d97706', Indeterminado:'#64748b' };
+      crear('chInfLab', {
+        type:'bar',
+        data:{ labels:lab.labels, datasets:[{ label:'Casos', data:lab.values,
+          backgroundColor:lab.labels.map(l => coloresLab[l] || '#94a3b8'), borderRadius:4 }] },
+        options:{ responsive:true, maintainAspectRatio:false, animation:false,
+          plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:(ctx)=>{
+            const v = Number(ctx.parsed.y) || 0;
+            return `${nf(v)} casos (${lab.total ? (v*100/lab.total).toFixed(1) : '0.0'}%)`;
+          } } } },
+          scales:{ y:{ beginAtZero:true, ticks:{precision:0,font:{size:8}}, grid:{color:'#eef2f7'} },
+                   x:{ grid:{display:false}, ticks:{font:{size:8},autoSkip:false} } } }
+      });
+      const hospPorMes = Array(12).fill(0);
+      let ultimoMesHosp = 0;
+      filasAnioArbo.forEach(r => {
+        const m = Number(r.mes) || (r.se ? mesDeSe(r.se) : null);
+        if (m >= 1 && m <= 12){
+          if ((Number(r.hosp) || 0) > 0) hospPorMes[m-1] += Number(r.casos) || 0;
+          if (m > ultimoMesHosp) ultimoMesHosp = m;
+        }
+      });
+      crear('chInfHosp', {
+        type:'bar',
+        data:{ labels:etiquetasMes, datasets:[{ label:'Hospitalizados', data:hospPorMes.map((v,idx)=> idx < ultimoMesHosp ? v : null), backgroundColor:'#be123c', borderRadius:3 }] },
+        options:{ responsive:true, maintainAspectRatio:false, animation:false,
+          plugins:{ legend:{display:false} },
+          scales:{ y:{ beginAtZero:true, ticks:{precision:0,font:{size:8}}, grid:{color:'#eef2f7'} },
+                   x:{ grid:{display:false}, ticks:{font:{size:7},autoSkip:false} } } }
+      });
     }
 
     const comparativoAnual = aniosComparacion.map(anio=>{
