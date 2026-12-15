@@ -4037,8 +4037,8 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
             <!-- ================= SALA SITUACIONAL ================= -->
             <section id="infVistaSala" class="hidden">
                 <div class="inf-boletin-empty">
-                    <b>Sala Situacional · 7 láminas</b>
-                    <span>Pulsa <strong>VISTA PREVIA</strong> para abrir las 7 láminas en una pestaña nueva. DESCARGAR permite imprimir o guardar como PDF.</span>
+                    <b>Sala Situacional</b>
+                    <span>Pulsa <strong>VISTA PREVIA</strong> para abrir las láminas en una pestaña nueva. DESCARGAR permite imprimir o guardar como PDF.</span>
                 </div>
                 <article class="vh-sheet inf-hoja-fuera" id="infHojaSala">
                     <header class="vh-hdr">
@@ -4070,6 +4070,10 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
                             <div class="rounded-xl border border-slate-200 p-2"><h4 class="vh-h4">Comparativo por Mes</h4><div class="vh-chart"><canvas id="chInfMes"></canvas></div></div>
                             <div class="rounded-xl border border-slate-200 p-2"><h4 class="vh-h4">Comparativo por Año</h4><div class="vh-chart"><canvas id="chInfAnual"></canvas></div></div>
                         </div>
+                        <div class="rounded-xl border border-slate-200 p-2 hidden" id="salaCardCurvaArbo">
+                            <h4 class="vh-h4">Curva Epidemiológica por Semana</h4>
+                            <div class="vh-chart vh-chart-auto"><canvas id="chInfCurvaArbo" width="1400" height="674" style="display:block;width:100%;height:auto"></canvas></div>
+                        </div>
                         <div class="vh-dos">
                             <div class="rounded-xl border border-slate-200 p-2"><h4 class="vh-h4">Distribución por Edades</h4><div class="vh-chart"><canvas id="chInfEdad"></canvas></div></div>
                             <div class="rounded-xl border border-slate-200 p-2" id="salaCardCurva"><h4 class="vh-h4">Comparativo por Semana Epidemiológica</h4><div class="vh-chart"><canvas id="chInfCurva"></canvas></div></div>
@@ -4098,7 +4102,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
             <div id="infSalaModal" class="hidden inf-bol-modal" role="dialog" aria-modal="true" aria-label="Vista previa de la sala situacional">
                 <div class="inf-bol-modal-card">
                     <div class="inf-bol-modal-head">
-                        <div><b id="infSalaPdfTitulo">Hospital de Ventanilla Sala Situacional</b><span id="infSalaPdfSub">EDAs SE 41 2026 · 7 láminas</span><span>Fecha: <span id="infSalaFechaSubida"></span></span></div>
+                        <div><b id="infSalaPdfTitulo">Hospital de Ventanilla Sala Situacional</b><span id="infSalaPdfSub">EDAs SE 41 2026</span><span>Fecha: <span id="infSalaFechaSubida"></span></span></div>
                     </div>
                     <div class="inf-bol-modal-body inf-sala-pdf-body">
                         <div id="infSalaPdfPaginas" class="inf-sala-pdf-paginas inf-sala-pdf-paginas-modal" aria-live="polite"></div>
@@ -15939,6 +15943,7 @@ tr.act td.barra span{background:linear-gradient(90deg,#0b7a5a,#10b981)}
         }
 
         function veaAnalizarGraficoF469(canvas) {
+            if (canvas && canvas.__veaAnalisisF469 && Array.isArray(canvas.__veaAnalisisF469.analisis)) return canvas.__veaAnalisisF469;
             const grafico = typeof Chart !== 'undefined' && Chart.getChart ? Chart.getChart(canvas) : null;
             const etiquetas = grafico?.data?.labels || [];
             const series = grafico?.data?.datasets || [];
@@ -16906,6 +16911,11 @@ tr.act td.barra span{background:linear-gradient(90deg,#0b7a5a,#10b981)}
                 putC('Comparativo ', false);
                 putC('Edad Y Año', true);
                 putC(' De ', false);
+            } else if (tipo === 'Semana' && /curva/i.test(titulo)) {
+                putC('Gráfico N.º 2. ', true);
+                putC('Curva Epidemiológica Semanal de ', false);
+                putC(evCap, true);
+                putC(', ', false);
             } else if (tipo === 'Canal') {
                 putC('Gráfico N.º 5. ', true);
                 putC('Canal endémico científico de ', false);
@@ -17036,7 +17046,7 @@ tr.act td.barra span{background:linear-gradient(90deg,#0b7a5a,#10b981)}
                 '@media(max-width:1100px){#salaHead{min-height:116px;padding:72px 12px 10px;align-items:flex-end}#salaHead>div{max-width:100%}#salaWrap{padding-top:136px}}@media(max-width:760px){#salaHead{min-height:116px;padding:72px 12px 10px}#salaHead b{font-size:11px}#salaBar{gap:5px;padding:6px}#salaBar button,#salaBar a{padding:0 8px;font-size:9px}#salaWrap{padding-top:136px}}' +
                 '@media print{@page{size:A4 landscape;margin:0}html,body{margin:0;padding:0;background:#fff}#salaHead,#salaBar{display:none}#salaWrap{width:100%;padding:0;margin:0;gap:0;display:block}.lam{width:100%;max-width:297mm;height:210mm;margin:0 auto;box-sizing:border-box;box-shadow:none;break-after:page;page-break-after:always;display:flex;align-items:center;justify-content:center;overflow:hidden}.lam:last-child{break-after:auto;page-break-after:auto}.lam img{width:100%;height:100%;object-fit:contain;object-position:center center}}' +
                 '</style></head><body>' +
-                '<header id="salaHead"><div><b>Hospital de Ventanilla Sala Situacional</b><span>' + veaEscHtmlF469(metaVista || titulo) + ' · 7 láminas · Fecha: ' + veaEscHtmlF469(fechaVista) + '</span></div></header>' +
+                '<header id="salaHead"><div><b>Hospital de Ventanilla Sala Situacional</b><span>' + veaEscHtmlF469(metaVista || titulo) + ' · ' + validas.length + ' láminas · Fecha: ' + veaEscHtmlF469(fechaVista) + '</span></div></header>' +
                 '<div id="salaBar">' +
                 '<button type="button" onclick="zoomBy(-0.1)" aria-label="Alejar">-</button>' +
                 '<span id="salaZoom">100%</span>' +
@@ -23668,6 +23678,7 @@ window.admPresenciaCargar = admPresenciaCargar;
         .vh-dos{display:grid;grid-template-columns:1.12fr .88fr;gap:12px}
         .vh-dos.hidden{display:none!important}
         .vh-chart{position:relative;height:150px;border:1px solid #e2e8f0;border-radius:7px;padding:4px}
+        .vh-chart-auto{height:auto}
         .vh-ul{margin:0 0 0 14px;padding:0}
         .vh-ul li{font-size:9.2px;line-height:1.45;color:#1e293b;margin-bottom:1.5px}
         .vh-firmas{display:flex;gap:26px;margin-top:16px;padding-top:12px}
@@ -24370,6 +24381,194 @@ window.admPresenciaCargar = admPresenciaCargar;
     render();
   }
 
+  function pintarCurvaArboSala(canvas, anios){
+    if (!canvas) return null;
+    const W = 1400, H = 674;
+    if (canvas.width !== W) canvas.width = W;
+    if (canvas.height !== H) canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+    const listaAnios = [...new Set((anios || []).map(Number).filter(Number.isFinite))].sort((a,b)=>a-b);
+    if (!listaAnios.length) listaAnios.push(new Date().getFullYear());
+    const datos = listaAnios.map(anio => {
+      const notif = Array(52).fill(0), conf = Array(52).fill(0);
+      let totN = 0, totC = 0;
+      FILAS.forEach(r => {
+        if (r.tema !== 'ARBO' || r.anio !== anio) return;
+        const se = Number(r.se);
+        if (!Number.isInteger(se) || se < 1 || se > 52) return;
+        const c = Number(r.casos) || 0;
+        notif[se - 1] += c; totN += c;
+        if (r.clasificacion === 'Confirmado'){ conf[se - 1] += c; totC += c; }
+      });
+      return { anio, notif, conf, totN, totC };
+    });
+    let maxV = 0, pico = null;
+    datos.forEach(d => {
+      for (let w = 0; w < 52; w++){
+        if (d.notif[w] > maxV) maxV = d.notif[w];
+        if (!pico || d.notif[w] > pico.notif) pico = { anio:d.anio, se:w + 1, notif:d.notif[w], conf:d.conf[w] };
+      }
+    });
+    let paso = 1;
+    if (maxV > 0){
+      const objetivo = maxV / 9;
+      const pow = Math.pow(10, Math.floor(Math.log10(objetivo)));
+      paso = 10 * pow;
+      for (const c of [1, 2, 5, 10]) { if (c * pow >= objetivo){ paso = c * pow; break; } }
+      paso = Math.max(1, Math.round(paso));
+    }
+    const tope = Math.max(paso, Math.ceil(maxV / paso) * paso);
+    const x0 = 70, x1 = 1286, y0 = 88, y1 = 588;
+    const plotW = x1 - x0, plotH = y1 - y0;
+    const n = datos.length;
+    const panelW = plotW / n;
+    const stepX = panelW / 52;
+    const halfSem = stepX / 2;
+    const yDe = v => y1 - (Math.max(0, Number(v) || 0) / tope) * plotH;
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, W, H);
+    ctx.textBaseline = 'alphabetic';
+
+    datos.forEach((d, i) => {
+      const cx = x0 + panelW * (i + 0.5);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#111827';
+      ctx.font = '700 23px Arial';
+      ctx.fillText(String(d.anio), cx, 27);
+      ctx.fillStyle = '#1f2937';
+      ctx.font = '15px Arial';
+      ctx.fillText('Notificados: ' + nf(d.totN), cx, 49);
+      ctx.fillText('Confirmados: ' + nf(d.totC), cx, 68);
+    });
+
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    ctx.font = '15px Arial';
+    for (let v = 0; v <= tope + 1e-9; v += paso){
+      const y = Math.round(yDe(v)) + 0.5;
+      ctx.strokeStyle = v === 0 ? '#9aa3af' : '#dfe3e8';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
+      ctx.fillStyle = '#374151';
+      ctx.fillText(String(Math.round(v)), x0 - 9, y);
+    }
+    ctx.save();
+    ctx.translate(17, (y0 + y1) / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#111827'; ctx.font = '700 17px Arial';
+    ctx.fillText('N° de casos', 0, 0);
+    ctx.restore();
+
+    const seSel = Math.max(1, Math.min(52, Number(estado.se) || 1));
+    datos.forEach((d, i) => {
+      const px0 = x0 + panelW * i;
+      const cx = px0 + (seSel - 0.5) * stepX;
+      ctx.fillStyle = 'rgba(245,158,11,0.20)';
+      ctx.fillRect(cx - halfSem, y0 + 1, halfSem * 2, plotH - 1);
+    });
+
+    datos.forEach((d, i) => {
+      const px0 = x0 + panelW * i;
+      const barW = Math.max(1.8, stepX * 0.62);
+      ctx.save();
+      ctx.beginPath(); ctx.rect(px0, y0, panelW, plotH); ctx.clip();
+      ctx.fillStyle = '#2E75D4';
+      for (let w = 0; w < 52; w++){
+        const v = d.notif[w];
+        if (!v) continue;
+        const cx = px0 + (w + 0.5) * stepX;
+        const yT = yDe(v);
+        ctx.fillRect(cx - barW / 2, yT, barW, y1 - yT);
+      }
+      ctx.strokeStyle = '#E11D48';
+      ctx.lineWidth = 2.2; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      ctx.beginPath();
+      for (let w = 0; w < 52; w++){
+        const cx = px0 + (w + 0.5) * stepX;
+        const y = yDe(d.conf[w]);
+        if (w === 0) ctx.moveTo(cx, y); else ctx.lineTo(cx, y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    });
+
+    ctx.strokeStyle = '#aeb6c2'; ctx.lineWidth = 1;
+    for (let i = 0; i <= n; i++){
+      const x = Math.round(x0 + panelW * i) + 0.5;
+      ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y1); ctx.stroke();
+    }
+    ctx.strokeStyle = '#9aa3af';
+    ctx.strokeRect(x0 + 0.5, y0 + 0.5, plotW - 1, plotH - 1);
+
+    const fWk = stepX * 3 >= 22 ? 11 : (stepX * 3 >= 16 ? 10 : 9);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    ctx.fillStyle = '#374151';
+    ctx.font = fWk + 'px Arial';
+    for (let w = 4; w <= 52; w += 3){
+      const xRel = (w - 0.5) * stepX;
+      datos.forEach((d, i) => ctx.fillText(String(w), x0 + panelW * i + xRel, y1 + 8));
+    }
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = '#1f2937'; ctx.font = '700 15px Arial';
+    datos.forEach((d, i) => {
+      const cx = x0 + panelW * (i + 0.5);
+      ctx.fillText(String(d.anio), cx, 634);
+    });
+    ctx.textAlign = 'center'; ctx.fillStyle = '#111827'; ctx.font = '700 17px Arial';
+    ctx.fillText('Semana Epidemiológica', x0 + plotW / 2, 660);
+
+    const lx = 1298, lcy = (y0 + y1) / 2;
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#2E75D4';
+    ctx.fillRect(lx, lcy - 24, 18, 11);
+    ctx.fillStyle = '#1f2937'; ctx.font = '13px Arial';
+    ctx.fillText('Notificados', lx + 24, lcy - 18);
+    ctx.strokeStyle = '#E11D48'; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(lx, lcy + 12); ctx.lineTo(lx + 18, lcy + 12); ctx.stroke();
+    ctx.fillStyle = '#1f2937';
+    ctx.fillText('Confirmados', lx + 24, lcy + 13);
+    ctx.textBaseline = 'alphabetic';
+
+    const totalN = datos.reduce((s, d) => s + d.totN, 0);
+    const totalC = datos.reduce((s, d) => s + d.totC, 0);
+    const lider = [...datos].sort((a, b) => b.totN - a.totN)[0] || datos[0];
+    const rango = listaAnios.length > 1 ? listaAnios[0] + '\u2013' + listaAnios[listaAnios.length - 1] : String(listaAnios[0]);
+    const acumHasta = (anio, seHasta) => {
+      let nn = 0, cc = 0;
+      FILAS.forEach(r => {
+        if (r.tema !== 'ARBO' || r.anio !== anio) return;
+        const se = Number(r.se);
+        if (!Number.isInteger(se) || se < 1 || se > seHasta) return;
+        const v = Number(r.casos) || 0;
+        nn += v;
+        if (r.clasificacion === 'Confirmado') cc += v;
+      });
+      return { n: nn, c: cc };
+    };
+    const act = acumHasta(estado.anio, seSel);
+    const prevAnio = estado.anio - 1;
+    const prev = acumHasta(prevAnio, seSel);
+    const analisis = [
+      'Entre ' + rango + ' se notificaron ' + nf(totalN) + ' casos de dengue (' + nf(totalC) + ' confirmados). ' + lider.anio + ' concentró el mayor volumen (' + nf(lider.totN) + ' notificados, ' + nf(lider.totC) + ' confirmados) y el pico semanal se registró en la S.E. ' + pico.se + ' de ' + pico.anio + ' con ' + nf(pico.notif) + ' casos.'
+    ];
+    if (prev.n > 0){
+      const pct = ((act.n - prev.n) / prev.n) * 100;
+      analisis.push('El acumulado de ' + estado.anio + ' a la S.E. ' + seSel + ' es ' + nf(act.n) + ' casos notificados (' + nf(act.c) + ' confirmados), ' + (pct >= 0 ? 'un aumento de ' : 'una disminución de ') + Math.abs(pct).toFixed(1) + '% frente al mismo período de ' + prevAnio + ' (' + nf(prev.n) + ' casos).');
+    } else {
+      analisis.push('El acumulado de ' + estado.anio + ' a la S.E. ' + seSel + ' es ' + nf(act.n) + ' casos notificados (' + nf(act.c) + ' confirmados).');
+    }
+    const conclusion = [
+      'La curva muestra la distribución semanal del dengue en ' + rango + '; la mayor carga se observa en ' + lider.anio + ' y el pico en la S.E. ' + pico.se + ', por lo que se recomienda mantener la vigilancia intensificada, el diagnóstico oportuno y las acciones de control vectorial.',
+      'Es importante reforzar la vigilancia, la atención oportuna y las medidas de control para reducir la morbilidad asociada a este evento.'
+    ];
+    canvas.__veaAnalisisF469 = { analisis, conclusion };
+    return { datos, pico };
+  }
+
   function pintarSala(){
     estado.evento = estado.tema==='VEA' ? eventoVeaSala() : estado.tema;
     const tema = TEMAS[estado.tema];
@@ -24397,6 +24596,7 @@ window.admPresenciaCargar = admPresenciaCargar;
     toggleSalaCard('salaCardCurva', !esArbo);
     toggleSalaCard('salaCardHosp', esArbo);
     toggleSalaCard('salaRowArbo', esArbo);
+    toggleSalaCard('salaCardCurvaArbo', esArbo);
     toggleSalaCard('salaCardCanal', !esArbo);
 
     const etiquetaEvento = { EDAs:'EDAs Disentéricas / Acuosas', IRAs:'IRAs', SOBA:'SOBA / Asma', Febriles:'Febriles', ARBO:'Dengue' }[estado.evento] || estado.tema;
@@ -24586,6 +24786,7 @@ window.admPresenciaCargar = admPresenciaCargar;
           scales:{ y:{ beginAtZero:true, ticks:{precision:0,font:{size:8}}, grid:{color:'#eef2f7'} },
                    x:{ grid:{display:false}, ticks:{font:{size:7},autoSkip:false} } } }
       });
+      if (datosListos) pintarCurvaArboSala($('chInfCurvaArbo'), aniosComparacion);
     }
 
     const comparativoAnual = aniosComparacion.map(anio=>{
@@ -25560,6 +25761,12 @@ window.admPresenciaCargar = admPresenciaCargar;
     e.hidden=false; e.textContent=texto; e.classList.toggle('inf-estado-error', !!esError);
   }
 
+  function contarLaminasSala(){
+    const cont = $('infSalaLaminas');
+    const n = cont ? [...cont.querySelectorAll('canvas[id]')].filter(c => c.width > 0 && c.height > 0 && !c.closest('.hidden')).length : 0;
+    return Math.max(1, n) + 2;
+  }
+
   function mostrarPreviaSala(texto, limpiar){
     const modal=$('infSalaModal'); if (!modal) return;
     modal.classList.remove('hidden');
@@ -25570,7 +25777,7 @@ window.admPresenciaCargar = admPresenciaCargar;
     if (paginas && limpiar !== false) paginas.innerHTML = '<div class="inf-sala-pdf-cargando">'+(texto||'Generando vista previa…')+'</div>';
     const sub=$('infSalaPdfSub');
     const evento = estado.tema === 'VEA' ? eventoVeaSala() : (estado.tema === 'ARBO' ? 'Dengue' : estado.tema);
-    if (sub) sub.textContent = evento + ' SE ' + estado.se + ' ' + estado.anio + ' · 7 láminas';
+    if (sub) sub.textContent = evento + ' SE ' + estado.se + ' ' + estado.anio + ' · ' + contarLaminasSala() + ' láminas';
     const fSal = $('infSalaFechaSubida');
     if (fSal) fSal.textContent = new Date().toLocaleDateString('es-PE');
   }
@@ -25601,7 +25808,7 @@ window.admPresenciaCargar = admPresenciaCargar;
     window.__veaSalaPdfObjectUrl = null;
     window.__veaSalaHtmlAbierta = false;
     window.__veaSalaPreviewWindow = ventana;
-    estadoInf('Generando las 7 láminas…');
+    estadoInf('Generando las ' + contarLaminasSala() + ' láminas…');
     await generarSalaPdf({ preview:true, download:false, nuevaPestana:true, htmlPreview:true });
     window.__veaSalaPreviewWindow = null;
     if (window.__veaSalaHtmlAbierta){
@@ -25629,7 +25836,7 @@ window.admPresenciaCargar = admPresenciaCargar;
       return;
     }
     mostrarPreviaSala('Generando vista previa del PDF…');
-    estadoInf('Generando las 7 láminas…');
+    estadoInf('Generando las ' + contarLaminasSala() + ' láminas…');
     await generarSalaPdf({ preview:true, download:false });
   }
 
@@ -25667,7 +25874,7 @@ window.admPresenciaCargar = admPresenciaCargar;
       alert('El generador de láminas PDF no está disponible en este módulo.');
       return;
     }
-    if (opciones.preview && !opciones.nuevaPestana){ mostrarPreviaSala('Generando vista previa del PDF…'); estadoInf('Generando las 7 láminas…'); }
+    if (opciones.preview && !opciones.nuevaPestana){ mostrarPreviaSala('Generando vista previa del PDF…'); estadoInf('Generando las ' + contarLaminasSala() + ' láminas…'); }
     const esArbo = estado.tema === 'ARBO';
     if (esArbo){
       if (!datosArboListos()){
@@ -25708,7 +25915,7 @@ window.admPresenciaCargar = admPresenciaCargar;
       delete window.__veaSalaInformeFiltros;
       if (opciones.preview && document.querySelectorAll('#infSalaPdfPaginas img').length) {
         ajustarZoomSalaPdfModal();
-        estadoInf('Vista previa lista · 7 láminas');
+        estadoInf('Vista previa lista · ' + contarLaminasSala() + ' láminas');
       }
     }
   }
@@ -25725,7 +25932,7 @@ window.admPresenciaCargar = admPresenciaCargar;
       try {
         if (await abrirPdfSalaNuevaPestana()) return;
         mostrarPreviaSala('Generando PDF…');
-        estadoInf('Generando las 7 láminas…');
+        estadoInf('Generando las ' + contarLaminasSala() + ' láminas…');
         await generarSalaPdf({ preview:true, download:true });
       } finally {
         if (btn){ btn.disabled = false; btn.textContent = etiqueta; }
