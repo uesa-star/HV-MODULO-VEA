@@ -4064,6 +4064,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
                         <div class="vh-kpi"><span id="infSalaKpi5Label">Grupos con casos</span><b id="infSalaServ">—</b><i id="infSalaServNota">—</i></div>
                     </div>
 
+                    <div id="infSalaCargando" class="inf-boletin-empty hidden"><b>Cargando datos de Dengue…</b><span>Consultando la base de Vigilancia; los gráficos aparecerán al terminar.</span></div>
                     <div id="infSalaLaminas" class="space-y-3">
                         <div class="vh-dos">
                             <div class="rounded-xl border border-slate-200 p-2"><h4 class="vh-h4">Comparativo por Mes</h4><div class="vh-chart"><canvas id="chInfMes"></canvas></div></div>
@@ -16014,7 +16015,7 @@ tr.act td.barra span{background:linear-gradient(90deg,#0b7a5a,#10b981)}
 
         function veaDatosPeriodoF469(canvas) {
             const sala = typeof tabActiva !== 'undefined' && tabActiva === 'informes' && window.__veaSalaInformeFiltros;
-            if (sala) return { se:String(sala.se), anios:[...sala.anios].map(String).sort() };
+            if (sala) return { se:String(sala.se), anios:(Array.isArray(sala.anios) ? sala.anios : []).map(String).filter(Boolean).sort() };
             const g = (typeof Chart !== 'undefined' && Chart.getChart && canvas) ? Chart.getChart(canvas) : null;
             let anios = [...new Set((g?.data?.datasets || []).map(d => String(d.label || '').match(/20\d\d/)?.[0]).filter(Boolean))].sort();
             if (!anios.length && typeof aniosSeleccionadosComparativa !== 'undefined' && Array.isArray(aniosSeleccionadosComparativa)) {
@@ -16054,7 +16055,9 @@ tr.act td.barra span{background:linear-gradient(90deg,#0b7a5a,#10b981)}
         function veaPeriodoLaminaF469(canvas) {
             const d = veaDatosPeriodoF469(canvas);
             const sep = canvas ? '-' : ' - ';
-            const txtAnios = d.anios.length === 1 ? d.anios[0] : d.anios[0] + sep + d.anios[d.anios.length - 1];
+            const anios = (Array.isArray(d.anios) ? d.anios : []).map(x => String(x)).filter(Boolean);
+            if (!anios.length) anios.push(String(new Date().getFullYear()));
+            const txtAnios = anios.length === 1 ? anios[0] : anios[0] + sep + anios[anios.length - 1];
             return 'SE. ' + d.se + ' | Años ' + txtAnios;
         }
         // F5.01 — Etiqueta del filtro "Tipo de Caso" para carátula y láminas del PDF.
@@ -23963,21 +23966,75 @@ window.admPresenciaCargar = admPresenciaCargar;
     estadoInf(ok ? 'Datos de ' + tema + ' cargados' : 'Sin datos de ' + tema + ' en el repositorio');
     return ok;
   }
-  async function asegurarDatosArbo(){
-    if (Array.isArray(window.__arboFilasReales) && window.__arboFilasReales.length) return true;
+  let arboAsegurarPromesa = null;
+  let arboUltimoFallo = 0;
+  let arboMensajeError = '';
+  function datosArboListos(){
+    return Array.isArray(window.__arboFilasReales) && window.__arboFilasReales.length > 0;
+  }
+  function asegurarDatosArbo(forzar){
+    if (datosArboListos()) return Promise.resolve(true);
+    if (arboAsegurarPromesa) return arboAsegurarPromesa;
+    if (!forzar && Date.now() - arboUltimoFallo < 10000) return Promise.resolve(false);
     estadoInf('Cargando datos de Dengue…');
-    try {
-      if (typeof window.veaArbovirosisRefrescarSE !== 'function' && typeof window.veaArbovirosisChartsDemoInit === 'function'){
-        window.veaArbovirosisChartsDemoInit();
+    const tarea = (async () => {
+      await Promise.resolve();
+      let mensajeError = '';
+      try {
+        if (typeof window.veaArbovirosisRefrescarSE !== 'function' && typeof window.veaArbovirosisChartsDemoInit === 'function'){
+          try { window.veaArbovirosisChartsDemoInit(); }
+          catch (e) { console.warn('[informes] Inicialización de Arbovirosis', e); }
+        }
+        let res = null;
+        if (typeof window.veaArbovirosisRefrescarSE === 'function'){
+          res = await window.veaArbovirosisRefrescarSE({ motivo:'informes' });
+        } else {
+          mensajeError = 'No se pudo inicializar la carga de Dengue.';
+        }
+        if (res && res.ok === false){
+          const detalle = String(res.error || '');
+          if (res.status === 403 || /HTTP\s*403|\b403\b/.test(detalle)){
+            mensajeError = 'Tu usuario no tiene permiso para el módulo Arbovirosis / Dengue.';
+          } else if (res.motivo !== 'stale'){
+            mensajeError = 'No se pudo cargar Dengue desde la base de Vigilancia.';
+          }
+        }
+      } catch(e){
+        console.warn('[informes] Carga de Dengue', e);
+        mensajeError = 'No se pudo cargar Dengue desde la base de Vigilancia.';
       }
-      if (typeof window.veaArbovirosisRefrescarSE === 'function'){
-        await window.veaArbovirosisRefrescarSE({ motivo:'informes' });
+      FILAS = construirFilas();
+      const ok = datosArboListos();
+      if (ok){
+        arboUltimoFallo = 0;
+        arboMensajeError = '';
+      } else {
+        arboUltimoFallo = Date.now();
+        arboMensajeError = mensajeError || 'Sin datos de Dengue en el repositorio.';
       }
-    } catch(e){ console.warn('[informes] Carga de Dengue', e); }
-    FILAS = construirFilas();
-    const ok = Array.isArray(window.__arboFilasReales) && window.__arboFilasReales.length > 0;
-    estadoInf(ok ? 'Datos de Dengue cargados' : 'Sin datos de Dengue en el repositorio');
-    return ok;
+      estadoInf(ok ? 'Datos de Dengue cargados' : arboMensajeError, !ok);
+      return ok;
+    })();
+    arboAsegurarPromesa = tarea;
+    const limpiar = () => { if (arboAsegurarPromesa === tarea) arboAsegurarPromesa = null; };
+    tarea.then(limpiar, limpiar);
+    return tarea;
+  }
+  function solicitarDatosArboSiFalta(){
+    if (estado.tema !== 'ARBO' || datosArboListos()) return;
+    if (arboAsegurarPromesa) return;
+    if (Date.now() - arboUltimoFallo < 10000) return;
+    asegurarDatosArbo(false).then((ok) => {
+      if (estado.tema !== 'ARBO') return;
+      if (typeof tabActiva === 'undefined' || tabActiva !== 'informes') return;
+      if (ok){
+        leer(); FILAS = construirFilas(); poblar(); render();
+      } else {
+        FILAS = construirFilas();
+        if (estado.vista === 'sala') pintarSala();
+        else render();
+      }
+    });
   }
   function inyectarBarraFlotante(html){
     const texto = String(html || '');
@@ -24320,7 +24377,21 @@ window.admPresenciaCargar = admPresenciaCargar;
     const t = agregar(recorteSala());
     const esIaas = estado.tema === 'IAAS';
     const esArbo = estado.tema === 'ARBO';
-    const aniosComparacion = (estado.aniosSala.length ? estado.aniosSala : [estado.anio]).slice().sort((a,b)=>a-b);
+    const datosListos = !esArbo || datosArboListos();
+    const aniosBase = (estado.aniosSala.length ? estado.aniosSala : [estado.anio]).map(Number).filter(Number.isFinite);
+    const aniosComparacion = (aniosBase.length ? aniosBase : [new Date().getFullYear()]).sort((a,b)=>a-b);
+    const cajaCargaSala = $('infSalaCargando');
+    const laminasSala = $('infSalaLaminas');
+    if (cajaCargaSala){
+      cajaCargaSala.classList.toggle('hidden', !esArbo || datosListos);
+      if (esArbo && !datosListos){
+        const fallo = !arboAsegurarPromesa && arboUltimoFallo > 0;
+        cajaCargaSala.innerHTML = fallo
+          ? '<b>No se pudieron cargar los datos de Dengue</b><span>' + (arboMensajeError || 'Revisa tu permiso al módulo Arbovirosis o la conexión e intenta de nuevo.') + '</span>'
+          : '<b>Cargando datos de Dengue…</b><span>Consultando la base de Vigilancia; los gráficos aparecerán al terminar.</span>';
+      }
+    }
+    if (laminasSala) laminasSala.classList.toggle('hidden', esArbo && !datosListos);
 
     const toggleSalaCard = (id, visible) => { const el = $(id); if (el) el.classList.toggle('hidden', !visible); };
     toggleSalaCard('salaCardCurva', !esArbo);
@@ -24330,7 +24401,9 @@ window.admPresenciaCargar = admPresenciaCargar;
 
     const etiquetaEvento = { EDAs:'EDAs Disentéricas / Acuosas', IRAs:'IRAs', SOBA:'SOBA / Asma', Febriles:'Febriles', ARBO:'Dengue' }[estado.evento] || estado.tema;
     $('infSalaTitulo').textContent = esArbo ? 'SALA SITUACIONAL DE DENGUE' : 'SALA SITUACIONAL DE VIGILANCIA EPIDEMIOLÓGICA';
-    $('infSalaSub').textContent = esArbo ? 'Arbovirosis · Dengue · datos de la base Vigilancia' : (estado.tema==='VEA' ? `${etiquetaEvento} · filtros VEA` : tema.sub);
+    $('infSalaSub').textContent = esArbo
+      ? (!datosListos ? (arboAsegurarPromesa ? 'Cargando datos de Dengue…' : (arboMensajeError || 'Cargando datos de Dengue…')) : 'Arbovirosis · Dengue · datos de la base Vigilancia')
+      : (estado.tema==='VEA' ? `${etiquetaEvento} · filtros VEA` : tema.sub);
     $('infSalaPeriodo').textContent = periodoCorto();
     $('infSalaSe').textContent = `${MESES[mes]} · mes ${mes}`;
     $('infSalaFuente').textContent = esArbo ? 'base individual · Arbovirosis' : 'base ' + estado.tema;
@@ -25380,6 +25453,7 @@ window.admPresenciaCargar = admPresenciaCargar;
 
   function render(){
     if (!$('contentInformes')) return;
+    if (estado.tema === 'ARBO') solicitarDatosArboSiFalta();
     FILAS = construirFilas();
     if (estado.tema === 'VEA' && estado.vista === 'sala' && typeof selectedEvent !== 'undefined' && ['EDAs','IRAs','SOBA','Febriles'].includes(selectedEvent)){
       estado.evento = selectedEvent;
@@ -25464,14 +25538,16 @@ window.admPresenciaCargar = admPresenciaCargar;
     if (estado.vista === 'sala') sincronizarAniosSala();
   }
 
-  function datosEdadSalaPdf(){
+  function datosEdadSalaPdf(anios){
     const genericos = [['< 1 año','A < 1a'],['1–4 años','A 1-4 a'],['5–11 años','A 5-11 a'],['12–17 años','A 12-17 a'],['18–29 años','A 18-29 a'],['30–59 años','A 30-59 a'],['60+ años','A >60 a']];
     let grupos = genericos;
     if (estado.tema==='VEA' && typeof obtenerConfiguracionEdadEventoVea==='function'){
       try { grupos = obtenerConfiguracionEdadEventoVea(estado.evento) || genericos; } catch(_) { grupos = genericos; }
     }
+    const listaAnios = (Array.isArray(anios) && anios.length ? anios : (estado.aniosSala.length ? estado.aniosSala : [estado.anio]))
+      .map(Number).filter(Number.isFinite);
     const porAnio = {};
-    estado.aniosSala.forEach(anio=>{
+    (listaAnios.length ? listaAnios : [new Date().getFullYear()]).forEach(anio=>{
       const filas = FILAS.filter(r=>r.tema===estado.tema && r.anio===anio && (estado.tema!=='VEA' || r.grupo===estado.evento));
       porAnio[anio] = Object.fromEntries(grupos.map(([,key])=>[key,filas.reduce((s,r)=>s+(Number(r.edades?.[key])||0),0)]));
     });
@@ -25592,12 +25668,36 @@ window.admPresenciaCargar = admPresenciaCargar;
       return;
     }
     if (opciones.preview && !opciones.nuevaPestana){ mostrarPreviaSala('Generando vista previa del PDF…'); estadoInf('Generando las 7 láminas…'); }
-    estado.evento = estado.tema==='VEA' ? eventoVeaSala() : estado.tema;
     const esArbo = estado.tema === 'ARBO';
+    if (esArbo){
+      if (!datosArboListos()){
+        estadoInf('Cargando datos de Dengue…');
+        if (opciones.preview && !opciones.nuevaPestana) mostrarPreviaSala('Cargando datos de Dengue…');
+        await asegurarDatosArbo(true);
+      }
+      if (estado.tema !== 'ARBO') return;
+      leer();
+      FILAS = construirFilas();
+      if (!datosArboListos()){
+        const msg = arboMensajeError || 'No se pudieron cargar los datos de Dengue. Revisa tu permiso al módulo Arbovirosis o la conexión.';
+        estadoInf(msg, true);
+        if (opciones.preview && !opciones.nuevaPestana){
+          const paginas = $('infSalaPdfPaginas');
+          if (paginas) paginas.innerHTML = '<div class="inf-sala-pdf-cargando">' + msg + '</div>';
+        }
+        if (!opciones.silencioso) alert(msg);
+        return;
+      }
+      poblar();
+      render();
+    }
+    estado.evento = estado.tema==='VEA' ? eventoVeaSala() : estado.tema;
     const etiquetaEvento = { EDAs:'EDAs Disentéricas / Acuosas', IRAs:'Infecciones Respiratorias Agudas', SOBA:'Síndrome Obstructivo Bronquial / Asma', Febriles:'Vigilancia de Pacientes Febriles', ARBO:'Dengue' }[estado.evento] || (esArbo ? 'Dengue' : estado.evento);
     const fuente = esArbo ? 'Base individual · Arbovirosis (Dengue) del Hospital de Ventanilla' : (estado.tema==='VEA' ? 'MINSA – CDC Perú. Sistema Notiweb' : `Repositorio ${estado.tema} del Hospital de Ventanilla`);
     const seReal = FILAS.some(r=>r.tema===estado.tema && r.anio===estado.anio && (estado.tema!=='VEA' || r.grupo===estado.evento) && Number.isInteger(r.se));
-    window.__veaSalaInformeFiltros = { anios:[...estado.aniosSala], se:estado.se, seReal, evento:esArbo ? 'Dengue' : estado.evento, etiquetaEvento, tema:estado.tema, fuente, ...datosEdadSalaPdf() };
+    const aniosFiltro = (estado.aniosSala.length ? estado.aniosSala : [estado.anio]).map(Number).filter(Number.isFinite);
+    const aniosSalaPdf = aniosFiltro.length ? aniosFiltro : [new Date().getFullYear()];
+    window.__veaSalaInformeFiltros = { anios:aniosSalaPdf.map(String), se:estado.se, seReal, evento:esArbo ? 'Dengue' : estado.evento, etiquetaEvento, tema:estado.tema, fuente, ...datosEdadSalaPdf(aniosSalaPdf) };
     try { await descargarGraficosModuloVeaF469(opciones); }
     catch (e) {
       const paginas=$('infSalaPdfPaginas');
@@ -25840,7 +25940,7 @@ window.admPresenciaCargar = admPresenciaCargar;
           leer(); FILAS = construirFilas(); poblar(); render();
         });
       } else if (estado.tema === 'ARBO'){
-        asegurarDatosArbo().then(()=>{
+        asegurarDatosArbo(true).then(()=>{
           if (estado.tema !== 'ARBO') return;
           leer(); FILAS = construirFilas(); poblar(); render();
         });
@@ -26462,7 +26562,9 @@ window.admPresenciaCargar = admPresenciaCargar;
     };
 
     // Carga/refresco real desde base Vigilancia (Supabase). Siempre actualizable.
-    window.veaArbovirosisRefrescarSE = async function (opts) {
+    window.veaArbovirosisRefrescarSE = function (opts) {
+      if (window.__arboCargaEnCurso) return window.__arboCargaEnCurso;
+      const promesa = (async () => {
       const opciones = opts || {};
       const reqId = (window.__arboSEReqId || 0) + 1;
       window.__arboSEReqId = reqId;
@@ -26527,6 +26629,11 @@ window.admPresenciaCargar = admPresenciaCargar;
       if (!esActual()) return { ok: false, motivo: 'stale' };
       setEstado('No se pudo actualizar desde base · mostrando demo', 'error');
       return { ok: false, motivo: 'error', error: String(ultimoError && ultimoError.message ? ultimoError.message : ultimoError || '') };
+      })();
+      window.__arboCargaEnCurso = promesa;
+      const limpiar = () => { if (window.__arboCargaEnCurso === promesa) window.__arboCargaEnCurso = null; };
+      promesa.then(limpiar, limpiar);
+      return promesa;
     };
 
     window.veaArbovirosisRefrescarSE({ motivo: 'init' });
