@@ -24720,7 +24720,10 @@ window.admPresenciaCargar = admPresenciaCargar;
 
   function informeArboDatos(){
     const anio = Number(estado.anio) || new Date().getFullYear();
-    const mesCorte = Math.min(12, Math.max(1, mesDeSe(estado.se)));
+    const mesSel = Number(estado.mes);
+    const mesCorte = (Number.isInteger(mesSel) && mesSel >= 1 && mesSel <= 12)
+      ? mesSel
+      : (ultimoMesConDatosArbo(anio) || 12);
     const todas = FILAS.filter(r => r.tema === 'ARBO');
     const disp = [...new Set(todas.map(r => r.anio))].filter(a => a <= anio).sort((a,b)=>a-b);
     const anios = (disp.length ? disp : [anio]).slice(-3);
@@ -24820,7 +24823,7 @@ window.admPresenciaCargar = admPresenciaCargar;
       'Socializar este informe con los equipos asistenciales y evaluar los indicadores en la siguiente semana epidemiológica.'
     ];
     const totalPaginas = 2;
-    const pie = i => `<div class="if-pie"><span>Fuente: base individual · Arbovirosis (Dengue) · UESA · Hospital de Ventanilla</span><span>Corte S.E. ${estado.se} · ${d.hoy} · Informe ${i} de ${totalPaginas}</span></div>`;
+    const pie = i => `<div class="if-pie"><span>Fuente: base individual · Arbovirosis (Dengue) · UESA · Hospital de Ventanilla</span><span>Corte ${MESES[d.mesCorte]} ${d.anio} · ${d.hoy} · Informe ${i} de ${totalPaginas}</span></div>`;
     const pag = (i, cuerpo) => `<section class="if-page">${cuerpo}${pie(i)}</section>`;
 
     const p1 = pag(1, `
@@ -24877,7 +24880,7 @@ window.admPresenciaCargar = admPresenciaCargar;
         <div>Elaborado por<br><b>Vigilancia Epidemiológica · UESA</b></div>
         <div>Revisado por<br><b>Jefatura de UESA</b></div>
       </div>
-      <div class="if-fuente">Fuente: base individual · Arbovirosis (Dengue) · UESA · Hospital de Ventanilla · Corte S.E. ${estado.se} · ${d.anio}.</div>
+      <div class="if-fuente">Fuente: base individual · Arbovirosis (Dengue) · UESA · Hospital de Ventanilla · Corte ${MESES[d.mesCorte]} ${d.anio}.</div>
     `);
 
     cont.innerHTML = p1 + p2;
@@ -25243,15 +25246,36 @@ window.admPresenciaCargar = admPresenciaCargar;
     $('infAnioWrap').classList.remove('hidden');
     $('infSalaAniosWrap').classList.add('hidden');
     const mesEnPrograma = !!CLAVE_PROGRAMA[estado.tema] && estado.vista !== 'sala';
+    const esArboInforme = estado.tema === 'ARBO' && estado.vista === 'informe';
     const wrapSe = $('infSeWrap');
     const wrapMes = $('infMesWrap');
-    if (wrapSe) wrapSe.classList.toggle('hidden', mesEnPrograma);
-    if (wrapMes) wrapMes.classList.toggle('hidden', estado.tema === 'ARBO' ? true : (!mesEnPrograma && estado.vista !== 'informe'));
+    if (wrapSe) wrapSe.classList.toggle('hidden', mesEnPrograma || esArboInforme);
+    if (wrapMes) wrapMes.classList.toggle('hidden', esArboInforme ? false : (!mesEnPrograma && estado.vista !== 'informe') || estado.tema === 'ARBO');
     document.querySelectorAll('.inf-tab').forEach(b=>b.classList.toggle('inf-tab-act', b.dataset.infVista===estado.vista));
     $('infVer').textContent = (estado.vista==='boletin' || estado.vista==='sala' || estado.vista==='informe') ? 'VISTA PREVIA' : 'VER INFORME';
     $('infImprimir').textContent = 'Imprimir / PDF';
     const btnWord = $('infWord');
     if (btnWord) btnWord.classList.toggle('hidden', estado.vista !== 'informe');
+  }
+
+  function ultimoMesConDatosArbo(anio){
+    const anioNum = Number(anio) || new Date().getFullYear();
+    let ultimo = null;
+    FILAS.filter(r => r.tema === 'ARBO' && r.anio === anioNum).forEach(r => {
+      const m = Number(r.mes) || (r.se ? mesDeSe(r.se) : null);
+      if (Number.isInteger(m) && m >= 1 && m <= 12 && (ultimo === null || m > ultimo)) ultimo = m;
+    });
+    return ultimo;
+  }
+
+  function prepararMesArbo(){
+    if (estado.tema !== 'ARBO' || estado.vista !== 'informe' || estado.mesTocado) return;
+    const anio = Number($('infAnio')?.value) || Number(estado.anio) || new Date().getFullYear();
+    const mesDatos = ultimoMesConDatosArbo(anio);
+    if (!mesDatos) return;
+    const sel = $('infMes');
+    if (sel) sel.value = String(mesDatos);
+    estado.mes = mesDatos;
   }
 
   function ultimoMesConDatosPrograma(tema){
@@ -25323,6 +25347,14 @@ window.admPresenciaCargar = admPresenciaCargar;
     selSe.value = String(seDeseada);
     selSe.dataset.iniciado = '1';
     const selMesPoblar = $('infMes');
+    if (selMesPoblar){
+      const optTodos = selMesPoblar.querySelector('option[value="Todos"]');
+      if (optTodos) optTodos.textContent = (estado.tema === 'ARBO' && estado.vista === 'informe') ? 'Último mes con datos' : 'Todos (mes pico)';
+    }
+    if (estado.tema === 'ARBO' && estado.vista === 'informe' && !estado.mesTocado){
+      const mesArbo = ultimoMesConDatosArbo(estado.anio);
+      if (mesArbo) estado.mes = mesArbo;
+    }
     if (selMesPoblar) selMesPoblar.value = String(estado.mes);
     estado.anio = Number(selAnio.value) || estado.anio;
     estado.se = Number(selSe.value) || estado.se;
@@ -25344,7 +25376,7 @@ window.admPresenciaCargar = admPresenciaCargar;
     }
     estado.anio = Number($('infAnio').value) || estado.anio;
     estado.se = Number($('infSe').value);
-    if (CLAVE_PROGRAMA[estado.tema]){
+    if (CLAVE_PROGRAMA[estado.tema] || (estado.tema === 'ARBO' && estado.vista === 'informe')){
       const selMes = $('infMes');
       if (selMes) estado.mes = selMes.value === 'Todos' ? 'Todos' : (Number(selMes.value) || estado.mes);
     }
@@ -25733,9 +25765,15 @@ window.admPresenciaCargar = admPresenciaCargar;
         });
       }
     });
-    $('infAnio').addEventListener('change', ()=>{ leer(); if (estado.vista==='sala') poblar(); render(); });
+    $('infAnio').addEventListener('change', ()=>{ leer(); if (estado.vista==='sala') poblar(); else prepararMesArbo(); render(); });
     $('infSe').addEventListener('change', ()=>{ estado.seTocado = true; leer(); render(); });
-    $('infMes').addEventListener('change', ()=>{ estado.mesTocado = true; estado.mes = this.value; leer(); render(); });
+    $('infMes').addEventListener('change', ()=>{
+      estado.mesTocado = true;
+      const selMesCambio = $('infMes');
+      const valorMes = selMesCambio ? selMesCambio.value : '';
+      estado.mes = valorMes === 'Todos' ? 'Todos' : (Number(valorMes) || estado.mes);
+      leer(); render();
+    });
     $('infSalaAnios').addEventListener('change', ev=>{
       const input = ev.target.closest('input[type="checkbox"]');
       if (input) cambiarAnioSala(input);
@@ -25866,7 +25904,7 @@ window.admPresenciaCargar = admPresenciaCargar;
         ajustarOpcionesTema();
         leer();
         FILAS = construirFilas();
-        if (estado.vista==='sala') poblar();
+        if (estado.vista==='sala') poblar(); else prepararMesArbo();
         vistas();
         render();
       });
