@@ -3961,6 +3961,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
                             <option value="VIH">VIH</option>
                             <option value="SOAT">SOAT</option>
                             <option value="IAAS">IAAS</option>
+                            <option value="ARBO">Arbovirosis / Dengue</option>
                         </select>
                     </label>
                     <label class="block" id="infAnioWrap">
@@ -4059,8 +4060,8 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
                         <div class="vh-kpi"><span>Casos de la semana</span><b id="infSalaCasos">—</b><i id="infSalaCasosNota">—</i></div>
                         <div class="vh-kpi"><span>Acumulado del año</span><b id="infSalaAcum">—</b><i id="infSalaAcumNota">—</i></div>
                         <div class="vh-kpi"><span>Vs. semana previa</span><b id="infSalaVar">—</b><i>variación</i></div>
-                        <div class="vh-kpi"><span>Tasa x 1.000 días</span><b id="infSalaTasa">—</b><i>casos / días-disp.</i></div>
-                        <div class="vh-kpi"><span>Grupos con casos</span><b id="infSalaServ">—</b><i id="infSalaServNota">—</i></div>
+                        <div class="vh-kpi"><span id="infSalaKpi4Label">Tasa x 1.000 días</span><b id="infSalaTasa">—</b><i id="infSalaKpi4Nota">casos / días-disp.</i></div>
+                        <div class="vh-kpi"><span id="infSalaKpi5Label">Grupos con casos</span><b id="infSalaServ">—</b><i id="infSalaServNota">—</i></div>
                     </div>
 
                     <div id="infSalaLaminas" class="space-y-3">
@@ -23723,7 +23724,8 @@ window.admPresenciaCargar = admPresenciaCargar;
     TBC:  { titulo:'BOLETÍN EPIDEMIOLÓGICO TBC',  sub:'Tuberculosis · captación y seguimiento', grupo:'evento' },
     VIH:  { titulo:'BOLETÍN EPIDEMIOLÓGICO VIH',  sub:'VIH / SIDA · tamizaje y tratamiento', grupo:'evento' },
     SOAT: { titulo:'BOLETÍN EPIDEMIOLÓGICO SOAT', sub:'Accidentes de tránsito · atención de emergencia', grupo:'evento' },
-    IAAS: { titulo:'BOLETÍN EPIDEMIOLÓGICO IAAS', sub:'Infecciones asociadas a dispositivos · por servicio', grupo:'servicio' }
+    IAAS: { titulo:'BOLETÍN EPIDEMIOLÓGICO IAAS', sub:'Infecciones asociadas a dispositivos · por servicio', grupo:'servicio' },
+    ARBO: { titulo:'SALA SITUACIONAL DE DENGUE', sub:'Arbovirosis · Dengue · base Vigilancia', grupo:'evento' }
   };
   const PALETA = ['#0e7490','#0ea5a4','#1d4ed8','#7c3aed','#b45309','#be123c','#15803d','#475569'];
   const estado = { tema:'VEA', anio:new Date().getFullYear(), se:41, vista:'boletin', evento:'EDAs', mes:10, mesTocado:false, aniosSala:[], aniosSalaTema:'', aniosSalaTocados:false, seTocado:false };
@@ -23822,8 +23824,28 @@ window.admPresenciaCargar = admPresenciaCargar;
     });
     return out;
   }
+  function filasArbo(){
+    const out = [];
+    const filas = Array.isArray(window.__arboFilasReales) ? window.__arboFilasReales : [];
+    const mapaEdad = { '< 1 año':'A < 1a', '1-4':'A 1-4 a', '5-11':'A 5-11 a', '12-17':'A 12-17 a', '18-29':'A 18-29 a', '30-59':'A 30-59 a', '60+':'A >60 a' };
+    filas.forEach(r => {
+      if (String(r.enfermedad || '') !== 'Dengue') return;
+      const anio = Number(r.anio);
+      const casos = Number(r.total) || 0;
+      if (!Number.isFinite(anio) || !casos) return;
+      const seRaw = Number(r.se);
+      const se = Number.isInteger(seRaw) && seRaw >= 1 && seRaw <= 53 ? seRaw : null;
+      const mesRaw = Number(r.mes);
+      const mes = Number.isInteger(mesRaw) && mesRaw >= 1 && mesRaw <= 12 ? mesRaw : (se ? mesDeSe(se) : null);
+      const clasificacion = r.clasificacion || r.resultado || 'Notificado';
+      const ke = mapaEdad[r.edad] || null;
+      out.push({ tema:'ARBO', grupo:clasificacion, clasificacion, resultado:r.resultado || '', anio, mes, se, casos,
+                 hosp: r.hosp ? casos : 0, edades: ke ? { [ke]: casos } : {}, dias:0, servicio:null, dx:{}, dxn:{}, dp:{} });
+    });
+    return out;
+  }
   function construirFilas(){
-    return [...filasVea(), ...filasPrograma('tbc','TBC'), ...filasPrograma('vih','VIH'), ...filasPrograma('soat','SOAT'), ...filasIaas()];
+    return [...filasVea(), ...filasPrograma('tbc','TBC'), ...filasPrograma('vih','VIH'), ...filasPrograma('soat','SOAT'), ...filasIaas(), ...filasArbo()];
   }
 
   // ---------- agregación ----------
@@ -23930,6 +23952,22 @@ window.admPresenciaCargar = admPresenciaCargar;
     FILAS = construirFilas();
     const ok = (programaRegistrosVea(clave) || []).length > 0;
     estadoInf(ok ? 'Datos de ' + tema + ' cargados' : 'Sin datos de ' + tema + ' en el repositorio');
+    return ok;
+  }
+  async function asegurarDatosArbo(){
+    if (Array.isArray(window.__arboFilasReales) && window.__arboFilasReales.length) return true;
+    estadoInf('Cargando datos de Dengue…');
+    try {
+      if (typeof window.veaArbovirosisRefrescarSE !== 'function' && typeof window.veaArbovirosisChartsDemoInit === 'function'){
+        window.veaArbovirosisChartsDemoInit();
+      }
+      if (typeof window.veaArbovirosisRefrescarSE === 'function'){
+        await window.veaArbovirosisRefrescarSE({ motivo:'informes' });
+      }
+    } catch(e){ console.warn('[informes] Carga de Dengue', e); }
+    FILAS = construirFilas();
+    const ok = Array.isArray(window.__arboFilasReales) && window.__arboFilasReales.length > 0;
+    estadoInf(ok ? 'Datos de Dengue cargados' : 'Sin datos de Dengue en el repositorio');
     return ok;
   }
   function inyectarBarraFlotante(html){
@@ -24272,20 +24310,24 @@ window.admPresenciaCargar = admPresenciaCargar;
     const mes = mesDeSe(estado.se);
     const t = agregar(recorteSala());
     const esIaas = estado.tema === 'IAAS';
+    const esArbo = estado.tema === 'ARBO';
     const aniosComparacion = (estado.aniosSala.length ? estado.aniosSala : [estado.anio]).slice().sort((a,b)=>a-b);
 
-    const etiquetaEvento = { EDAs:'EDAs Disentéricas / Acuosas', IRAs:'IRAs', SOBA:'SOBA / Asma', Febriles:'Febriles' }[estado.evento] || estado.tema;
-    $('infSalaTitulo').textContent = 'SALA SITUACIONAL DE VIGILANCIA EPIDEMIOLÓGICA';
-    $('infSalaSub').textContent = estado.tema==='VEA' ? `${etiquetaEvento} · filtros VEA` : tema.sub;
+    const etiquetaEvento = { EDAs:'EDAs Disentéricas / Acuosas', IRAs:'IRAs', SOBA:'SOBA / Asma', Febriles:'Febriles', ARBO:'Dengue' }[estado.evento] || estado.tema;
+    $('infSalaTitulo').textContent = esArbo ? 'SALA SITUACIONAL DE DENGUE' : 'SALA SITUACIONAL DE VIGILANCIA EPIDEMIOLÓGICA';
+    $('infSalaSub').textContent = esArbo ? 'Arbovirosis · Dengue · datos de la base Vigilancia' : (estado.tema==='VEA' ? `${etiquetaEvento} · filtros VEA` : tema.sub);
     $('infSalaPeriodo').textContent = periodoCorto();
     $('infSalaSe').textContent = `${MESES[mes]} · mes ${mes}`;
-    $('infSalaFuente').textContent = 'base ' + estado.tema;
+    $('infSalaFuente').textContent = esArbo ? 'base individual · Arbovirosis' : 'base ' + estado.tema;
     $('infSalaCorte').textContent = new Date().toLocaleDateString('es-PE');
-    $('infSalaPie').textContent = `Sala situacional ${estado.tema} · S.E. ${estado.se} · ${aniosComparacion.join(', ')}`;
+    $('infSalaPie').textContent = `Sala situacional ${esArbo ? 'Dengue' : estado.tema} · S.E. ${estado.se} · ${aniosComparacion.join(', ')}`;
 
     $('infSalaCasos').textContent = nf(t.casos);
     $('infSalaCasosNota').textContent = periodoCorto();
     $('infSalaTasa').textContent = fmtTasa(tasa(t.casos, t.dias));
+    if ($('infSalaKpi4Label')) $('infSalaKpi4Label').textContent = 'Tasa x 1.000 días';
+    if ($('infSalaKpi4Nota')) $('infSalaKpi4Nota').textContent = 'casos / días-disp.';
+    if ($('infSalaKpi5Label')) $('infSalaKpi5Label').textContent = 'Grupos con casos';
     const grupos = ordenar(t.grupo);
     $('infSalaServ').textContent = grupos.length;
     $('infSalaServNota').textContent = esIaas ? 'servicios' : 'eventos';
@@ -24297,6 +24339,21 @@ window.admPresenciaCargar = admPresenciaCargar;
     }).reduce((a,r)=>a+r.casos,0);
     $('infSalaAcum').textContent = nf(acum);
     $('infSalaAcumNota').textContent = `enero – ${MESES[mes].toLowerCase()}`;
+
+    if (esArbo){
+      const filasPeriodo = recorteSala();
+      const hospPeriodo = filasPeriodo.reduce((s,r)=>s+(Number(r.hosp)||0),0);
+      const confAcum = anioFilas.filter(r => {
+        const m = r.mes || (r.se?mesDeSe(r.se):null);
+        return r.clasificacion === 'Confirmado' && m && m <= mes;
+      }).reduce((s,r)=>s+r.casos,0);
+      $('infSalaTasa').textContent = nf(hospPeriodo);
+      if ($('infSalaKpi4Label')) $('infSalaKpi4Label').textContent = 'Hospitalizados';
+      if ($('infSalaKpi4Nota')) $('infSalaKpi4Nota').textContent = 'en el período';
+      $('infSalaServ').textContent = nf(confAcum);
+      if ($('infSalaKpi5Label')) $('infSalaKpi5Label').textContent = 'Confirmados del año';
+      $('infSalaServNota').textContent = 'acumulado';
+    }
 
     const mesPrev = estado.se <= 1 ? null : mesDeSe(estado.se - 1);
     const casosPrev = estado.se<=1 ? 0 : agregar(FILAS.filter(r => r.tema===estado.tema && r.anio===estado.anio && (estado.tema!=='VEA' || r.grupo===estado.evento) && (Number.isInteger(r.se) ? r.se===estado.se-1 : r.mes===mesPrev))).casos;
@@ -24334,8 +24391,24 @@ window.admPresenciaCargar = admPresenciaCargar;
     });
 
     const etiquetasMes = MESES.slice(1).map(m=>m.slice(0,3));
-    const datasetsMes = aniosComparacion.map((anio,i)=>({label:String(anio),data:MESES.slice(1).map((_,idx)=>FILAS.filter(r=>r.tema===estado.tema && r.anio===anio && (estado.tema!=='VEA' || r.grupo===estado.evento) && (r.mes || (r.se?mesDeSe(r.se):null))===idx+1).reduce((s,r)=>s+r.casos,0)),backgroundColor:PALETA[i%PALETA.length],borderRadius:3}));
-    crear('chInfMes',{type:'bar',data:{labels:etiquetasMes,datasets:datasetsMes},options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{position:'bottom',labels:{boxWidth:9,font:{size:8}}}},scales:{y:{beginAtZero:true,ticks:{precision:0,font:{size:8}},grid:{color:'#eef2f7'}},x:{grid:{display:false},ticks:{font:{size:8}}}}}});
+    if (esArbo) {
+      const datasetsMes = aniosComparacion.map((anio,i)=>{
+        const filasAnio = FILAS.filter(r=>r.tema===estado.tema && r.anio===anio);
+        const porMes = Array(12).fill(0);
+        let ultimoMes = 0;
+        filasAnio.forEach(r=>{
+          const m = r.mes || (r.se?mesDeSe(r.se):null);
+          if (m>=1 && m<=12){ porMes[m-1]+=r.casos; if (m>ultimoMes) ultimoMes=m; }
+        });
+        const data = porMes.map((v,idx)=> idx < ultimoMes ? v : null);
+        const color = PALETA[i%PALETA.length];
+        return { label:String(anio), data, borderColor:color, backgroundColor:color, tension:.3, pointRadius:2.5, pointHoverRadius:5, borderWidth:2, fill:false, spanGaps:false };
+      });
+      crear('chInfMes',{type:'line',data:{labels:etiquetasMes,datasets:datasetsMes},options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{position:'bottom',labels:{boxWidth:9,font:{size:8}}}},scales:{y:{beginAtZero:true,ticks:{precision:0,font:{size:8}},grid:{color:'#eef2f7'}},x:{grid:{display:false},ticks:{font:{size:8}}}}}});
+    } else {
+      const datasetsMes = aniosComparacion.map((anio,i)=>({label:String(anio),data:MESES.slice(1).map((_,idx)=>FILAS.filter(r=>r.tema===estado.tema && r.anio===anio && (estado.tema!=='VEA' || r.grupo===estado.evento) && (r.mes || (r.se?mesDeSe(r.se):null))===idx+1).reduce((s,r)=>s+r.casos,0)),backgroundColor:PALETA[i%PALETA.length],borderRadius:3}));
+      crear('chInfMes',{type:'bar',data:{labels:etiquetasMes,datasets:datasetsMes},options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{position:'bottom',labels:{boxWidth:9,font:{size:8}}}},scales:{y:{beginAtZero:true,ticks:{precision:0,font:{size:8}},grid:{color:'#eef2f7'}},x:{grid:{display:false},ticks:{font:{size:8}}}}}});
+    }
 
     // canal endémico
     const aniosPrev = aniosComparacion.filter(a=>a<estado.anio);
@@ -24368,13 +24441,13 @@ window.admPresenciaCargar = admPresenciaCargar;
       return `<tr><td>${anio}</td><td class="n">${nf(semana)}</td><td class="n">${nf(acumulado)}</td></tr>`;
     }).join('');
     $('infSalaTabla').innerHTML = `<table class="vh-tabla">
-      <thead><tr><th>${esIaas?'Servicio':'Evento'}</th><th class="n">Casos</th><th class="n">% del período</th></tr></thead>
+      <thead><tr><th>${esIaas?'Servicio':(esArbo?'Clasificación':'Evento')}</th><th class="n">Casos</th><th class="n">% del período</th></tr></thead>
       <tbody>${grupos.length ? grupos.map(([k,n])=>`<tr><td>${k}</td><td class="n">${nf(n)}</td><td class="n">${t.casos?(n/t.casos*100).toFixed(1):'0.0'}%</td></tr>`).join('') : '<tr><td colspan="3">Sin casos en el período.</td></tr>'}
       <tr class="vh-tot"><td>Total ${estado.anio} · ${seTxt()}</td><td class="n">${nf(t.casos)}</td><td class="n">100%</td></tr></tbody></table>
       <h4 class="vh-h4" style="margin-top:10px">Comparativo por año · años seleccionados</h4>
-      <table class="vh-tabla"><thead><tr><th>Año</th><th class="n">Casos ${estado.tema==='VEA'?'S.E.':'mes'} ${estado.se}</th><th class="n">Acumulado anual</th></tr></thead><tbody>${comparativoAnual}</tbody></table>`;
+      <table class="vh-tabla"><thead><tr><th>Año</th><th class="n">Casos ${(estado.tema==='VEA'||esArbo)?'S.E.':'mes'} ${estado.se}</th><th class="n">Acumulado anual</th></tr></thead><tbody>${comparativoAnual}</tbody></table>`;
 
-    $('infSalaTexto').innerHTML = `Comparativo automático de <b>${aniosComparacion.join(' · ')}</b>. En la <b>${seTxt()} de ${estado.anio}</b> se notificaron <b>${nf(t.casos)}</b> casos${grupos.length?`, concentrados principalmente en <b>${grupos[0][0]}</b> (${grupos[0][1]})`:''}. El acumulado de ${estado.anio} a la fecha es <b>${nf(acum)}</b>. ${vPrev!==null?`Frente a la semana previa la variación fue de <b>${fmtVar(vPrev)}</b>.`:''} ${aniosPrev.length?`El canal endémico compara los años seleccionados anteriores: ${aniosPrev.join(', ')}.`:'Selecciona al menos un año anterior para construir el canal endémico.'} ${actual.real?'':'<i>Serie semanal estimada a partir del dato mensual: la fuente de este módulo no registra S.E.</i>'}`;
+    $('infSalaTexto').innerHTML = `${esArbo?'Sala situacional de <b>Dengue</b>. ':''}Comparativo automático de <b>${aniosComparacion.join(' · ')}</b>. En la <b>${seTxt()} de ${estado.anio}</b> se notificaron <b>${nf(t.casos)}</b> ${esArbo?'casos de dengue':'casos'}${grupos.length?`, concentrados principalmente en <b>${grupos[0][0]}</b> (${grupos[0][1]})`:''}. El acumulado de ${estado.anio} a la fecha es <b>${nf(acum)}</b>. ${vPrev!==null?`Frente a la semana previa la variación fue de <b>${fmtVar(vPrev)}</b>.`:''} ${aniosPrev.length?`El canal endémico compara los años seleccionados anteriores: ${aniosPrev.join(', ')}.`:'Selecciona al menos un año anterior para construir el canal endémico.'} ${actual.real?'':'<i>Serie semanal estimada a partir del dato mensual: la fuente de este módulo no registra S.E.</i>'}`;
   }
 
   // ---------- informe ----------
@@ -24927,6 +25000,10 @@ window.admPresenciaCargar = admPresenciaCargar;
       } else if (o.value.indexOf('VEA:') === 0){
         o.hidden = veaConsolidado;
         o.disabled = veaConsolidado;
+      } else if (o.value === 'ARBO'){
+        const soloSala = estado.vista === 'sala';
+        o.hidden = !soloSala;
+        o.disabled = !soloSala;
       }
     });
     const esPrograma = ['TBC','VIH','SOAT','IAAS'].includes(sel.value);
@@ -24995,7 +25072,7 @@ window.admPresenciaCargar = admPresenciaCargar;
       const valor = 'VEA:' + selectedEvent;
       if (selTema && selTema.value !== valor && [...selTema.options].some(o=>o.value === valor)) selTema.value = valor;
     }
-    $('infTemaTitulo').textContent = 'Reportes · ' + estado.tema;
+    $('infTemaTitulo').textContent = 'Reportes · ' + (estado.tema === 'ARBO' ? 'Dengue' : estado.tema);
     vistas();
     if (estado.vista === 'boletin') pintarBoletin();
     else if (estado.vista === 'sala') pintarSala();
@@ -25093,7 +25170,7 @@ window.admPresenciaCargar = admPresenciaCargar;
     const paginas=$('infSalaPdfPaginas');
     if (paginas && limpiar !== false) paginas.innerHTML = '<div class="inf-sala-pdf-cargando">'+(texto||'Generando vista previa…')+'</div>';
     const sub=$('infSalaPdfSub');
-    const evento = estado.tema === 'VEA' ? eventoVeaSala() : estado.tema;
+    const evento = estado.tema === 'VEA' ? eventoVeaSala() : (estado.tema === 'ARBO' ? 'Dengue' : estado.tema);
     if (sub) sub.textContent = evento + ' SE ' + estado.se + ' ' + estado.anio + ' · 7 láminas';
     const fSal = $('infSalaFechaSubida');
     if (fSal) fSal.textContent = new Date().toLocaleDateString('es-PE');
@@ -25193,10 +25270,11 @@ window.admPresenciaCargar = admPresenciaCargar;
     }
     if (opciones.preview && !opciones.nuevaPestana){ mostrarPreviaSala('Generando vista previa del PDF…'); estadoInf('Generando las 7 láminas…'); }
     estado.evento = estado.tema==='VEA' ? eventoVeaSala() : estado.tema;
-    const etiquetaEvento = { EDAs:'EDAs Disentéricas / Acuosas', IRAs:'Infecciones Respiratorias Agudas', SOBA:'Síndrome Obstructivo Bronquial / Asma', Febriles:'Vigilancia de Pacientes Febriles' }[estado.evento] || estado.evento;
-    const fuente = estado.tema==='VEA' ? 'MINSA – CDC Perú. Sistema Notiweb' : `Repositorio ${estado.tema} del Hospital de Ventanilla`;
+    const esArbo = estado.tema === 'ARBO';
+    const etiquetaEvento = { EDAs:'EDAs Disentéricas / Acuosas', IRAs:'Infecciones Respiratorias Agudas', SOBA:'Síndrome Obstructivo Bronquial / Asma', Febriles:'Vigilancia de Pacientes Febriles', ARBO:'Dengue' }[estado.evento] || (esArbo ? 'Dengue' : estado.evento);
+    const fuente = esArbo ? 'Base individual · Arbovirosis (Dengue) del Hospital de Ventanilla' : (estado.tema==='VEA' ? 'MINSA – CDC Perú. Sistema Notiweb' : `Repositorio ${estado.tema} del Hospital de Ventanilla`);
     const seReal = FILAS.some(r=>r.tema===estado.tema && r.anio===estado.anio && (estado.tema!=='VEA' || r.grupo===estado.evento) && Number.isInteger(r.se));
-    window.__veaSalaInformeFiltros = { anios:[...estado.aniosSala], se:estado.se, seReal, evento:estado.evento, etiquetaEvento, tema:estado.tema, fuente, ...datosEdadSalaPdf() };
+    window.__veaSalaInformeFiltros = { anios:[...estado.aniosSala], se:estado.se, seReal, evento:esArbo ? 'Dengue' : estado.evento, etiquetaEvento, tema:estado.tema, fuente, ...datosEdadSalaPdf() };
     try { await descargarGraficosModuloVeaF469(opciones); }
     catch (e) {
       const paginas=$('infSalaPdfPaginas');
@@ -25438,6 +25516,11 @@ window.admPresenciaCargar = admPresenciaCargar;
           }
           leer(); FILAS = construirFilas(); poblar(); render();
         });
+      } else if (estado.tema === 'ARBO'){
+        asegurarDatosArbo().then(()=>{
+          if (estado.tema !== 'ARBO') return;
+          leer(); FILAS = construirFilas(); poblar(); render();
+        });
       }
     });
     $('infAnio').addEventListener('change', ()=>{ leer(); if (estado.vista==='sala') poblar(); render(); });
@@ -25579,6 +25662,7 @@ window.admPresenciaCargar = admPresenciaCargar;
       });
     });
     window.addEventListener('vea:supabase-cargado', ()=>{ if (typeof tabActiva !== 'undefined' && tabActiva==='informes') { FILAS = construirFilas(); poblar(); render(); } });
+    window.addEventListener('vea:arbo-cargado', ()=>{ if (estado.tema==='ARBO' && typeof tabActiva !== 'undefined' && tabActiva==='informes') { FILAS = construirFilas(); poblar(); render(); } });
     const previo = window.cambiarTab;
     if (typeof previo === 'function'){
       window.cambiarTab = function(tab){
@@ -26087,6 +26171,7 @@ window.admPresenciaCargar = admPresenciaCargar;
           window.__arboSEDatosReales = true;
           window.__arboSEUltimaCargaOk = Date.now();
           arboRenderActual();
+          try { window.dispatchEvent(new CustomEvent('vea:arbo-cargado')); } catch(_) {}
           const hora = new Date().toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
           const seFuente = normalizadas.reduce((m, r) => Math.max(m, Number(r.se) || 0), 0);
           setEstado('Datos reales · S.E. ' + (seFuente || '—') + ' · actualizado ' + hora, 'ok');
