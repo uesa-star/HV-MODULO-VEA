@@ -4079,8 +4079,8 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
                             <div class="rounded-xl border border-slate-200 p-2" id="salaCardCurva"><h4 class="vh-h4">Comparativo por Semana Epidemiológica</h4><div class="vh-chart"><canvas id="chInfCurva"></canvas></div></div>
                             <div class="rounded-xl border border-slate-200 p-2 hidden" id="salaCardHosp"><h4 class="vh-h4">Hospitalizados por Mes</h4><div class="vh-chart"><canvas id="chInfHosp"></canvas></div></div>
                         </div>
-                        <div class="vh-dos hidden" id="salaRowArbo">
-                            <div class="rounded-xl border border-slate-200 p-2"><h4 class="vh-h4">Clasificación de Casos</h4><div class="vh-chart"><canvas id="chInfClas"></canvas></div></div>
+                        <div class="space-y-3 hidden" id="salaRowArbo">
+                            <div class="rounded-xl border border-slate-200 p-2"><h4 class="vh-h4">Clasificación de Casos por Año</h4><div class="vh-chart vh-chart-auto"><canvas id="chInfClas" width="1400" height="654" style="display:block;width:100%;height:auto"></canvas></div></div>
                             <div class="rounded-xl border border-slate-200 p-2"><h4 class="vh-h4">Resultados de Laboratorio</h4><div class="vh-chart"><canvas id="chInfLab"></canvas></div></div>
                         </div>
                         <div class="rounded-xl border border-slate-200 p-2" id="salaCardCanal"><h4 class="vh-h4">Canal Endémico Científico</h4><div class="vh-chart"><canvas id="chInfCanal"></canvas></div></div>
@@ -16916,6 +16916,11 @@ tr.act td.barra span{background:linear-gradient(90deg,#0b7a5a,#10b981)}
                 putC('Curva Epidemiológica Semanal de ', false);
                 putC(evCap, true);
                 putC(', ', false);
+            } else if (/clasificaci/i.test(titulo)) {
+                putC('Gráfico N.º 6. ', true);
+                putC('Clasificación de Casos de ', false);
+                putC(evCap, true);
+                putC(', ', false);
             } else if (tipo === 'Canal') {
                 putC('Gráfico N.º 5. ', true);
                 putC('Canal endémico científico de ', false);
@@ -24569,6 +24574,154 @@ window.admPresenciaCargar = admPresenciaCargar;
     return { datos, pico };
   }
 
+  function pintarClasificacionArboSala(canvas, anios){
+    if (!canvas) return null;
+    const W = 1400, H = 654;
+    if (canvas.width !== W) canvas.width = W;
+    if (canvas.height !== H) canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+    const listaAnios = [...new Set((anios || []).map(Number).filter(Number.isFinite))].sort((a,b)=>a-b);
+    if (!listaAnios.length) listaAnios.push(new Date().getFullYear());
+    const orden = ['Confirmado','Descartado','Probable','Notificado'];
+    const colores = { Confirmado:'#2E75D4', Descartado:'#E00000', Probable:'#A6A6A6', Notificado:'#0E7490' };
+    const mapa = {}, totales = {}, presentes = new Set();
+    listaAnios.forEach(a => { mapa[a] = {}; totales[a] = 0; });
+    FILAS.forEach(r => {
+      if (r.tema !== 'ARBO' || !listaAnios.includes(r.anio)) return;
+      const v = Number(r.casos) || 0;
+      if (!v) return;
+      const k = orden.includes(r.clasificacion) ? r.clasificacion : 'Notificado';
+      mapa[r.anio][k] = (mapa[r.anio][k] || 0) + v;
+      totales[r.anio] += v;
+      presentes.add(k);
+    });
+    const clases = orden.filter(k => presentes.has(k));
+    const valores = (anio, clase) => Number(mapa[anio] && mapa[anio][clase]) || 0;
+    let maxV = 0;
+    listaAnios.forEach(a => clases.forEach(k => { if (valores(a, k) > maxV) maxV = valores(a, k); }));
+    let paso = 1;
+    if (maxV > 0){
+      const objetivo = maxV / 7;
+      const pow = Math.pow(10, Math.floor(Math.log10(objetivo)));
+      paso = 10 * pow;
+      for (const c of [1, 2, 5, 10]) { if (c * pow >= objetivo){ paso = c * pow; break; } }
+      paso = Math.max(1, Math.round(paso));
+    }
+    const tope = Math.max(paso, Math.ceil(maxV / paso) * paso);
+    const x0 = 78, x1 = 1374, y0 = 24, y1 = 420;
+    const plotW = x1 - x0, plotH = y1 - y0;
+    const grupoW = plotW / listaAnios.length;
+    const gap = 7;
+    const barW = Math.max(10, Math.min(66, (grupoW * 0.62 - gap * (clases.length - 1)) / Math.max(1, clases.length)));
+    const yDe = v => y1 - (Math.max(0, Number(v) || 0) / tope) * plotH;
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, W, H);
+    ctx.textBaseline = 'alphabetic';
+
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.font = '15px Arial';
+    for (let v = 0; v <= tope + 1e-9; v += paso){
+      const y = Math.round(yDe(v)) + 0.5;
+      ctx.strokeStyle = v === 0 ? '#9aa3af' : '#dfe3e8';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
+      ctx.fillStyle = '#374151';
+      ctx.fillText(String(Math.round(v)), x0 - 10, y);
+    }
+    ctx.save();
+    ctx.translate(20, (y0 + y1) / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#111827'; ctx.font = '700 17px Arial';
+    ctx.fillText('N° de casos', 0, 0);
+    ctx.restore();
+
+    listaAnios.forEach((anio, i) => {
+      const centro = x0 + grupoW * (i + 0.5);
+      const anchoTotal = barW * clases.length + gap * (clases.length - 1);
+      let bx = centro - anchoTotal / 2;
+      clases.forEach(k => {
+        const yT = yDe(valores(anio, k));
+        ctx.fillStyle = colores[k] || '#94a3b8';
+        ctx.fillRect(bx, yT, barW, Math.max(0, y1 - yT));
+        bx += barW + gap;
+      });
+      ctx.textAlign = 'center'; ctx.fillStyle = '#1f2937'; ctx.font = '700 16px Arial';
+      ctx.fillText(String(anio), centro, y1 + 24);
+    });
+
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    let lx = x0;
+    const ly = y1 + 52;
+    clases.forEach(k => {
+      ctx.fillStyle = colores[k] || '#94a3b8';
+      ctx.fillRect(lx, ly - 7, 16, 14);
+      ctx.fillStyle = '#1f2937'; ctx.font = '14px Arial';
+      ctx.fillText(k, lx + 22, ly);
+      lx += 22 + ctx.measureText(k).width + 26;
+    });
+
+    const tablaY = y1 + 80;
+    const altoEnc = 27, altoFila = 24;
+    const labelW = 230;
+    const colW = (x1 - x0 - labelW) / listaAnios.length;
+    const tablaAlto = altoEnc + altoFila * clases.length;
+    ctx.textBaseline = 'middle';
+    for (let i = 0; i < clases.length; i++){
+      if (i % 2 === 1){
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(x0, tablaY + altoEnc + i * altoFila, x1 - x0, altoFila);
+      }
+    }
+    ctx.fillStyle = '#eef2f7';
+    ctx.fillRect(x0, tablaY, x1 - x0, altoEnc);
+    ctx.strokeStyle = '#c9ced6'; ctx.lineWidth = 1;
+    const lineasY = [tablaY, tablaY + altoEnc, tablaY + tablaAlto];
+    for (let i = 1; i < clases.length; i++) lineasY.push(tablaY + altoEnc + altoFila * i);
+    lineasY.forEach(yv => { const y = Math.round(yv) + 0.5; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke(); });
+    for (let i = 0; i <= listaAnios.length; i++){
+      const x = Math.round(x0 + labelW + colW * i) + 0.5;
+      ctx.beginPath(); ctx.moveTo(x, tablaY); ctx.lineTo(x, tablaY + tablaAlto); ctx.stroke();
+    }
+    const xIzq = Math.round(x0) + 0.5, xDer = Math.round(x1) + 0.5;
+    ctx.beginPath(); ctx.moveTo(xIzq, tablaY); ctx.lineTo(xIzq, tablaY + tablaAlto); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(xDer, tablaY); ctx.lineTo(xDer, tablaY + tablaAlto); ctx.stroke();
+    ctx.textAlign = 'left'; ctx.fillStyle = '#0b2a4a'; ctx.font = '700 15px Arial';
+    ctx.fillText('Clasificación', x0 + 12, tablaY + altoEnc / 2 + 1);
+    ctx.textAlign = 'center';
+    listaAnios.forEach((anio, i) => ctx.fillText(String(anio), x0 + labelW + colW * (i + 0.5), tablaY + altoEnc / 2 + 1));
+    ctx.font = '14px Arial';
+    clases.forEach((k, f) => {
+      const yc = tablaY + altoEnc + altoFila * f + altoFila / 2 + 1;
+      ctx.textAlign = 'left'; ctx.fillStyle = '#1f2937';
+      ctx.fillText(k, x0 + 12, yc);
+      ctx.textAlign = 'right'; ctx.fillStyle = '#111827';
+      listaAnios.forEach((anio, i) => ctx.fillText(nf(valores(anio, k)), x0 + labelW + colW * (i + 1) - 14, yc));
+    });
+    ctx.textBaseline = 'alphabetic';
+
+    const totalPeriodo = listaAnios.reduce((s, a) => s + totales[a], 0);
+    const porClase = {};
+    clases.forEach(k => { porClase[k] = listaAnios.reduce((s, a) => s + valores(a, k), 0); });
+    const pctClase = v => totalPeriodo ? (v * 100 / totalPeriodo).toFixed(1) + '%' : '0.0%';
+    const anioLider = [...listaAnios].sort((a, b) => totales[b] - totales[a])[0];
+    const rango = listaAnios.length > 1 ? listaAnios[0] + '\u2013' + listaAnios[listaAnios.length - 1] : String(listaAnios[0]);
+    const partes = [];
+    clases.forEach(k => partes.push(nf(porClase[k]) + ' ' + k.toLowerCase() + 's (' + pctClase(porClase[k]) + ')'));
+    const analisis = [
+      'Entre ' + rango + ' se registraron ' + nf(totalPeriodo) + ' casos de dengue: ' + partes.join(', ') + '. ' + anioLider + ' concentró el mayor volumen con ' + nf(totales[anioLider]) + ' casos.'
+    ];
+    analisis.push('La clasificación final refleja el avance de la investigación epidemiológica: los casos confirmados y descartados cuentan con resultado de laboratorio, mientras los probables y notificados permanecen en seguimiento.');
+    const conclusion = [
+      'El comparativo por año permite evaluar la calidad y oportunidad de la clasificación de casos; se recomienda completar el estudio de los casos probables y notificados y sostener el registro oportuno en la base de vigilancia.',
+      'Es importante reforzar la vigilancia, la atención oportuna y las medidas de control para reducir la morbilidad asociada a este evento.'
+    ];
+    canvas.__veaAnalisisF469 = { analisis, conclusion };
+    return { clases, mapa, totales };
+  }
+
   function pintarSala(){
     estado.evento = estado.tema==='VEA' ? eventoVeaSala() : estado.tema;
     const tema = TEMAS[estado.tema];
@@ -24741,20 +24894,8 @@ window.admPresenciaCargar = admPresenciaCargar;
         const values = labels.map(k => mapa[k]);
         return { labels, values, total: values.reduce((a,b)=>a+b,0) };
       };
-      const clas = contarArbo('clasificacion', ['Confirmado','Probable','Notificado','Descartado']);
-      const coloresClas = { Confirmado:'#be123c', Probable:'#ea580c', Notificado:'#0e7490', Descartado:'#64748b' };
-      crear('chInfClas', {
-        type:'bar',
-        data:{ labels:clas.labels, datasets:[{ label:'Casos', data:clas.values,
-          backgroundColor:clas.labels.map(l => coloresClas[l] || '#94a3b8'), borderRadius:4 }] },
-        options:{ responsive:true, maintainAspectRatio:false, animation:false,
-          plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:(ctx)=>{
-            const v = Number(ctx.parsed.y) || 0;
-            return `${nf(v)} casos (${clas.total ? (v*100/clas.total).toFixed(1) : '0.0'}%)`;
-          } } } },
-          scales:{ y:{ beginAtZero:true, ticks:{precision:0,font:{size:8}}, grid:{color:'#eef2f7'} },
-                   x:{ grid:{display:false}, ticks:{font:{size:8},autoSkip:false} } } }
-      });
+      destruirChart('chInfClas');
+      if (datosListos) pintarClasificacionArboSala($('chInfClas'), aniosComparacion);
       const lab = contarArbo('resultado', ['Positivo','Negativo','Pendiente','Indeterminado']);
       const coloresLab = { Positivo:'#be123c', Negativo:'#16a34a', Pendiente:'#d97706', Indeterminado:'#64748b' };
       crear('chInfLab', {
