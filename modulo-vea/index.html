@@ -24675,6 +24675,214 @@ window.admPresenciaCargar = admPresenciaCargar;
     cont.innerHTML = p1 + p2 + p3 + p4 + p5;
   }
 
+  function infArboSvgLineas(labels, series, opts = {}) {
+    const w = opts.w || 680, h = opts.h || 235, pl = 36, pr = 12, pt = 32, pb = 26;
+    const todos = [];
+    series.forEach(s => (s.data || []).forEach(v => { if (v !== null && v !== undefined && Number.isFinite(Number(v))) todos.push(Number(v)); }));
+    const maxReal = Math.max(1, ...todos);
+    const top = Math.max(4, Math.ceil(maxReal / 4) * 4);
+    const n = labels.length || 12;
+    const x = i => pl + (w - pl - pr) * (n > 1 ? i / (n - 1) : 0);
+    const y = v => pt + (h - pt - pb) * (1 - (Number(v) || 0) / top);
+    let g = '';
+    for (let t = 0; t <= 4; t++) {
+      const val = Math.round(top * t / 4);
+      const yy = y(val).toFixed(1);
+      g += `<line x1="${pl}" y1="${yy}" x2="${w - pr}" y2="${yy}" stroke="#e2e8f0" stroke-width="1"/>`;
+      g += `<text x="${pl - 6}" y="${(Number(yy) + 3.5).toFixed(1)}" text-anchor="end" font-size="9" fill="#7c8ba1">${val}</text>`;
+    }
+    labels.forEach((lb, i) => {
+      g += `<text x="${x(i).toFixed(1)}" y="${h - 7}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#53647c">${lb}</text>`;
+    });
+    let lx = pl;
+    series.forEach(s => {
+      g += `<line x1="${lx.toFixed(1)}" y1="14" x2="${(lx + 16).toFixed(1)}" y2="14" stroke="${s.color}" stroke-width="2.5"/>`;
+      g += `<circle cx="${(lx + 8).toFixed(1)}" cy="14" r="3" fill="${s.color}"/>`;
+      g += `<text x="${(lx + 21).toFixed(1)}" y="17.5" font-size="9.5" font-weight="700" fill="#203653">${infEsc(s.label)}</text>`;
+      lx += 34 + String(s.label || '').length * 6.2;
+    });
+    series.forEach(s => {
+      let d = '', pen = false;
+      (s.data || []).forEach((v, i) => {
+        if (v === null || v === undefined || !Number.isFinite(Number(v))) { pen = false; return; }
+        const px = x(i).toFixed(1), py = y(v).toFixed(1);
+        d += (pen ? ' L' : ' M') + px + ' ' + py;
+        pen = true;
+      });
+      if (d.trim()) g += `<path d="${d.trim()}" fill="none" stroke="${s.color}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>`;
+      (s.data || []).forEach((v, i) => {
+        if (v === null || v === undefined || !Number.isFinite(Number(v))) return;
+        g += `<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="3" fill="#ffffff" stroke="${s.color}" stroke-width="2"/>`;
+      });
+    });
+    return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" role="img">${g}</svg>`;
+  }
+
+  function informeArboDatos(){
+    const anio = Number(estado.anio) || new Date().getFullYear();
+    const mesCorte = Math.min(12, Math.max(1, mesDeSe(estado.se)));
+    const todas = FILAS.filter(r => r.tema === 'ARBO');
+    const disp = [...new Set(todas.map(r => r.anio))].filter(a => a <= anio).sort((a,b)=>a-b);
+    const anios = (disp.length ? disp : [anio]).slice(-3);
+    if (!anios.includes(anio)) anios.push(anio);
+    const mesDe = r => Number(r.mes) || (r.se ? mesDeSe(r.se) : null);
+    const enCorte = r => { const m = mesDe(r); return m && m <= mesCorte; };
+    const porAnio = {};
+    anios.forEach(a => {
+      const meses = Array(12).fill(0);
+      todas.filter(r => r.anio === a).forEach(r => { const m = mesDe(r); if (m >= 1 && m <= 12) meses[m-1] += r.casos; });
+      porAnio[a] = meses;
+    });
+    const filasCorte = todas.filter(r => r.anio === anio).filter(enCorte);
+    const total = infSum(filasCorte, r => r.casos);
+    const hosp = infSum(filasCorte, r => r.hosp);
+    const conf = infSum(filasCorte.filter(r => r.clasificacion === 'Confirmado'), r => r.casos);
+    const prob = infSum(filasCorte.filter(r => r.clasificacion === 'Probable'), r => r.casos);
+    const notif = infSum(filasCorte.filter(r => r.clasificacion === 'Notificado'), r => r.casos);
+    const desc = infSum(filasCorte.filter(r => r.clasificacion === 'Descartado'), r => r.casos);
+    const otros = Math.max(0, total - (conf + prob + notif + desc));
+    const pos = infSum(filasCorte.filter(r => r.resultado === 'Positivo'), r => r.casos);
+    const neg = infSum(filasCorte.filter(r => r.resultado === 'Negativo'), r => r.casos);
+    const positividad = (pos + neg) ? (pos * 100 / (pos + neg)) : null;
+    const idxAnio = anios.indexOf(anio);
+    const anioPrev = idxAnio > 0 ? anios[idxAnio - 1] : null;
+    const acumDe = a => infSum(todas.filter(r => r.anio === a).filter(enCorte), r => r.casos);
+    const prevAcum = anioPrev ? acumDe(anioPrev) : null;
+    const variacion = (prevAcum && prevAcum > 0) ? ((total - prevAcum) / prevAcum) * 100 : null;
+    const serieActual = porAnio[anio].map((v,i) => i < mesCorte ? v : null);
+    const mesPico = serieActual.reduce((best,v,i) => (v || 0) > best.v ? { m:i+1, v:v || 0 } : best, { m:0, v:-1 });
+    return { anio, mesCorte, anios, porAnio, total, hosp, conf, prob, notif, desc, otros, positividad, anioPrev, prevAcum, variacion, serieActual, mesPico, hoy:new Date().toLocaleDateString('es-PE') };
+  }
+
+  function pintarInformeArbo(){
+    const cont = $('infVeaCuerpo');
+    if (!cont) return;
+    const d = informeArboDatos();
+    const todas = FILAS.filter(r => r.tema === 'ARBO');
+    if (!todas.length){
+      cont.innerHTML = `<section class="if-page"><div class="if-asunto"><div class="if-asunto-kicker">ASUNTO</div><h1 class="if-asunto-txt">Informe de vigilancia epidemiológica de dengue (arbovirosis) — Hospital de Ventanilla</h1></div><div class="if-nota">No hay datos de Dengue cargados. Verifique la fuente antes de emitir el informe.</div></section>`;
+      return;
+    }
+    const mesAbr = INF_MES_ABR;
+    const periodo = d.mesCorte === 1 ? `enero de ${d.anio}` : `enero–${MESES[d.mesCorte].toLowerCase()} de ${d.anio}`;
+    const colores = ['#0e7490','#7c3aed','#be123c'];
+    const series = d.anios.map((a,i) => ({ label:String(a), data: a === d.anio ? d.serieActual : d.porAnio[a], color: colores[i % colores.length] }));
+    const chart = infArboSvgLineas(mesAbr, series, { w:680, h:235 });
+    const varTxt = d.variacion === null ? 'Sin base comparable' : fmtVar(d.variacion);
+    const varCls = d.variacion === null ? '' : (d.variacion >= 0 ? 'if-up' : 'if-down');
+    const acumDe = a => infSum(todas.filter(r => r.anio === a).filter(r => { const m = Number(r.mes) || (r.se ? mesDeSe(r.se) : null); return m && m <= d.mesCorte; }), r => r.casos);
+    const totalAnualDe = a => d.porAnio[a].reduce((s,v) => s + (Number(v) || 0), 0);
+    const tablaMensual = `<table class="if-table compact"><thead><tr><th>Mes</th>${d.anios.map(a => `<th class="n">${a}</th>`).join('')}<th class="n">Total</th></tr></thead><tbody>
+      ${mesAbr.map((m,idx) => {
+        const celdas = d.anios.map(a => {
+          if (a === d.anio && idx >= d.mesCorte) return '<td class="n">—</td>';
+          const v = d.porAnio[a][idx] || 0;
+          return `<td class="n">${v ? nf(v) : '—'}</td>`;
+        }).join('');
+        const suma = d.anios.reduce((s,a) => { if (a === d.anio && idx >= d.mesCorte) return s; return s + (d.porAnio[a][idx] || 0); }, 0);
+        return `<tr><td>${m}</td>${celdas}<td class="n"><b>${suma ? nf(suma) : '—'}</b></td></tr>`;
+      }).join('')}
+      <tr class="total"><td>Acumulado al corte (${mesAbr[d.mesCorte - 1]})</td>${d.anios.map(a => `<td class="n">${nf(acumDe(a))}</td>`).join('')}<td class="n"><b>${nf(d.anios.reduce((s,a) => s + acumDe(a), 0))}</b></td></tr>
+      <tr><td>Total anual registrado</td>${d.anios.map(a => `<td class="n">${nf(totalAnualDe(a))}</td>`).join('')}<td class="n">${nf(d.anios.reduce((s,a) => s + totalAnualDe(a), 0))}</td></tr>
+    </tbody></table>`;
+    const tablaClas = `<table class="if-table"><thead><tr><th>Clasificación</th><th class="n">Casos</th><th class="n">% del total</th></tr></thead><tbody>
+      ${[['Confirmado', d.conf], ['Probable', d.prob], ['Notificado', d.notif], ['Descartado', d.desc], ...(d.otros ? [['Otros', d.otros]] : [])].map(([k,v]) => `<tr><td>${k}</td><td class="n">${nf(v)}</td><td class="n">${infPct(v, d.total).toFixed(1)}%</td></tr>`).join('')}
+      <tr class="total"><td>Total</td><td class="n">${nf(d.total)}</td><td class="n">100.0%</td></tr>
+    </tbody></table>`;
+    const comparativoAnual = `<table class="if-table"><thead><tr><th>Año</th><th class="n">Acumulado al corte</th><th class="n">Total anual registrado</th><th class="n">Variación vs. año previo</th></tr></thead><tbody>
+      ${d.anios.map((a,i) => {
+        const actual = acumDe(a);
+        const prev = i > 0 ? acumDe(d.anios[i-1]) : null;
+        const v = (prev && prev > 0) ? fmtVar(pctVar(actual, prev)) : '—';
+        const cls = (prev && prev > 0) ? (actual >= prev ? 'if-up' : 'if-down') : '';
+        return `<tr><td>${a}</td><td class="n">${nf(actual)}</td><td class="n">${nf(totalAnualDe(a))}</td><td class="n ${cls}">${v}</td></tr>`;
+      }).join('')}
+    </tbody></table>`;
+
+    const pctConf = infPct(d.conf, d.total).toFixed(1);
+    const pctHosp = infPct(d.hosp, d.total).toFixed(1);
+    const conclusiones = [];
+    if (d.total){
+      conclusiones.push(`Se registraron <b>${nf(d.total)}</b> casos de dengue en el periodo ${periodo}.`);
+      conclusiones.push(`Se clasificaron <b>${nf(d.conf)}</b> casos como confirmados (${pctConf}%) y <b>${nf(d.prob)}</b> como probables.`);
+      conclusiones.push(d.mesPico.v > 0 ? `El mes de mayor registro fue <b>${MESES[d.mesPico.m]}</b>, con ${nf(d.mesPico.v)} casos.` : 'No se identificó un mes con mayor carga en el periodo.');
+      conclusiones.push(d.variacion === null ? `No se dispone de base comparable para ${d.anioPrev || (d.anio - 1)} en el mismo periodo.` : `Frente al mismo periodo de ${d.anioPrev}, los casos ${d.variacion >= 0 ? 'aumentaron' : 'disminuyeron'} ${Math.abs(d.variacion).toFixed(1)}%.`);
+      conclusiones.push(`Se reportaron <b>${nf(d.hosp)}</b> hospitalizados (${pctHosp}% de los casos del periodo).`);
+    } else {
+      conclusiones.push('No se registraron casos de dengue para el año y periodo seleccionados.');
+      conclusiones.push('Verificar la completitud de la base antes de emitir conclusiones.');
+    }
+    const recomendaciones = [
+      'Reforzar la búsqueda activa de casos febriles y la notificación oportuna de dengue en los servicios de consulta externa, emergencia y hospitalización.',
+      'Mantener el seguimiento del comportamiento mensual y por semana epidemiológica frente a los años previos para detectar incrementos tempranos.',
+      d.total ? `Priorizar las acciones de prevención y control en los meses de mayor carga, con énfasis en la eliminación de criaderos y la educación sanitaria.` : 'Revisar la completitud y consistencia de la base de arbovirosis antes del cierre del periodo.',
+      'Verificar la clasificación final de los casos probables y pendientes de resultado de laboratorio.',
+      'Socializar este informe con los equipos asistenciales y evaluar los indicadores en la siguiente semana epidemiológica.'
+    ];
+    const totalPaginas = 2;
+    const pie = i => `<div class="if-pie"><span>Fuente: base individual · Arbovirosis (Dengue) · UESA · Hospital de Ventanilla</span><span>Corte S.E. ${estado.se} · ${d.hoy} · Informe ${i} de ${totalPaginas}</span></div>`;
+    const pag = (i, cuerpo) => `<section class="if-page">${cuerpo}${pie(i)}</section>`;
+
+    const p1 = pag(1, `
+      <div class="if-asunto">
+        <div class="if-asunto-kicker">ASUNTO</div>
+        <h1 class="if-asunto-txt">Informe de vigilancia epidemiológica de dengue (arbovirosis) — Hospital de Ventanilla, ${periodo}</h1>
+      </div>
+      <h2 class="if-h2">I. Introducción</h2>
+      <p class="if-p">El presente informe describe el comportamiento del dengue en el Hospital de Ventanilla durante el periodo ${periodo}. La información proviene de la base individual de vigilancia de arbovirosis consolidada por la Unidad de Epidemiología y Salud Ambiental (UESA), con el mes y la semana epidemiológica de registro de cada caso.</p>
+      <p class="if-p">El análisis compara los años ${d.anios.join(', ')} en el comportamiento mensual, el acumulado al corte y la clasificación de los casos (confirmado, probable, notificado y descartado), con la finalidad de orientar la toma de decisiones y las acciones de prevención y control del dengue.</p>
+      <h2 class="if-h2">II. Base legal</h2>
+      <ul class="if-ul">
+        <li>Ley N° 26842, Ley General de Salud.</li>
+        <li>R.M. N° 506-2012/MINSA, Directiva Sanitaria N° 046-MINSA/DGE-V.01 sobre notificación de enfermedades y eventos sujetos a vigilancia epidemiológica.</li>
+        <li>Normativa nacional vigente sobre vigilancia, prevención y control del dengue y otras arbovirosis.</li>
+      </ul>
+      <h2 class="if-h2">Resumen ejecutivo</h2>
+      <ul class="if-ul">
+        <li>Se registraron <b>${nf(d.total)}</b> casos de dengue en el periodo ${periodo}.</li>
+        <li>Se clasificaron <b>${nf(d.conf)}</b> casos como confirmados (${pctConf}%) y <b>${nf(d.prob)}</b> como probables.</li>
+        <li>${d.mesPico.v > 0 ? `El mes de mayor registro fue <b>${MESES[d.mesPico.m]}</b>, con ${nf(d.mesPico.v)} casos.` : 'No se identificó un mes de mayor carga.'} Se reportaron <b>${nf(d.hosp)}</b> hospitalizados.</li>
+        <li>${d.variacion === null ? `No se dispone de base comparable para ${d.anioPrev || (d.anio - 1)} en el mismo periodo.` : `Frente al mismo periodo de ${d.anioPrev}, los casos ${d.variacion >= 0 ? 'aumentaron' : 'disminuyeron'} ${Math.abs(d.variacion).toFixed(1)}%.`}</li>
+      </ul>
+      <div class="if-nota">Este informe describe la notificación registrada en la base de arbovirosis. No constituye un certificado de ausencia de casos ni reemplaza la verificación de las fuentes primarias.</div>
+      <h2 class="if-h2">III. Análisis de la situación</h2>
+      <h3 class="if-h3">3.1 Panorama general</h3>
+      <div class="if-kpis">
+        <div class="if-kpi"><span>Casos notificados</span><b>${nf(d.total)}</b><i>${periodo}</i></div>
+        <div class="if-kpi"><span>Confirmados</span><b>${nf(d.conf)}</b><i>${pctConf}% del total</i></div>
+        <div class="if-kpi"><span>Hospitalizados</span><b>${nf(d.hosp)}</b><i>${pctHosp}% de los casos</i></div>
+        <div class="if-kpi"><span>Variación vs. ${d.anioPrev || (d.anio - 1)}</span><b class="${varCls}">${varTxt}</b><i>mismo periodo</i></div>
+      </div>
+      <p class="if-p">${d.total ? `En el periodo ${periodo} se registraron <b>${nf(d.total)}</b> casos de dengue. ${d.mesPico.v > 0 ? `El mayor registro mensual correspondió a <b>${MESES[d.mesPico.m]}</b>, con ${nf(d.mesPico.v)} casos.` : ''} ${d.positividad !== null ? `La positividad de las pruebas con resultado conocido fue de <b>${d.positividad.toFixed(1)}%</b>.` : ''}` : 'No se identificaron casos de dengue en la base para el periodo seleccionado.'}</p>
+      ${comparativoAnual}
+      <div class="if-fuente">Fuente: base individual · Arbovirosis (Dengue), UESA, Hospital de Ventanilla, ${d.anio}.</div>
+    `);
+
+    const p2 = pag(2, `
+      <h3 class="if-h3">3.2 Comportamiento mensual por año</h3>
+      <div class="if-chart-t">Gráfico N° 01. Casos de dengue por mes y año, ${d.anios[0]}–${d.anio}</div>
+      <div class="if-chart">${chart}</div>
+      <div class="if-fuente">Fuente: base individual · Arbovirosis (Dengue), UESA, Hospital de Ventanilla, ${d.anio}.</div>
+      <div class="if-chart-t">Tabla 1. Casos de dengue por mes y año, ${periodo}</div>
+      ${tablaMensual}
+      <h3 class="if-h3">3.3 Clasificación de casos</h3>
+      ${tablaClas}
+      ${d.positividad !== null ? `<p class="if-small">Positividad de las pruebas con resultado conocido: <b>${d.positividad.toFixed(1)}%</b>. Los casos pendientes se mantienen en seguimiento hasta su clasificación final.</p>` : ''}
+      <h2 class="if-h2">IV. Conclusiones</h2>
+      <ul class="if-ul">${conclusiones.map(c => `<li>${c}</li>`).join('')}</ul>
+      <h2 class="if-h2">V. Recomendaciones</h2>
+      <ol class="if-ol">${recomendaciones.map(r => `<li>${r}</li>`).join('')}</ol>
+      <p class="if-cierre">Sin otro particular, se remite el presente informe para conocimiento y acciones correspondientes.</p>
+      <div class="if-firmas">
+        <div>Elaborado por<br><b>Vigilancia Epidemiológica · UESA</b></div>
+        <div>Revisado por<br><b>Jefatura de UESA</b></div>
+      </div>
+      <div class="if-fuente">Fuente: base individual · Arbovirosis (Dengue) · UESA · Hospital de Ventanilla · Corte S.E. ${estado.se} · ${d.anio}.</div>
+    `);
+
+    cont.innerHTML = p1 + p2;
+  }
+
     function pintarInformePrograma(){
     const cont = $('infVeaCuerpo');
     if (!cont) return;
@@ -24983,6 +25191,7 @@ window.admPresenciaCargar = admPresenciaCargar;
 
   function pintarInforme(){
     if (estado.tema === 'VEA'){ pintarInformeVea(); return; }
+    if (estado.tema === 'ARBO'){ pintarInformeArbo(); return; }
     pintarInformePrograma();
   }
 
@@ -25001,13 +25210,14 @@ window.admPresenciaCargar = admPresenciaCargar;
         o.hidden = veaConsolidado;
         o.disabled = veaConsolidado;
       } else if (o.value === 'ARBO'){
-        const soloSala = estado.vista === 'sala';
-        o.hidden = !soloSala;
-        o.disabled = !soloSala;
+        const permiteArbo = estado.vista === 'sala' || estado.vista === 'informe';
+        o.hidden = !permiteArbo;
+        o.disabled = !permiteArbo;
       }
     });
     const esPrograma = ['TBC','VIH','SOAT','IAAS'].includes(sel.value);
-    if (veaConsolidado && !esPrograma && sel.value !== 'VEA'){
+    const arboInforme = enInforme && sel.value === 'ARBO';
+    if (veaConsolidado && !esPrograma && sel.value !== 'VEA' && !arboInforme){
       sel.value = 'VEA';
     } else if (estado.vista === 'sala' && sel.value === 'VEA'){
       const ev = (typeof selectedEvent !== 'undefined' && ['EDAs','IRAs','SOBA','Febriles'].includes(selectedEvent)) ? selectedEvent
@@ -25036,7 +25246,7 @@ window.admPresenciaCargar = admPresenciaCargar;
     const wrapSe = $('infSeWrap');
     const wrapMes = $('infMesWrap');
     if (wrapSe) wrapSe.classList.toggle('hidden', mesEnPrograma);
-    if (wrapMes) wrapMes.classList.toggle('hidden', !mesEnPrograma && estado.vista !== 'informe');
+    if (wrapMes) wrapMes.classList.toggle('hidden', estado.tema === 'ARBO' ? true : (!mesEnPrograma && estado.vista !== 'informe'));
     document.querySelectorAll('.inf-tab').forEach(b=>b.classList.toggle('inf-tab-act', b.dataset.infVista===estado.vista));
     $('infVer').textContent = (estado.vista==='boletin' || estado.vista==='sala' || estado.vista==='informe') ? 'VISTA PREVIA' : 'VER INFORME';
     $('infImprimir').textContent = 'Imprimir / PDF';
