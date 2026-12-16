@@ -4084,7 +4084,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
                             <div class="rounded-xl border border-slate-200 p-2"><h4 class="vh-h4">Dengue según Diagnóstico</h4><div class="vh-chart vh-chart-auto"><canvas id="chInfSignosArbo" width="1400" height="654" style="display:block;width:100%;height:auto"></canvas></div></div>
                             <div class="rounded-xl border border-slate-200 p-2"><h4 class="vh-h4">Dengue: Notificados vs Confirmados por Diagnóstico</h4><div class="vh-chart vh-chart-auto"><canvas id="chInfDiagNotif" width="1400" height="654" style="display:block;width:100%;height:auto"></canvas></div></div>
                             <div class="rounded-xl border border-slate-200 p-2"><h4 class="vh-h4">Resultados de Laboratorio</h4><div class="vh-chart"><canvas id="chInfLab"></canvas></div></div>
-                            <div class="rounded-xl border border-slate-200 p-2"><h4 class="vh-h4">Casos Confirmados por Sexo y Diagnóstico</h4><div class="vh-chart vh-chart-auto"><canvas id="chInfSexoDiag" width="1600" height="900" style="display:block;width:100%;height:auto"></canvas></div></div>
+                            <div class="rounded-xl border border-slate-200 p-2"><h4 class="vh-h4">Casos Confirmados por Sexo y Diagnóstico</h4><div class="vh-chart vh-chart-auto"><canvas id="chInfSexoDiag" width="1400" height="654" style="display:block;width:100%;height:auto"></canvas></div></div>
                         </div>
                         <div class="rounded-xl border border-slate-200 p-2" id="salaCardCanal"><h4 class="vh-h4">Canal Endémico Científico</h4><div class="vh-chart"><canvas id="chInfCanal"></canvas></div></div>
                     </div>
@@ -16836,16 +16836,6 @@ tr.act td.barra span{background:linear-gradient(90deg,#0b7a5a,#10b981)}
 
 
         async function veaCrearLaminaGraficoF469(canvas, modulo, filtros, indice) {
-            if (canvas && canvas.__veaLaminaCompletaF469) {
-                const salidaFull = document.createElement('canvas');
-                salidaFull.width = 1600; salidaFull.height = 900;
-                const cFull = salidaFull.getContext('2d');
-                if (cFull) {
-                    cFull.fillStyle = '#ffffff'; cFull.fillRect(0, 0, 1600, 900);
-                    cFull.drawImage(canvas, 0, 0, 1600, 900);
-                }
-                return { salida: salidaFull };
-            }
             const num = Number.isFinite(Number(indice)) ? Number(indice) : 0;
             const salida = document.createElement('canvas'); salida.width = 1600; salida.height = 900;
             const ctx = salida.getContext('2d');
@@ -16941,6 +16931,12 @@ tr.act td.barra span{background:linear-gradient(90deg,#0b7a5a,#10b981)}
                 putC(evCap, true);
                 putC(' · observado ', false);
                 putC(String(d.anios[d.anios.length-1] || ''), true);
+            } else if (/sexo\s+y\s+diagn[oó]stico/i.test(titulo)) {
+                putC('Gr\u00e1fico N.\u00ba 9. ', true);
+                putC('Casos confirmados de ', false);
+                putC(evCap, true);
+                putC(' por sexo y diagn\u00f3stico', false);
+                saltaEvCap = true;
             } else if (tipo === 'Diagnostico' && /notificados\s+vs\s+confirmados/i.test(titulo)) {
                 putC('Gr\u00e1fico N.\u00ba 8. ', true);
                 putC('Casos de ', false);
@@ -25056,7 +25052,7 @@ window.admPresenciaCargar = admPresenciaCargar;
 
   function pintarSexoDiagArboSala(canvas, anios){
     if (!canvas) return null;
-    const W = 1600, H = 900;
+    const W = 1400, H = 654;
     if (canvas.width !== W) canvas.width = W;
     if (canvas.height !== H) canvas.height = H;
     const ctx = canvas.getContext('2d');
@@ -25088,17 +25084,10 @@ window.admPresenciaCargar = admPresenciaCargar;
       ? (mapa[anio].F.total + mapa[anio].M.total)
       : (mapa[anio] && mapa[anio][sx] ? mapa[anio][sx].total : 0);
 
-    const grad = ctx.createLinearGradient(0, 0, W, H);
-    grad.addColorStop(0, '#ffffff');
-    grad.addColorStop(0.6, '#f3f8fd');
-    grad.addColorStop(1, '#e8f1fb');
-    ctx.fillStyle = grad;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, W, H);
-    const radial = ctx.createRadialGradient(1520, 720, 20, 1520, 720, 320);
-    radial.addColorStop(0, 'rgba(0,84,164,0.09)');
-    radial.addColorStop(1, 'rgba(0,84,164,0)');
-    ctx.fillStyle = radial;
-    ctx.beginPath(); ctx.arc(1520, 720, 320, 0, Math.PI * 2); ctx.fill();
+    ctx.textBaseline = 'alphabetic';
 
     const rrect = (x, y, w, h, r) => {
       ctx.beginPath();
@@ -25132,92 +25121,84 @@ window.admPresenciaCargar = admPresenciaCargar;
       return ctx.measureText(t).width;
     };
 
-    txt('SALA SITUACIONAL · HOSPITAL DE VENTANILLA', 64, 46, '800 15px Arial', '#0e7490', 'left');
-    const t1 = 'DENGUE', t2 = ' · CASOS CONFIRMADOS POR SEXO Y DIAGNÓSTICO';
-    let fTitle = 40;
-    ctx.font = '900 ' + fTitle + 'px Arial';
-    const wTitle = ctx.measureText(t1).width + (() => { ctx.font = '800 ' + fTitle + 'px Arial'; return ctx.measureText(t2).width; })();
-    if (wTitle > 1472) fTitle = Math.max(30, Math.floor(fTitle * 1472 / wTitle));
-    const w1 = txt(t1, 64, 92, '900 ' + fTitle + 'px Arial', '#0054a4', 'left');
-    txt(t2, 64 + w1, 92, '800 ' + fTitle + 'px Arial', '#0f172a', 'left');
-    const rango = listaAnios.length > 1 ? listaAnios[0] + ' – ' + listaAnios[listaAnios.length - 1] : String(listaAnios[0]);
-    txt('Comparativo ' + rango + ' · Casos confirmados (tipo_dx = Confirmado)', 64, 132, '600 19px Arial', '#334155', 'left');
-    ctx.fillStyle = '#0054a4';
-    ctx.fillRect(64, 156, 1472, 4);
-
     const aniosDesc = [...listaAnios].reverse();
     const ultimo = aniosDesc[0];
     const previo = aniosDesc[1] || null;
     const tercero = aniosDesc[2] || null;
+    const rango = listaAnios.length > 1 ? listaAnios[0] + ' – ' + listaAnios[listaAnios.length - 1] : String(listaAnios[0]);
+
+    // KPIs a la izquierda
     const cols = [
       { key:'F', tag:'MUJER', icon:'F', bg:'#fce7f3', fg:'#9d174d', ico:'#be185d' },
       { key:'M', tag:'HOMBRE', icon:'M', bg:'#dbeafe', fg:'#1e40af', ico:'#1d4ed8' },
       { key:'T', tag:'TOTAL', icon:null, bg:'#e2e8f0', fg:'#0f172a', ico:null }
     ];
-    const kx0 = 64, kw = 310;
-    ctx.textAlign = 'center';
+    const kx0 = 10, kw = 260;
     cols.forEach((c, i) => {
       const cx = kx0 + kw * i + kw / 2;
       if (i > 0){
-        ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(kx0 + kw * i, 192); ctx.lineTo(kx0 + kw * i, 564); ctx.stroke();
+        ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(kx0 + kw * i, 10); ctx.lineTo(kx0 + kw * i, 338); ctx.stroke();
       }
-      ctx.font = '800 12px Arial';
+      ctx.font = '800 15px Arial';
       const twTag = ctx.measureText(c.tag).width;
-      const badgeW = 24 + twTag;
-      const bx = cx - badgeW / 2, by = 186, bh = 24;
+      const badgeW = 26 + twTag;
+      const bx = cx - badgeW / 2, by = 8, bh = 24;
       ctx.fillStyle = c.bg;
       rrect(bx, by, badgeW, bh, 12); ctx.fill();
-      txt(c.tag, bx + 12, by + 17, '800 12px Arial', c.fg, 'left');
-      txt('CASOS CONFIRMADOS', cx, 248, '900 22px Arial', '#0f172a', 'center');
+      txt(c.tag, bx + 13, by + 17, '800 15px Arial', c.fg, 'left');
+      let fT = 19;
+      ctx.font = '900 ' + fT + 'px Arial';
+      while (fT > 13 && ctx.measureText('CASOS CONFIRMADOS').width > kw - 14) { fT--; ctx.font = '900 ' + fT + 'px Arial'; }
+      txt('CASOS CONFIRMADOS', cx, 62, '900 ' + fT + 'px Arial', '#0f172a', 'center');
       const sBig = nf(totalDe(ultimo, c.key));
       ctx.font = '900 52px Arial';
       const bigW = ctx.measureText(sBig).width;
-      const icoH = 34, icoW = 34, gapBig = 9;
+      const icoH = 36, icoW = 36, gapBig = 10;
       const rowW = bigW + (c.icon ? gapBig + icoW : 0);
       const bigX = cx - rowW / 2;
-      txt(sBig, bigX, 304, '900 52px Arial', '#0f172a', 'left');
-      if (c.icon) icono(c.icon, bigX + bigW + gapBig, 269, icoH, c.ico);
-      txt('Casos en ' + ultimo, cx, 326, '600 15px Arial', '#475569', 'center');
-      ctx.fillStyle = '#e2e8f0'; ctx.fillRect(cx - 35, 339, 70, 1);
-      let yNext = 374;
+      txt(sBig, bigX, 116, '900 52px Arial', '#0f172a', 'left');
+      if (c.icon) icono(c.icon, bigX + bigW + gapBig, 79, icoH, c.ico);
+      txt('Casos en ' + ultimo, cx, 138, '600 17px Arial', '#475569', 'center');
+      ctx.fillStyle = '#e2e8f0'; ctx.fillRect(cx - 30, 149, 60, 1);
+      let yNext = 184;
       if (previo){
         txt(nf(totalDe(previo, c.key)), cx, yNext, '900 36px Arial', '#1e293b', 'center');
-        txt('Casos en ' + previo, cx, yNext + 21, '600 15px Arial', '#475569', 'center');
-        ctx.fillStyle = '#e2e8f0'; ctx.fillRect(cx - 35, yNext + 34, 70, 1);
-        yNext += 64;
+        txt('Casos en ' + previo, cx, yNext + 19, '600 17px Arial', '#475569', 'center');
+        ctx.fillStyle = '#e2e8f0'; ctx.fillRect(cx - 30, yNext + 30, 60, 1);
+        yNext += 60;
       }
       if (tercero){
         txt(nf(totalDe(tercero, c.key)), cx, yNext - 2, '800 30px Arial', '#334155', 'center');
-        txt('Casos en ' + tercero, cx, yNext + 17, '600 15px Arial', '#475569', 'center');
+        txt('Casos en ' + tercero, cx, yNext + 16, '600 17px Arial', '#475569', 'center');
       }
       if (previo){
         const a = totalDe(ultimo, c.key), b = totalDe(previo, c.key);
         if (b > 0){
           const pct = ((a - b) / b) * 100;
           const sTxt = (pct >= 0 ? '+' : '') + pct.toFixed(1) + ' %';
-          ctx.font = '900 32px Arial';
+          ctx.font = '900 30px Arial';
           const vw = ctx.measureText(sTxt).width;
-          const triW = 22, gapV = 9;
+          const triW = 20, gapV = 8;
           const startX = cx - (vw + gapV + triW) / 2;
-          txt(sTxt, startX, 514, '900 32px Arial', '#0f172a', 'left');
+          txt(sTxt, startX, 312, '900 30px Arial', '#0f172a', 'left');
           const tx = startX + vw + gapV + triW / 2;
           if (pct >= 0){
             ctx.fillStyle = '#e11d48';
-            ctx.beginPath(); ctx.moveTo(tx, 496); ctx.lineTo(tx - 11, 516); ctx.lineTo(tx + 11, 516); ctx.closePath(); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(tx, 291); ctx.lineTo(tx - 10, 309); ctx.lineTo(tx + 10, 309); ctx.closePath(); ctx.fill();
           } else {
             ctx.fillStyle = '#16a34a';
-            ctx.beginPath(); ctx.moveTo(tx, 516); ctx.lineTo(tx - 11, 496); ctx.lineTo(tx + 11, 496); ctx.closePath(); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(tx, 309); ctx.lineTo(tx - 10, 291); ctx.lineTo(tx + 10, 291); ctx.closePath(); ctx.fill();
           }
         } else {
-          txt('—', cx, 514, '900 32px Arial', '#0f172a', 'center');
+          txt('—', cx, 312, '900 30px Arial', '#0f172a', 'center');
         }
-        txt(b > 0 ? ('Variación respecto a ' + previo) : ('Sin casos confirmados en ' + previo), cx, 535, '600 13.5px Arial', '#475569', 'center');
+        txt(b > 0 ? ('Variación respecto a ' + previo) : ('Sin casos confirmados en ' + previo), cx, 332, '600 16px Arial', '#475569', 'center');
       }
     });
 
     // Tarjeta lateral: casos confirmados por año y sexo
-    const cardX = 1020, cardY = 182, cardW = 516, cardH = 392;
+    const cardX = 802, cardY = 4, cardW = 590, cardH = 338;
     ctx.save();
     ctx.shadowColor = 'rgba(15,23,42,0.08)';
     ctx.shadowBlur = 10;
@@ -25227,10 +25208,10 @@ window.admPresenciaCargar = admPresenciaCargar;
     ctx.restore();
     ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
     rrect(cardX + 0.5, cardY + 0.5, cardW - 1, cardH - 1, 12); ctx.stroke();
-    txt('Casos confirmados por año y sexo', cardX + 16, cardY + 27, '900 16.5px Arial', '#0054a4', 'left');
-    txt('Comparativo ' + rango, cardX + 16, cardY + 44, '600 12px Arial', '#64748b', 'left');
+    txt('Casos confirmados por año y sexo', cardX + 16, cardY + 24, '900 20px Arial', '#0054a4', 'left');
+    txt('Comparativo ' + rango, cardX + 16, cardY + 43, '600 15px Arial', '#64748b', 'left');
 
-    const plotL = cardX + 48, plotR = cardX + cardW - 16, plotT = cardY + 70, plotB = cardY + 330;
+    const plotL = cardX + 48, plotR = cardX + cardW - 16, plotT = cardY + 60, plotB = cardY + 272;
     const chartAnios = [...listaAnios];
     let maxVal = 0;
     chartAnios.forEach(a => { ['F','M'].forEach(sx => { maxVal = Math.max(maxVal, totalDe(a, sx)); }); });
@@ -25247,10 +25228,10 @@ window.admPresenciaCargar = admPresenciaCargar;
       ctx.strokeStyle = v === 0 ? '#94a3b8' : '#e2e8f0';
       ctx.lineWidth = v === 0 ? 1.2 : 1;
       ctx.beginPath(); ctx.moveTo(plotL, yy); ctx.lineTo(plotR, yy); ctx.stroke();
-      txt(nf(v), plotL - 8, yy + 4, '12px Arial', '#64748b', 'right');
+      txt(nf(v), plotL - 8, yy + 5, '16px Arial', '#64748b', 'right');
     }
     const gw = (plotR - plotL) / Math.max(1, chartAnios.length);
-    const barW = Math.min(38, gw * 0.27), barGap = 8;
+    const barW = Math.min(48, gw * 0.28), barGap = 10;
     chartAnios.forEach((a, i) => {
       const gcx = plotL + gw * (i + 0.5);
       ['F','M'].forEach((sx, j) => {
@@ -25260,66 +25241,65 @@ window.admPresenciaCargar = admPresenciaCargar;
         const h = Math.max(plotB - yTop, v > 0 ? 2 : 0);
         if (h > 0){
           ctx.fillStyle = sx === 'F' ? '#be185d' : '#1d4ed8';
-          const rr = Math.min(4, barW / 4, h / 2);
+          const rr = Math.min(5, barW / 4, h / 2);
           rrect(barX, plotB - h, barW, h, rr); ctx.fill();
         }
-        txt(nf(v), barX + barW / 2, yDe(v) - 7, '700 13px Arial', '#0f172a', 'center');
+        txt(nf(v), barX + barW / 2, yDe(v) - 7, '700 17px Arial', '#0f172a', 'center');
       });
-      txt(String(a), gcx, plotB + 22, '700 14px Arial', '#334155', 'center');
+      txt(String(a), gcx, plotB + 24, '700 18px Arial', '#334155', 'center');
     });
-    ctx.font = '700 12.5px Arial';
+    ctx.font = '700 16px Arial';
     const leg = [{ t:'Mujer', col:'#be185d' }, { t:'Hombre', col:'#1d4ed8' }];
-    const legGap = 22, sw = 12;
-    const legW = leg.reduce((s, it, idx) => s + sw + 6 + ctx.measureText(it.t).width + (idx ? legGap : 0), 0);
+    const legGap = 26, sw = 15;
+    const legW = leg.reduce((s, it, idx) => s + sw + 7 + ctx.measureText(it.t).width + (idx ? legGap : 0), 0);
     let legX = cardX + cardW / 2 - legW / 2;
-    const legY = cardY + cardH - 12;
+    const legY = cardY + cardH - 16;
     leg.forEach(it => {
       ctx.fillStyle = it.col;
-      rrect(legX, legY - 10, sw, sw, 3); ctx.fill();
-      legX += sw + 6;
-      txt(it.t, legX, legY, '700 12.5px Arial', '#334155', 'left');
+      rrect(legX, legY - 13, sw, sw, 3); ctx.fill();
+      legX += sw + 7;
+      txt(it.t, legX, legY, '700 16px Arial', '#334155', 'left');
       legX += ctx.measureText(it.t).width + legGap;
     });
 
-    ctx.fillStyle = '#0054a4'; ctx.fillRect(64, 590, 6, 18);
-    txt('CONFIRMADOS POR TIPO DE DIAGNÓSTICO (CIE-10) Y SEXO', 80, 605, '900 18px Arial', '#0054a4', 'left');
+    // Tabla CIE-10 y sexo
+    ctx.fillStyle = '#0054a4'; ctx.fillRect(8, 352, 7, 20);
+    txt('CONFIRMADOS POR TIPO DE DIAGNÓSTICO (CIE-10) Y SEXO', 24, 370, '900 21px Arial', '#0054a4', 'left');
 
-    const tableTop = 622, headerH = 40, rowH = 27;
-    const wCols = [90, 120, (1472 - 90 - 120 - 150) / 3, (1472 - 90 - 120 - 150) / 3, (1472 - 90 - 120 - 150) / 3, 150];
-    const xCols = [64];
+    const tableTop = 382, headerH = 46, rowH = 32;
+    const wCols = [92, 128, 338, 338, 338, 150];
+    const xCols = [8];
     wCols.forEach(w => xCols.push(xCols[xCols.length - 1] + w));
     const tableH = headerH + rowH * (listaAnios.length * 2);
     ctx.fillStyle = '#eaf2fb';
-    ctx.fillRect(xCols[0], tableTop, 1472, headerH);
-    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.fillRect(xCols[0], tableTop, 1384, headerH);
     const hdrCenters = xCols.slice(0, 6).map((x, i) => x + wCols[i] / 2);
-    txt('Año', hdrCenters[0], tableTop + 25, '800 12px Arial', '#0b3a6e', 'center');
-    txt('Sexo', hdrCenters[1], tableTop + 25, '800 12px Arial', '#0b3a6e', 'center');
+    txt('Año', hdrCenters[0], tableTop + 28, '800 16px Arial', '#0b3a6e', 'center');
+    txt('Sexo', hdrCenters[1], tableTop + 28, '800 16px Arial', '#0b3a6e', 'center');
     [['A97.0','Dengue sin signos de alarma'],['A97.1','Dengue con signos de alarma'],['A97.2','Dengue grave']].forEach((par, i) => {
       const cxh = hdrCenters[2 + i];
-      txt(par[0], cxh, tableTop + 17, '800 12px Arial', '#0b3a6e', 'center');
-      txt(par[1], cxh, tableTop + 32, '800 12px Arial', '#0b3a6e', 'center');
+      txt(par[0], cxh, tableTop + 19, '800 16px Arial', '#0b3a6e', 'center');
+      txt(par[1], cxh, tableTop + 37, '800 15px Arial', '#0b3a6e', 'center');
     });
-    txt('Total', hdrCenters[5], tableTop + 17, '800 12px Arial', '#0b3a6e', 'center');
-    txt('confirmados', hdrCenters[5], tableTop + 32, '800 12px Arial', '#0b3a6e', 'center');
+    txt('Total', hdrCenters[5], tableTop + 19, '800 16px Arial', '#0b3a6e', 'center');
+    txt('confirmados', hdrCenters[5], tableTop + 37, '800 15px Arial', '#0b3a6e', 'center');
 
     let filaIdx = 0;
     listaAnios.forEach(anio => {
       ['F','M'].forEach(sx => {
         const rowTop = tableTop + headerH + filaIdx * rowH;
-        const cy = rowTop + rowH / 2;
         ctx.fillStyle = '#ffffff';
-        ctx.fillRect(xCols[0], rowTop, 1472, rowH);
+        ctx.fillRect(xCols[0], rowTop, 1384, rowH);
         ctx.fillStyle = '#f8fafc';
         ctx.fillRect(xCols[5], rowTop, wCols[5], rowH);
-        if (sx === 'F') txt(String(anio), xCols[0] + 10, rowTop + 18, '600 14px Arial', '#1f2937', 'left');
+        if (sx === 'F') txt(String(anio), xCols[0] + 12, rowTop + 22, '600 18px Arial', '#1f2937', 'left');
         const colSex = sx === 'F' ? '#9d174d' : '#1e40af';
-        txt(sx === 'F' ? 'Mujer' : 'Hombre', xCols[1] + 12, rowTop + 18, '700 14px Arial', colSex, 'left');
+        txt(sx === 'F' ? 'Mujer' : 'Hombre', xCols[1] + 12, rowTop + 22, '700 18px Arial', colSex, 'left');
         const d = mapa[anio][sx];
-        txt(nf(d.sin) + (d.raros ? '*' : ''), xCols[3] - 10, rowTop + 18, '600 14px Arial', '#1f2937', 'right');
-        txt(nf(d.alarma), xCols[4] - 10, rowTop + 18, '600 14px Arial', '#1f2937', 'right');
-        txt(nf(d.grave), xCols[5] - 10, rowTop + 18, '600 14px Arial', '#1f2937', 'right');
-        txt(nf(d.total), xCols[6] - 10, rowTop + 18, '900 14px Arial', '#111827', 'right');
+        txt(nf(d.sin) + (d.raros ? '*' : ''), xCols[3] - 12, rowTop + 22, '600 18px Arial', '#1f2937', 'right');
+        txt(nf(d.alarma), xCols[4] - 12, rowTop + 22, '600 18px Arial', '#1f2937', 'right');
+        txt(nf(d.grave), xCols[5] - 12, rowTop + 22, '600 18px Arial', '#1f2937', 'right');
+        txt(nf(d.total), xCols[6] - 12, rowTop + 22, '900 18px Arial', '#111827', 'right');
         filaIdx++;
       });
     });
@@ -25327,23 +25307,56 @@ window.admPresenciaCargar = admPresenciaCargar;
     ctx.strokeStyle = '#dbe2ea'; ctx.lineWidth = 1;
     for (let i = 0; i <= listaAnios.length * 2; i++){
       const y = Math.round(tableTop + headerH + i * rowH) + 0.5;
-      if (y <= tableTop + tableH) { ctx.beginPath(); ctx.moveTo(64, y); ctx.lineTo(1536, y); ctx.stroke(); }
+      if (y <= tableTop + tableH) { ctx.beginPath(); ctx.moveTo(8, y); ctx.lineTo(1392, y); ctx.stroke(); }
     }
     ctx.strokeStyle = '#cbd5e1';
-    ctx.strokeRect(64.5, tableTop + 0.5, 1471, headerH + tableH - 1);
+    ctx.strokeRect(8.5, tableTop + 0.5, 1383, headerH + tableH - 1);
     ctx.fillStyle = '#dbe2ea';
-    ctx.fillRect(64, tableTop + headerH - 1, 1472, 1);
+    ctx.fillRect(8, tableTop + headerH - 1, 1384, 1);
     for (let i = 1; i < xCols.length - 1; i++){
       const xx = Math.round(xCols[i]) + 0.5;
       ctx.beginPath(); ctx.moveTo(xx, tableTop + 0.5); ctx.lineTo(xx, tableTop + headerH + tableH - 0.5); ctx.stroke();
     }
 
     const totalRaros = listaAnios.reduce((s, a) => s + mapa[a].F.raros + mapa[a].M.raros, 0);
-    txt('Fuente: Repositorio VEA · Hospital de Ventanilla (base individual, dengue CIE-10 A90/A91/A97).', 64, 874, '12px Arial', '#64748b', 'left');
+    txt('Fuente: Repositorio VEA · Hospital de Ventanilla (base individual, dengue CIE-10 A90/A91/A97).', 8, 643, '16px Arial', '#64748b', 'left');
     if (totalRaros > 0){
-      txt('* Incluye ' + nf(totalRaros) + ' registro' + (totalRaros === 1 ? '' : 's') + ' con CIE-10 distinto de A97 y diagnóstico textual «Dengue sin signos».', 1536, 874, '12px Arial', '#64748b', 'right');
+      txt('* Incluye ' + nf(totalRaros) + ' registro' + (totalRaros === 1 ? '' : 's') + ' con CIE-10 distinto de A97 y diagnóstico textual «Dengue sin signos».', 1392, 643, '16px Arial', '#64748b', 'right');
     }
-    canvas.__veaLaminaCompletaF469 = true;
+
+    // Análisis y conclusión para la lámina institucional
+    const pctDe = (a, b) => b > 0 ? ((a - b) / b) * 100 : null;
+    const fmtPct = p => p === null ? 'sin casos en ' + previo : (p >= 0 ? '+' : '') + p.toFixed(1) + ' %';
+    const totRango = listaAnios.reduce((s, a) => s + totalDe(a, 'T'), 0);
+    const detalleAnios = listaAnios.map(a => nf(totalDe(a, 'T')) + ' en ' + a).join(', ');
+    const analisis = [];
+    let p1 = 'Entre ' + listaAnios[0] + ' y ' + ultimo + ' se confirmaron ' + nf(totRango) + ' casos de dengue (' + detalleAnios + '). En ' + ultimo + ' se registraron ' + nf(totalDe(ultimo, 'F')) + ' casos en mujeres y ' + nf(totalDe(ultimo, 'M')) + ' en hombres';
+    if (previo){
+      p1 += '; respecto a ' + previo + ' (' + nf(totalDe(previo, 'F')) + ' mujeres y ' + nf(totalDe(previo, 'M')) + ' hombres), la variación fue de ' + fmtPct(pctDe(totalDe(ultimo, 'F'), totalDe(previo, 'F'))) + ' en mujeres, ' + fmtPct(pctDe(totalDe(ultimo, 'M'), totalDe(previo, 'M'))) + ' en hombres y ' + fmtPct(pctDe(totalDe(ultimo, 'T'), totalDe(previo, 'T'))) + ' en el total';
+    }
+    analisis.push(p1 + '.');
+    const du = mapa[ultimo];
+    const sinU = du.F.sin + du.M.sin, alaU = du.F.alarma + du.M.alarma, graU = du.F.grave + du.M.grave;
+    const totU = sinU + alaU + graU;
+    const pc = v => totU ? (v * 100 / totU).toFixed(1) + ' %' : '0.0 %';
+    const mayorSexo = totalDe(ultimo, 'F') >= totalDe(ultimo, 'M') ? 'mujeres' : 'hombres';
+    const pctMayor = pc(Math.max(totalDe(ultimo, 'F'), totalDe(ultimo, 'M')));
+    analisis.push('En ' + ultimo + ', por tipo de diagnóstico, ' + nf(sinU) + ' casos fueron dengue sin signos de alarma (' + pc(sinU) + '), ' + nf(alaU) + ' dengue con signos de alarma (' + pc(alaU) + ') y ' + nf(graU) + ' dengue grave (' + pc(graU) + '); los casos se concentraron en ' + mayorSexo + ' (' + pctMayor + ').');
+    const catsU = [
+      { n:'sin signos de alarma', v:sinU },
+      { n:'con signos de alarma', v:alaU },
+      { n:'grave', v:graU }
+    ].sort((a, b) => b.v - a.v);
+    let tendencia = '';
+    if (previo && totalDe(previo, 'T') > 0){
+      const p = pctDe(totalDe(ultimo, 'T'), totalDe(previo, 'T'));
+      tendencia = (p >= 0 ? 'un incremento de ' + fmtPct(p) : 'un descenso de ' + Math.abs(p).toFixed(1) + ' %') + ' respecto a ' + previo;
+    }
+    const conclusion = [
+      'Los casos confirmados de dengue en ' + ultimo + (tendencia ? ' muestran ' + tendencia : '') + (tercero ? ', luego de registrar ' + nf(totalDe(tercero, 'T')) + ' casos en ' + tercero : '') + '. El mayor número de casos se concentró en ' + mayorSexo + ' y en la forma ' + catsU[0].n + '; se recomienda fortalecer la búsqueda activa, la confirmación oportuna por laboratorio y el manejo clínico de los casos con signos de alarma.',
+      'Es importante reforzar la vigilancia, la atención oportuna y las medidas de control para reducir la morbilidad asociada a este evento.'
+    ];
+    canvas.__veaAnalisisF469 = { analisis, conclusion };
     return { mapa };
   }
 
