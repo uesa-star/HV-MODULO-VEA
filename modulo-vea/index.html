@@ -4067,25 +4067,25 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
                     <div id="infSalaCargando" class="inf-boletin-empty hidden"><b>Cargando datos de Dengue…</b><span>Consultando la base de Vigilancia; los gráficos aparecerán al terminar.</span></div>
                     <div id="infSalaLaminas" class="space-y-3">
                         <div class="vh-dos">
-                            <div class="rounded-xl border border-slate-200 p-2"><h4 class="vh-h4">Comparativo por Mes</h4><div class="vh-chart"><canvas id="chInfMes"></canvas></div></div>
-                            <div class="rounded-xl border border-slate-200 p-2"><h4 class="vh-h4">Comparativo por Año</h4><div class="vh-chart"><canvas id="chInfAnual"></canvas></div></div>
+                            <div class="rounded-xl border border-slate-200 p-2"><h4 class="vh-h4" id="salaTituloAnual">Comparativo por Año</h4><div class="vh-chart"><canvas id="chInfAnual"></canvas></div></div>
+                            <div class="rounded-xl border border-slate-200 p-2"><h4 class="vh-h4" id="salaTituloMes">Comparativo por Mes</h4><div class="vh-chart"><canvas id="chInfMes"></canvas></div></div>
                         </div>
                         <div class="rounded-xl border border-slate-200 p-2 hidden" id="salaCardCurvaArbo">
                             <h4 class="vh-h4">Curva Epidemiológica por Semana</h4>
                             <div class="vh-chart vh-chart-auto"><canvas id="chInfCurvaArbo" width="1400" height="674" style="display:block;width:100%;height:auto"></canvas></div>
+                        </div>
+                        <div class="space-y-3 hidden" id="salaRowArbo">
+                            <div class="rounded-xl border border-slate-200 p-2"><h4 class="vh-h4">Clasificación de Casos por Año</h4><div class="vh-chart vh-chart-auto"><canvas id="chInfClas" width="1400" height="654" style="display:block;width:100%;height:auto"></canvas></div></div>
+                            <div class="rounded-xl border border-slate-200 p-2"><h4 class="vh-h4">Dengue: Notificados vs Confirmados por Diagnóstico</h4><div class="vh-chart vh-chart-auto"><canvas id="chInfDiagNotif" width="1400" height="654" style="display:block;width:100%;height:auto"></canvas></div></div>
+                            <div class="rounded-xl border border-slate-200 p-2"><h4 class="vh-h4">Resultados de Laboratorio</h4><div class="vh-chart"><canvas id="chInfLab"></canvas></div></div>
+                            <div class="rounded-xl border border-slate-200 p-2"><h4 class="vh-h4">Casos Confirmados por Sexo y Diagnóstico</h4><div class="vh-chart vh-chart-auto"><canvas id="chInfSexoDiag" width="1440" height="462" style="display:block;width:100%;height:auto"></canvas></div></div>
                         </div>
                         <div class="vh-dos">
                             <div class="rounded-xl border border-slate-200 p-2"><h4 class="vh-h4">Distribución por Edades</h4><div class="vh-chart"><canvas id="chInfEdad"></canvas></div></div>
                             <div class="rounded-xl border border-slate-200 p-2" id="salaCardCurva"><h4 class="vh-h4">Comparativo por Semana Epidemiológica</h4><div class="vh-chart"><canvas id="chInfCurva"></canvas></div></div>
                             <div class="rounded-xl border border-slate-200 p-2 hidden" id="salaCardHosp"><h4 class="vh-h4">Hospitalizados por Mes</h4><div class="vh-chart"><canvas id="chInfHosp"></canvas></div></div>
                         </div>
-                        <div class="space-y-3 hidden" id="salaRowArbo">
-                            <div class="rounded-xl border border-slate-200 p-2"><h4 class="vh-h4">Clasificación de Casos por Año</h4><div class="vh-chart vh-chart-auto"><canvas id="chInfClas" width="1400" height="654" style="display:block;width:100%;height:auto"></canvas></div></div>
-                            <div class="rounded-xl border border-slate-200 p-2"><h4 class="vh-h4">Dengue según Diagnóstico</h4><div class="vh-chart vh-chart-auto"><canvas id="chInfSignosArbo" width="1400" height="654" style="display:block;width:100%;height:auto"></canvas></div></div>
-                            <div class="rounded-xl border border-slate-200 p-2"><h4 class="vh-h4">Dengue: Notificados vs Confirmados por Diagnóstico</h4><div class="vh-chart vh-chart-auto"><canvas id="chInfDiagNotif" width="1400" height="654" style="display:block;width:100%;height:auto"></canvas></div></div>
-                            <div class="rounded-xl border border-slate-200 p-2"><h4 class="vh-h4">Resultados de Laboratorio</h4><div class="vh-chart"><canvas id="chInfLab"></canvas></div></div>
-                            <div class="rounded-xl border border-slate-200 p-2"><h4 class="vh-h4">Casos Confirmados por Sexo y Diagnóstico</h4><div class="vh-chart vh-chart-auto"><canvas id="chInfSexoDiag" width="1440" height="462" style="display:block;width:100%;height:auto"></canvas></div></div>
-                        </div>
+                        <div class="rounded-xl border border-slate-200 p-2 hidden" id="salaCardSignosArbo"><h4 class="vh-h4">Anexo: Dengue según Diagnóstico (Notificados)</h4><div class="vh-chart vh-chart-auto"><canvas id="chInfSignosArbo" width="1400" height="654" style="display:block;width:100%;height:auto"></canvas></div></div>
                         <div class="rounded-xl border border-slate-200 p-2" id="salaCardCanal"><h4 class="vh-h4">Canal Endémico Científico</h4><div class="vh-chart"><canvas id="chInfCanal"></canvas></div></div>
                     </div>
 
@@ -16845,6 +16845,8 @@ tr.act td.barra span{background:linear-gradient(90deg,#0b7a5a,#10b981)}
             const tarjeta = veaTarjetaParaGraficoF468(canvas);
             const titulo = tarjeta?.querySelector('h3,h4')?.textContent?.trim() || canvas.id;
             const esSexoDiag = /sexo\s+y\s+diagn[oó]stico/i.test(titulo);
+            const salaInforme = typeof tabActiva !== 'undefined' && tabActiva === 'informes' && window.__veaSalaInformeFiltros;
+            const esSalaArbo = !!(salaInforme && (String(salaInforme.tema || '').toUpperCase() === 'ARBO' || /dengue/i.test(String(salaInforme.etiquetaEvento || ''))));
             // F5.01 — Detectar el gráfico de diagnóstico (barras horizontales) para
             // que no caiga en "Anual" (número de gráfico y ejes equivocados).
             let horizontal = false;
@@ -16902,7 +16904,6 @@ tr.act td.barra span{background:linear-gradient(90deg,#0b7a5a,#10b981)}
                 veaDibujarBloqueLaminaF469(ctx, cfg.con, lectura.conclusion, 806);
             }
             const evs = { EDAs: 'EDAs Acuosas', IRAs: 'IRAs', SOBA: 'SOBA', Febriles: 'Febriles' };
-            const salaInforme = typeof tabActiva !== 'undefined' && tabActiva === 'informes' && window.__veaSalaInformeFiltros;
             let evCap = salaInforme ? salaInforme.etiquetaEvento : (typeof tabActiva !== 'undefined' && tabActiva === 'casos')
                 ? 'Casos Individuales'
                 : ((typeof selectedEvent !== 'undefined' && evs[selectedEvent]) ? evs[selectedEvent] : 'Eventos');
@@ -16912,7 +16913,7 @@ tr.act td.barra span{background:linear-gradient(90deg,#0b7a5a,#10b981)}
             const anios = d.anios.length ? d.anios : ['2024', '2026'];
             if (esSexoDiag) {
                 const medC = (t, bold) => { ctx.font = bold ? 'bold 20px Arial' : '20px Arial'; return ctx.measureText(t).width; };
-                const anchoCap = medC('Gr\u00e1fico N.\u00ba 9. ', true) + medC('Casos confirmados de ', false) + medC(evCap, true) + medC(' por sexo y diagn\u00f3stico', false) + medC(', ' + anios[0] + (anios.length > 1 ? ' ' : ''), false) + (anios.length > 1 ? medC('\u2013 ' + anios[anios.length - 1], true) : 0);
+                const anchoCap = medC('Gr\u00e1fico N.\u00ba 7. ', true) + medC('Casos confirmados de ', false) + medC(evCap, true) + medC(' por sexo y diagn\u00f3stico', false) + medC(', ' + anios[0] + (anios.length > 1 ? ' ' : ''), false) + (anios.length > 1 ? medC('\u2013 ' + anios[anios.length - 1], true) : 0);
                 cfg.cap.x = Math.max(24, (1600 - anchoCap) / 2);
             }
             ctx.textAlign = 'left'; ctx.fillStyle = '#000000';
@@ -16929,15 +16930,31 @@ tr.act td.barra span{background:linear-gradient(90deg,#0b7a5a,#10b981)}
                 putC('Edad Y Año', true);
                 putC(' De ', false);
             } else if (tipo === 'Semana' && /curva/i.test(titulo)) {
-                putC('Gráfico N.º 2. ', true);
-                putC('Curva Epidemiológica Semanal de ', false);
-                putC(evCap, true);
-                putC(', ', false);
+                if (esSalaArbo) {
+                    putC('Gráfico N.º 3. ', true);
+                    putC('Curva epidemiológica semanal de ', false);
+                    putC(evCap, true);
+                    putC(' (notificados y confirmados)', false);
+                    saltaEvCap = true;
+                } else {
+                    putC('Gráfico N.º 2. ', true);
+                    putC('Curva Epidemiológica Semanal de ', false);
+                    putC(evCap, true);
+                    putC(', ', false);
+                }
             } else if (/clasificaci/i.test(titulo)) {
-                putC('Gráfico N.º 6. ', true);
-                putC('Clasificación de Casos de ', false);
-                putC(evCap, true);
-                putC(', ', false);
+                if (esSalaArbo) {
+                    putC('Gráfico N.º 4. ', true);
+                    putC('Clasificación de casos de ', false);
+                    putC(evCap, true);
+                    putC(' por año', false);
+                    saltaEvCap = true;
+                } else {
+                    putC('Gráfico N.º 6. ', true);
+                    putC('Clasificación de Casos de ', false);
+                    putC(evCap, true);
+                    putC(', ', false);
+                }
             } else if (tipo === 'Canal') {
                 putC('Gráfico N.º 5. ', true);
                 putC('Canal endémico científico de ', false);
@@ -16945,28 +16962,59 @@ tr.act td.barra span{background:linear-gradient(90deg,#0b7a5a,#10b981)}
                 putC(' · observado ', false);
                 putC(String(d.anios[d.anios.length-1] || ''), true);
             } else if (/sexo\s+y\s+diagn[oó]stico/i.test(titulo)) {
-                putC('Gr\u00e1fico N.\u00ba 9. ', true);
+                putC('Gr\u00e1fico N.\u00ba 7. ', true);
                 putC('Casos confirmados de ', false);
                 putC(evCap, true);
                 putC(' por sexo y diagn\u00f3stico', false);
                 saltaEvCap = true;
             } else if (tipo === 'Diagnostico' && /notificados\s+vs\s+confirmados/i.test(titulo)) {
-                putC('Gr\u00e1fico N.\u00ba 8. ', true);
+                putC('Gr\u00e1fico N.\u00ba 5. ', true);
                 putC('Casos de ', false);
                 putC(evCap, true);
                 putC(' notificados y confirmados seg\u00fan diagn\u00f3stico', false);
                 saltaEvCap = true;
             } else if (tipo === 'Diagnostico' && /seg[u\u00fa]n\s+diagn[o\u00f3]stico/i.test(titulo)) {
-                putC('Gr\u00e1fico N.\u00ba 7. ', true);
-                putC('Casos de ', false);
-                putC(evCap, true);
-                putC(' seg\u00fan Diagn\u00f3stico', true);
-                saltaEvCap = true;
+                if (esSalaArbo) {
+                    putC('Anexo. ', true);
+                    putC('Casos de ', false);
+                    putC(evCap, true);
+                    putC(' notificados seg\u00fan diagn\u00f3stico', false);
+                    saltaEvCap = true;
+                } else {
+                    putC('Gr\u00e1fico N.\u00ba 7. ', true);
+                    putC('Casos de ', false);
+                    putC(evCap, true);
+                    putC(' seg\u00fan Diagn\u00f3stico', true);
+                    saltaEvCap = true;
+                }
             } else if (tipo === 'Diagnostico') {
                 putC('Gr\u00e1fico N.\u00ba 4. ', true);
                 putC((evCap === 'Casos Individuales' ? 'Casos por ' : 'Distribuci\u00f3n por '), false);
                 putC('Diagn\u00f3stico', true);
                 putC(' De ', false);
+            } else if (/resultados\s+de\s+laboratorio/i.test(titulo)) {
+                putC('Gr\u00e1fico N.\u00ba ' + (esSalaArbo ? 6 : (num + 1)) + '. ', true);
+                putC('Resultados de laboratorio de ', false);
+                putC(evCap, true);
+                saltaEvCap = true;
+            } else if (/hospitalizados\s+por\s+mes/i.test(titulo)) {
+                putC('Gr\u00e1fico N.\u00ba 8. ', true);
+                putC('Casos hospitalizados de ', false);
+                putC(evCap, true);
+                putC(' por mes', false);
+                saltaEvCap = true;
+            } else if (esSalaArbo && tipo === 'Anual' && /notificados/i.test(titulo)) {
+                putC('Gr\u00e1fico N.\u00ba 1. ', true);
+                putC('Casos notificados de ', false);
+                putC(evCap, true);
+                putC(' por a\u00f1o', false);
+                saltaEvCap = true;
+            } else if (esSalaArbo && tipo === 'Mes' && /notificados/i.test(titulo)) {
+                putC('Gr\u00e1fico N.\u00ba 2. ', true);
+                putC('Casos notificados de ', false);
+                putC(evCap, true);
+                putC(' por mes', false);
+                saltaEvCap = true;
             } else {
                 putC('Gráfico N.º ' + (tipo === 'Anual' ? 1 : tipo === 'Semana' ? 2 : tipo === 'Mes' ? 3 : (num + 1)) + '. ', true);
                 putC('Tendencia ', false);
@@ -25389,8 +25437,11 @@ window.admPresenciaCargar = admPresenciaCargar;
     toggleSalaCard('salaCardCurva', !esArbo);
     toggleSalaCard('salaCardHosp', esArbo);
     toggleSalaCard('salaRowArbo', esArbo);
+    toggleSalaCard('salaCardSignosArbo', esArbo);
     toggleSalaCard('salaCardCurvaArbo', esArbo);
     toggleSalaCard('salaCardCanal', !esArbo);
+    if ($('salaTituloAnual')) $('salaTituloAnual').textContent = esArbo ? 'Casos Notificados por Año' : 'Comparativo por Año';
+    if ($('salaTituloMes')) $('salaTituloMes').textContent = esArbo ? 'Casos Notificados por Mes' : 'Comparativo por Mes';
 
     const etiquetaEvento = { EDAs:'EDAs Disentéricas / Acuosas', IRAs:'IRAs', SOBA:'SOBA / Asma', Febriles:'Febriles', ARBO:'Dengue' }[estado.evento] || estado.tema;
     $('infSalaTitulo').textContent = esArbo ? 'SALA SITUACIONAL DE DENGUE' : 'SALA SITUACIONAL DE VIGILANCIA EPIDEMIOLÓGICA';
