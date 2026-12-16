@@ -25109,16 +25109,21 @@ window.admPresenciaCargar = admPresenciaCargar;
       ctx.arcTo(x, y, x + w, y, r);
       ctx.closePath();
     };
-    const PICTO_F = 'M12 11.2c-.7 0-1.3.4-1.6 1L5.5 27.3c-.5 1.4.5 2.9 2 2.9h9c1.5 0 2.5-1.5 2-2.9L13.6 12.2c-.3-.6-.9-1-1.6-1z';
-    const PICTO_M = 'M12 11.2c-3.4 0-6 2.6-6 6V27c0 1.7 1.3 3 3 3h6c1.7 0 3-1.3 3-3v-9.8c0-3.4-2.6-6-6-6z';
     const icono = (tipo, x, y, size, color) => {
-      const sc = size / 32;
+      const sc = size / 24;
       ctx.save();
       ctx.translate(x, y);
       ctx.scale(sc, sc);
-      ctx.fillStyle = color;
-      ctx.beginPath(); ctx.arc(12, 5, 4.4, 0, Math.PI * 2); ctx.fill();
-      ctx.fill(new Path2D(tipo === 'F' ? PICTO_F : PICTO_M));
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.1;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath(); ctx.arc(12, 7.6, 4.1, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(5.1, 20.6);
+      ctx.bezierCurveTo(5.1, 16.6, 8.1, 14, 12, 14);
+      ctx.bezierCurveTo(15.9, 14, 18.9, 16.6, 18.9, 20.6);
+      ctx.closePath(); ctx.stroke();
       ctx.restore();
     };
     const txt = (t, x, y, font, color, align) => {
@@ -25145,17 +25150,17 @@ window.admPresenciaCargar = admPresenciaCargar;
     const previo = aniosDesc[1] || null;
     const tercero = aniosDesc[2] || null;
     const cols = [
-      { key:'F', tag:'MUJER', icon:'F', bg:'#fce7f3', fg:'#9d174d' },
-      { key:'M', tag:'HOMBRE', icon:'M', bg:'#dbeafe', fg:'#1e40af' },
-      { key:'T', tag:'TOTAL', icon:null, bg:'#e2e8f0', fg:'#0f172a' }
+      { key:'F', tag:'MUJER', icon:'F', bg:'#fce7f3', fg:'#9d174d', ico:'#be185d' },
+      { key:'M', tag:'HOMBRE', icon:'M', bg:'#dbeafe', fg:'#1e40af', ico:'#1d4ed8' },
+      { key:'T', tag:'TOTAL', icon:null, bg:'#e2e8f0', fg:'#0f172a', ico:null }
     ];
-    const kx0 = 64, kw = 1472 / 3;
+    const kx0 = 64, kw = 310;
     ctx.textAlign = 'center';
     cols.forEach((c, i) => {
       const cx = kx0 + kw * i + kw / 2;
       if (i > 0){
         ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(kx0 + kw * i, 192); ctx.lineTo(kx0 + kw * i, 548); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(kx0 + kw * i, 192); ctx.lineTo(kx0 + kw * i, 564); ctx.stroke();
       }
       ctx.font = '800 12px Arial';
       const twTag = ctx.measureText(c.tag).width;
@@ -25168,18 +25173,18 @@ window.admPresenciaCargar = admPresenciaCargar;
       const sBig = nf(totalDe(ultimo, c.key));
       ctx.font = '900 52px Arial';
       const bigW = ctx.measureText(sBig).width;
-      const icoH = 33, icoW = 24 * icoH / 32, gapBig = 10;
+      const icoH = 34, icoW = 34, gapBig = 9;
       const rowW = bigW + (c.icon ? gapBig + icoW : 0);
       const bigX = cx - rowW / 2;
       txt(sBig, bigX, 304, '900 52px Arial', '#0f172a', 'left');
-      if (c.icon) icono(c.icon, bigX + bigW + gapBig, 269, icoH, c.fg);
+      if (c.icon) icono(c.icon, bigX + bigW + gapBig, 269, icoH, c.ico);
       txt('Casos en ' + ultimo, cx, 326, '600 15px Arial', '#475569', 'center');
-      ctx.fillStyle = '#e2e8f0'; ctx.fillRect(cx - 39, 339, 78, 1);
+      ctx.fillStyle = '#e2e8f0'; ctx.fillRect(cx - 35, 339, 70, 1);
       let yNext = 374;
       if (previo){
         txt(nf(totalDe(previo, c.key)), cx, yNext, '900 36px Arial', '#1e293b', 'center');
         txt('Casos en ' + previo, cx, yNext + 21, '600 15px Arial', '#475569', 'center');
-        ctx.fillStyle = '#e2e8f0'; ctx.fillRect(cx - 39, yNext + 34, 78, 1);
+        ctx.fillStyle = '#e2e8f0'; ctx.fillRect(cx - 35, yNext + 34, 70, 1);
         yNext += 64;
       }
       if (tercero){
@@ -25209,6 +25214,71 @@ window.admPresenciaCargar = admPresenciaCargar;
         }
         txt(b > 0 ? ('Variación respecto a ' + previo) : ('Sin casos confirmados en ' + previo), cx, 535, '600 13.5px Arial', '#475569', 'center');
       }
+    });
+
+    // Tarjeta lateral: casos confirmados por año y sexo
+    const cardX = 1020, cardY = 182, cardW = 516, cardH = 392;
+    ctx.save();
+    ctx.shadowColor = 'rgba(15,23,42,0.08)';
+    ctx.shadowBlur = 10;
+    ctx.shadowOffsetY = 2;
+    ctx.fillStyle = '#ffffff';
+    rrect(cardX, cardY, cardW, cardH, 12); ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+    rrect(cardX + 0.5, cardY + 0.5, cardW - 1, cardH - 1, 12); ctx.stroke();
+    txt('Casos confirmados por año y sexo', cardX + 16, cardY + 27, '900 16.5px Arial', '#0054a4', 'left');
+    txt('Comparativo ' + rango, cardX + 16, cardY + 44, '600 12px Arial', '#64748b', 'left');
+
+    const plotL = cardX + 48, plotR = cardX + cardW - 16, plotT = cardY + 70, plotB = cardY + 330;
+    const chartAnios = [...listaAnios];
+    let maxVal = 0;
+    chartAnios.forEach(a => { ['F','M'].forEach(sx => { maxVal = Math.max(maxVal, totalDe(a, sx)); }); });
+    let stepY = 1;
+    [1,2,5,10,20,25,50,100,200,250,500,1000,2000,2500,5000,10000].some(p => {
+      if (maxVal / p <= 4){ stepY = p; return true; }
+      return false;
+    });
+    if (maxVal / stepY > 4) stepY = Math.ceil(maxVal / 4);
+    const niceMax = Math.max(stepY, Math.ceil(maxVal / stepY) * stepY);
+    const yDe = v => plotB - (v / niceMax) * (plotB - plotT);
+    for (let v = 0; v <= niceMax; v += stepY){
+      const yy = Math.round(yDe(v)) + 0.5;
+      ctx.strokeStyle = v === 0 ? '#94a3b8' : '#e2e8f0';
+      ctx.lineWidth = v === 0 ? 1.2 : 1;
+      ctx.beginPath(); ctx.moveTo(plotL, yy); ctx.lineTo(plotR, yy); ctx.stroke();
+      txt(nf(v), plotL - 8, yy + 4, '12px Arial', '#64748b', 'right');
+    }
+    const gw = (plotR - plotL) / Math.max(1, chartAnios.length);
+    const barW = Math.min(38, gw * 0.27), barGap = 8;
+    chartAnios.forEach((a, i) => {
+      const gcx = plotL + gw * (i + 0.5);
+      ['F','M'].forEach((sx, j) => {
+        const v = totalDe(a, sx);
+        const barX = gcx + (j === 0 ? -barGap / 2 - barW : barGap / 2);
+        const yTop = yDe(v);
+        const h = Math.max(plotB - yTop, v > 0 ? 2 : 0);
+        if (h > 0){
+          ctx.fillStyle = sx === 'F' ? '#be185d' : '#1d4ed8';
+          const rr = Math.min(4, barW / 4, h / 2);
+          rrect(barX, plotB - h, barW, h, rr); ctx.fill();
+        }
+        txt(nf(v), barX + barW / 2, yDe(v) - 7, '700 13px Arial', '#0f172a', 'center');
+      });
+      txt(String(a), gcx, plotB + 22, '700 14px Arial', '#334155', 'center');
+    });
+    ctx.font = '700 12.5px Arial';
+    const leg = [{ t:'Mujer', col:'#be185d' }, { t:'Hombre', col:'#1d4ed8' }];
+    const legGap = 22, sw = 12;
+    const legW = leg.reduce((s, it, idx) => s + sw + 6 + ctx.measureText(it.t).width + (idx ? legGap : 0), 0);
+    let legX = cardX + cardW / 2 - legW / 2;
+    const legY = cardY + cardH - 12;
+    leg.forEach(it => {
+      ctx.fillStyle = it.col;
+      rrect(legX, legY - 10, sw, sw, 3); ctx.fill();
+      legX += sw + 6;
+      txt(it.t, legX, legY, '700 12.5px Arial', '#334155', 'left');
+      legX += ctx.measureText(it.t).width + legGap;
     });
 
     ctx.fillStyle = '#0054a4'; ctx.fillRect(64, 590, 6, 18);
