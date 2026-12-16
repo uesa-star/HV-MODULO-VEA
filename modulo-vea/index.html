@@ -4084,6 +4084,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
                             <div class="rounded-xl border border-slate-200 p-2"><h4 class="vh-h4">Dengue según Diagnóstico</h4><div class="vh-chart vh-chart-auto"><canvas id="chInfSignosArbo" width="1400" height="654" style="display:block;width:100%;height:auto"></canvas></div></div>
                             <div class="rounded-xl border border-slate-200 p-2"><h4 class="vh-h4">Dengue: Notificados vs Confirmados por Diagnóstico</h4><div class="vh-chart vh-chart-auto"><canvas id="chInfDiagNotif" width="1400" height="654" style="display:block;width:100%;height:auto"></canvas></div></div>
                             <div class="rounded-xl border border-slate-200 p-2"><h4 class="vh-h4">Resultados de Laboratorio</h4><div class="vh-chart"><canvas id="chInfLab"></canvas></div></div>
+                            <div class="rounded-xl border border-slate-200 p-2"><h4 class="vh-h4">Casos Confirmados por Sexo y Diagnóstico</h4><div class="vh-chart vh-chart-auto"><canvas id="chInfSexoDiag" width="1600" height="900" style="display:block;width:100%;height:auto"></canvas></div></div>
                         </div>
                         <div class="rounded-xl border border-slate-200 p-2" id="salaCardCanal"><h4 class="vh-h4">Canal Endémico Científico</h4><div class="vh-chart"><canvas id="chInfCanal"></canvas></div></div>
                     </div>
@@ -16835,6 +16836,16 @@ tr.act td.barra span{background:linear-gradient(90deg,#0b7a5a,#10b981)}
 
 
         async function veaCrearLaminaGraficoF469(canvas, modulo, filtros, indice) {
+            if (canvas && canvas.__veaLaminaCompletaF469) {
+                const salidaFull = document.createElement('canvas');
+                salidaFull.width = 1600; salidaFull.height = 900;
+                const cFull = salidaFull.getContext('2d');
+                if (cFull) {
+                    cFull.fillStyle = '#ffffff'; cFull.fillRect(0, 0, 1600, 900);
+                    cFull.drawImage(canvas, 0, 0, 1600, 900);
+                }
+                return { salida: salidaFull };
+            }
             const num = Number.isFinite(Number(indice)) ? Number(indice) : 0;
             const salida = document.createElement('canvas'); salida.width = 1600; salida.height = 900;
             const ctx = salida.getContext('2d');
@@ -23884,8 +23895,10 @@ window.admPresenciaCargar = admPresenciaCargar;
       const ke = mapaEdad[r.edad] || null;
       const codigo = String(r.diagnostico || r.diagnostic || '').toUpperCase();
       const severidad = /^A91|^A97\.2/.test(codigo) ? 'grave' : (/^A97\.1/.test(codigo) ? 'alarma' : 'sin');
+      const sexoRaw = String(r.sexo || '').toUpperCase();
+      const sexo = sexoRaw === 'F' ? 'F' : (sexoRaw === 'M' ? 'M' : '');
       out.push({ tema:'ARBO', grupo:clasificacion, clasificacion, resultado:r.resultado || '', anio, mes, se, casos,
-                 severidad, hosp: r.hosp ? casos : 0, edades: ke ? { [ke]: casos } : {}, dias:0, servicio:null, dx:{}, dxn:{}, dp:{} });
+                 severidad, codigo, sexo, hosp: r.hosp ? casos : 0, edades: ke ? { [ke]: casos } : {}, dias:0, servicio:null, dx:{}, dxn:{}, dp:{} });
     });
     return out;
   }
@@ -25041,6 +25054,235 @@ window.admPresenciaCargar = admPresenciaCargar;
     return { notif, conf };
   }
 
+  function pintarSexoDiagArboSala(canvas, anios){
+    if (!canvas) return null;
+    const W = 1600, H = 900;
+    if (canvas.width !== W) canvas.width = W;
+    if (canvas.height !== H) canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+    const todos = [...new Set((anios || []).map(Number).filter(Number.isFinite))].sort((a,b)=>a-b);
+    if (!todos.length) todos.push(new Date().getFullYear());
+    const listaAnios = todos.slice(-3);
+    const mapa = {};
+    listaAnios.forEach(a => {
+      mapa[a] = {
+        F:{ sin:0, alarma:0, grave:0, raros:0, total:0 },
+        M:{ sin:0, alarma:0, grave:0, raros:0, total:0 }
+      };
+    });
+    FILAS.forEach(r => {
+      if (r.tema !== 'ARBO' || !listaAnios.includes(r.anio)) return;
+      if (r.clasificacion !== 'Confirmado') return;
+      const sx = r.sexo === 'F' ? 'F' : (r.sexo === 'M' ? 'M' : null);
+      if (!sx) return;
+      const v = Number(r.casos) || 0;
+      if (!v) return;
+      const sev = ['grave','alarma','sin'].includes(r.severidad) ? r.severidad : 'sin';
+      mapa[r.anio][sx][sev] += v;
+      mapa[r.anio][sx].total += v;
+      const cod = String(r.codigo || '');
+      if (sev === 'sin' && cod && !/^A9/.test(cod)) mapa[r.anio][sx].raros += v;
+    });
+    const totalDe = (anio, sx) => sx === 'T'
+      ? (mapa[anio].F.total + mapa[anio].M.total)
+      : (mapa[anio] && mapa[anio][sx] ? mapa[anio][sx].total : 0);
+
+    const grad = ctx.createLinearGradient(0, 0, W, H);
+    grad.addColorStop(0, '#ffffff');
+    grad.addColorStop(0.6, '#f3f8fd');
+    grad.addColorStop(1, '#e8f1fb');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+    const radial = ctx.createRadialGradient(1520, 720, 20, 1520, 720, 320);
+    radial.addColorStop(0, 'rgba(0,84,164,0.09)');
+    radial.addColorStop(1, 'rgba(0,84,164,0)');
+    ctx.fillStyle = radial;
+    ctx.beginPath(); ctx.arc(1520, 720, 320, 0, Math.PI * 2); ctx.fill();
+
+    const rrect = (x, y, w, h, r) => {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    };
+    const icono = (tipo, x, y, size, color) => {
+      const s = size / 18;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(s, s);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.1;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      if (tipo === 'F') {
+        ctx.beginPath(); ctx.arc(9, 5.8, 4.2, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(9, 10); ctx.lineTo(9, 16.8); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(5.4, 13.2); ctx.lineTo(12.6, 13.2); ctx.stroke();
+      } else {
+        ctx.beginPath(); ctx.arc(7.4, 10.6, 4.2, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(10.4, 7.6); ctx.lineTo(16, 2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(11.4, 2); ctx.lineTo(16, 2); ctx.lineTo(16, 6.6); ctx.stroke();
+      }
+      ctx.restore();
+    };
+    const txt = (t, x, y, font, color, align) => {
+      ctx.font = font; ctx.fillStyle = color; ctx.textAlign = align || 'left'; ctx.textBaseline = 'alphabetic';
+      ctx.fillText(t, x, y);
+      return ctx.measureText(t).width;
+    };
+
+    txt('SALA SITUACIONAL · HOSPITAL DE VENTANILLA', 64, 46, '800 15px Arial', '#0e7490', 'left');
+    const t1 = 'DENGUE', t2 = ' · CASOS CONFIRMADOS POR SEXO Y DIAGNÓSTICO';
+    let fTitle = 40;
+    ctx.font = '900 ' + fTitle + 'px Arial';
+    const wTitle = ctx.measureText(t1).width + (() => { ctx.font = '800 ' + fTitle + 'px Arial'; return ctx.measureText(t2).width; })();
+    if (wTitle > 1472) fTitle = Math.max(30, Math.floor(fTitle * 1472 / wTitle));
+    const w1 = txt(t1, 64, 92, '900 ' + fTitle + 'px Arial', '#0054a4', 'left');
+    txt(t2, 64 + w1, 92, '800 ' + fTitle + 'px Arial', '#0f172a', 'left');
+    const rango = listaAnios.length > 1 ? listaAnios[0] + ' – ' + listaAnios[listaAnios.length - 1] : String(listaAnios[0]);
+    txt('Comparativo ' + rango + ' · Casos confirmados (tipo_dx = Confirmado)', 64, 132, '600 19px Arial', '#334155', 'left');
+    ctx.fillStyle = '#0054a4';
+    ctx.fillRect(64, 156, 1472, 4);
+
+    const aniosDesc = [...listaAnios].reverse();
+    const ultimo = aniosDesc[0];
+    const previo = aniosDesc[1] || null;
+    const tercero = aniosDesc[2] || null;
+    const cols = [
+      { key:'F', tag:'MUJER', icon:'F', bg:'#fce7f3', fg:'#9d174d' },
+      { key:'M', tag:'HOMBRE', icon:'M', bg:'#dbeafe', fg:'#1e40af' },
+      { key:'T', tag:'TOTAL', icon:null, bg:'#e2e8f0', fg:'#0f172a' }
+    ];
+    const kx0 = 64, kw = 1472 / 3;
+    ctx.textAlign = 'center';
+    cols.forEach((c, i) => {
+      const cx = kx0 + kw * i + kw / 2;
+      if (i > 0){
+        ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(kx0 + kw * i, 192); ctx.lineTo(kx0 + kw * i, 548); ctx.stroke();
+      }
+      ctx.font = '800 12px Arial';
+      const twTag = ctx.measureText(c.tag).width;
+      const iconW = c.icon ? 14 : 0;
+      const gapTag = c.icon ? 6 : 0;
+      const badgeW = 24 + iconW + gapTag + twTag;
+      const bx = cx - badgeW / 2, by = 186, bh = 24;
+      ctx.fillStyle = c.bg;
+      rrect(bx, by, badgeW, bh, 12); ctx.fill();
+      if (c.icon) icono(c.icon, bx + 12, by + (bh - 14) / 2, 14, c.fg);
+      txt(c.tag, bx + 12 + iconW + gapTag, by + 17, '800 12px Arial', c.fg, 'left');
+      txt('CASOS CONFIRMADOS', cx, 248, '900 22px Arial', '#0f172a', 'center');
+      txt(nf(totalDe(ultimo, c.key)), cx, 304, '900 52px Arial', '#0f172a', 'center');
+      txt('Casos en ' + ultimo, cx, 326, '600 15px Arial', '#475569', 'center');
+      ctx.fillStyle = '#e2e8f0'; ctx.fillRect(cx - 39, 339, 78, 1);
+      let yNext = 374;
+      if (previo){
+        txt(nf(totalDe(previo, c.key)), cx, yNext, '900 36px Arial', '#1e293b', 'center');
+        txt('Casos en ' + previo, cx, yNext + 21, '600 15px Arial', '#475569', 'center');
+        ctx.fillStyle = '#e2e8f0'; ctx.fillRect(cx - 39, yNext + 34, 78, 1);
+        yNext += 64;
+      }
+      if (tercero){
+        txt(nf(totalDe(tercero, c.key)), cx, yNext - 2, '800 30px Arial', '#334155', 'center');
+        txt('Casos en ' + tercero, cx, yNext + 17, '600 15px Arial', '#475569', 'center');
+      }
+      if (previo){
+        const a = totalDe(ultimo, c.key), b = totalDe(previo, c.key);
+        if (b > 0){
+          const pct = ((a - b) / b) * 100;
+          const sTxt = (pct >= 0 ? '+' : '') + pct.toFixed(1) + ' %';
+          ctx.font = '900 32px Arial';
+          const vw = ctx.measureText(sTxt).width;
+          const triW = 22, gapV = 9;
+          const startX = cx - (vw + gapV + triW) / 2;
+          txt(sTxt, startX, 514, '900 32px Arial', '#0f172a', 'left');
+          const tx = startX + vw + gapV + triW / 2;
+          if (pct >= 0){
+            ctx.fillStyle = '#e11d48';
+            ctx.beginPath(); ctx.moveTo(tx, 496); ctx.lineTo(tx - 11, 516); ctx.lineTo(tx + 11, 516); ctx.closePath(); ctx.fill();
+          } else {
+            ctx.fillStyle = '#16a34a';
+            ctx.beginPath(); ctx.moveTo(tx, 516); ctx.lineTo(tx - 11, 496); ctx.lineTo(tx + 11, 496); ctx.closePath(); ctx.fill();
+          }
+        } else {
+          txt('—', cx, 514, '900 32px Arial', '#0f172a', 'center');
+        }
+        txt(b > 0 ? ('Variación respecto a ' + previo) : ('Sin casos confirmados en ' + previo), cx, 535, '600 13.5px Arial', '#475569', 'center');
+      }
+    });
+
+    ctx.fillStyle = '#0054a4'; ctx.fillRect(64, 590, 6, 18);
+    txt('CONFIRMADOS POR TIPO DE DIAGNÓSTICO (CIE-10) Y SEXO', 80, 605, '900 18px Arial', '#0054a4', 'left');
+
+    const tableTop = 622, headerH = 40, rowH = 27;
+    const wCols = [90, 120, (1472 - 90 - 120 - 150) / 3, (1472 - 90 - 120 - 150) / 3, (1472 - 90 - 120 - 150) / 3, 150];
+    const xCols = [64];
+    wCols.forEach(w => xCols.push(xCols[xCols.length - 1] + w));
+    const tableH = headerH + rowH * (listaAnios.length * 2);
+    ctx.fillStyle = '#eaf2fb';
+    ctx.fillRect(xCols[0], tableTop, 1472, headerH);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    const hdrCenters = xCols.slice(0, 6).map((x, i) => x + wCols[i] / 2);
+    txt('Año', hdrCenters[0], tableTop + 25, '800 12px Arial', '#0b3a6e', 'center');
+    txt('Sexo', hdrCenters[1], tableTop + 25, '800 12px Arial', '#0b3a6e', 'center');
+    [['A97.0','Dengue sin signos de alarma'],['A97.1','Dengue con signos de alarma'],['A97.2','Dengue grave']].forEach((par, i) => {
+      const cxh = hdrCenters[2 + i];
+      txt(par[0], cxh, tableTop + 17, '800 12px Arial', '#0b3a6e', 'center');
+      txt(par[1], cxh, tableTop + 32, '800 12px Arial', '#0b3a6e', 'center');
+    });
+    txt('Total', hdrCenters[5], tableTop + 17, '800 12px Arial', '#0b3a6e', 'center');
+    txt('confirmados', hdrCenters[5], tableTop + 32, '800 12px Arial', '#0b3a6e', 'center');
+
+    let filaIdx = 0;
+    listaAnios.forEach(anio => {
+      ['F','M'].forEach(sx => {
+        const rowTop = tableTop + headerH + filaIdx * rowH;
+        const cy = rowTop + rowH / 2;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(xCols[0], rowTop, 1472, rowH);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(xCols[5], rowTop, wCols[5], rowH);
+        if (sx === 'F') txt(String(anio), xCols[0] + 10, rowTop + 18, '600 14px Arial', '#1f2937', 'left');
+        const colSex = sx === 'F' ? '#9d174d' : '#1e40af';
+        if (sx === 'F') icono('F', xCols[1] + 10, cy - 7.5, 15, colSex);
+        else icono('M', xCols[1] + 10, cy - 7.5, 15, colSex);
+        txt(sx === 'F' ? 'Mujer' : 'Hombre', xCols[1] + 31, rowTop + 18, '700 14px Arial', colSex, 'left');
+        const d = mapa[anio][sx];
+        txt(nf(d.sin) + (d.raros ? '*' : ''), xCols[3] - 10, rowTop + 18, '600 14px Arial', '#1f2937', 'right');
+        txt(nf(d.alarma), xCols[4] - 10, rowTop + 18, '600 14px Arial', '#1f2937', 'right');
+        txt(nf(d.grave), xCols[5] - 10, rowTop + 18, '600 14px Arial', '#1f2937', 'right');
+        txt(nf(d.total), xCols[6] - 10, rowTop + 18, '900 14px Arial', '#111827', 'right');
+        filaIdx++;
+      });
+    });
+
+    ctx.strokeStyle = '#dbe2ea'; ctx.lineWidth = 1;
+    for (let i = 0; i <= listaAnios.length * 2; i++){
+      const y = Math.round(tableTop + headerH + i * rowH) + 0.5;
+      if (y <= tableTop + tableH) { ctx.beginPath(); ctx.moveTo(64, y); ctx.lineTo(1536, y); ctx.stroke(); }
+    }
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.strokeRect(64.5, tableTop + 0.5, 1471, headerH + tableH - 1);
+    ctx.fillStyle = '#dbe2ea';
+    ctx.fillRect(64, tableTop + headerH - 1, 1472, 1);
+    for (let i = 1; i < xCols.length - 1; i++){
+      const xx = Math.round(xCols[i]) + 0.5;
+      ctx.beginPath(); ctx.moveTo(xx, tableTop + 0.5); ctx.lineTo(xx, tableTop + headerH + tableH - 0.5); ctx.stroke();
+    }
+
+    const totalRaros = listaAnios.reduce((s, a) => s + mapa[a].F.raros + mapa[a].M.raros, 0);
+    txt('Fuente: Repositorio VEA · Hospital de Ventanilla (base individual, dengue CIE-10 A90/A91/A97).', 64, 874, '12px Arial', '#64748b', 'left');
+    if (totalRaros > 0){
+      txt('* Incluye ' + nf(totalRaros) + ' registro' + (totalRaros === 1 ? '' : 's') + ' con CIE-10 distinto de A97 y diagnóstico textual «Dengue sin signos».', 1536, 874, '12px Arial', '#64748b', 'right');
+    }
+    canvas.__veaLaminaCompletaF469 = true;
+    return { mapa };
+  }
+
   function pintarSala(){
     estado.evento = estado.tema==='VEA' ? eventoVeaSala() : estado.tema;
     const tema = TEMAS[estado.tema];
@@ -25217,6 +25459,7 @@ window.admPresenciaCargar = admPresenciaCargar;
       if (datosListos) pintarClasificacionArboSala($('chInfClas'), aniosComparacion);
       if (datosListos) pintarSignosArboSala($('chInfSignosArbo'), aniosComparacion);
       if (datosListos) pintarDiagNotifArboSala($('chInfDiagNotif'), aniosComparacion);
+      if (datosListos) pintarSexoDiagArboSala($('chInfSexoDiag'), aniosComparacion);
       const lab = contarArbo('resultado', ['Positivo','Negativo','Pendiente','Indeterminado']);
       const coloresLab = { Positivo:'#be123c', Negativo:'#16a34a', Pendiente:'#d97706', Indeterminado:'#64748b' };
       crear('chInfLab', {
@@ -26987,7 +27230,8 @@ window.admPresenciaCargar = admPresenciaCargar;
           condicion,
           clasificacion: arboMapTexto(pick(r, ['clasificacion','CLASIFICACION','clase_caso','CLASE_CASO','tipo_caso','TIPO_CASO','categoria','CATEGORIA','resultado_clasificacion','clasificacion_caso']), ARBO_ALIAS_CLAS, ''),
           edad: arboMapEdad(pick(r, ['edad','EDAD','grupo_etario','GRUPO_ETARIO','grupo_edad','GRUPO_EDAD','rango_edad','RANGO_EDAD','edad_grupo'])),
-          diagnostico: String(pick(r, ['diagnostico','diagnostic','DIAGNOSTIC','DIAGNOSTICO','codigo_cie10','CIE10','cie10']) ?? '').trim().toUpperCase()
+          diagnostico: String(pick(r, ['diagnostico','diagnostic','DIAGNOSTIC','DIAGNOSTICO','codigo_cie10','CIE10','cie10']) ?? '').trim().toUpperCase(),
+          sexo: String(pick(r, ['sexo','SEXO','genero','GENERO']) ?? '').trim().toUpperCase()
         };
         if (!base.clasificacion) base.clasificacion = base.resultado === 'Positivo' ? 'Confirmado' : 'Notificado';
         const totalRaw = parseFloat(String(pick(r, ['total','TOTAL','casos','CASOS','cantidad','CANTIDAD','n','N','num_casos','numero_casos']) ?? '').replace(',', '.'));
