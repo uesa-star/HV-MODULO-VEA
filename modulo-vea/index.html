@@ -17412,8 +17412,13 @@ tr.act td.barra span{background:linear-gradient(90deg,#0b7a5a,#10b981)}
             for (let i = 0; i < paginas.length; i++) {
                 const cv = canvases.filter(function (c) { return c && c.width && c.height; })[i];
                 const pn = 3 + 3 * i, cn = 4 + 3 * i, im = 5 + 3 * i;
-                obj(pn, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + cv.width + ' ' + cv.height + '] /Resources << /XObject << /Im0 ' + im + ' 0 R >> >> /Contents ' + cn + ' 0 R >>');
-                const cs = 'q ' + cv.width + ' 0 0 ' + cv.height + ' 0 0 cm /Im0 Do Q';
+                // Página de 297 mm de ancho y alto proporcional a la lámina
+                // (16:9). Así la diapositiva ocupa toda la hoja del PDF, sin
+                // los márgenes blancos que dejaba el formato A4 horizontal.
+                const anchoPagina = 841.92;
+                const altoPagina = Math.round(anchoPagina * cv.height / cv.width * 100) / 100;
+                obj(pn, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + anchoPagina + ' ' + altoPagina + '] /Resources << /XObject << /Im0 ' + im + ' 0 R >> >> /Contents ' + cn + ' 0 R >>');
+                const cs = 'q ' + anchoPagina + ' 0 0 ' + altoPagina + ' 0 0 cm /Im0 Do Q';
                 offsets[cn] = offset;
                 pushStr(cn + ' 0 obj\n<< /Length ' + cs.length + ' >>\nstream\n' + cs + '\nendstream\nendobj\n');
                 const bin = paginas[i];
@@ -17462,6 +17467,10 @@ tr.act td.barra span{background:linear-gradient(90deg,#0b7a5a,#10b981)}
             const titulo = String(nombre || 'Sala Situacional').replace(/_/g, ' ');
             const metaVista = titulo.replace(/^SALA\s+SITUACIONAL\s*[·_-]?\s*/i, '').replace(/_/g, ' · ');
             const fechaVista = new Date().toLocaleDateString('es-PE');
+            const nombreArchivo = String(nombre || 'VEA').replace(/[^\w\-.]+/g, '_').replace(/\.pdf$/i, '') + '.pdf';
+            const botonDescarga = pdfUrl
+                ? '<a href="' + veaEscHtmlF469(pdfUrl) + '" download="' + veaEscHtmlF469(nombreArchivo) + '" title="Descargar PDF">DESCARGAR PDF</a>'
+                : '<button type="button" onclick="window.print()" title="Imprimir o guardar como PDF">DESCARGAR PDF</button>';
             const html = '<!doctype html><html lang="es"><head><meta charset="utf-8"><title>' + veaEscHtmlF469(titulo) + '</title>' +
                 '<style>' +
                 'html,body{margin:0;background:#0f172a;color:#e2e8f0;font-family:"Segoe UI",Arial,sans-serif}' +
@@ -17475,7 +17484,7 @@ tr.act td.barra span{background:linear-gradient(90deg,#0b7a5a,#10b981)}
                 '.lam{width:900px;max-width:calc(100vw - 40px);background:#fff;box-shadow:0 12px 30px rgba(0,0,0,.35);line-height:0}' +
                 '.lam img{width:100%;height:auto;display:block}' +
                 '@media(max-width:1100px){#salaHead{min-height:116px;padding:72px 12px 10px;align-items:flex-end}#salaHead>div{max-width:100%}#salaWrap{padding-top:136px}}@media(max-width:760px){#salaHead{min-height:116px;padding:72px 12px 10px}#salaHead b{font-size:11px}#salaBar{gap:5px;padding:6px}#salaBar button,#salaBar a{padding:0 8px;font-size:9px}#salaWrap{padding-top:136px}}' +
-                '@media print{@page{size:A4 landscape;margin:0}html,body{margin:0;padding:0;background:#fff}#salaHead,#salaBar{display:none}#salaWrap{width:100%;padding:0;margin:0;gap:0;display:block}.lam{width:100%;max-width:297mm;height:210mm;margin:0 auto;box-sizing:border-box;box-shadow:none;break-after:page;page-break-after:always;display:flex;align-items:center;justify-content:center;overflow:hidden}.lam:last-child{break-after:auto;page-break-after:auto}.lam img{width:100%;height:100%;object-fit:contain;object-position:center center}}' +
+                '@media print{@page{size:297mm 167mm;margin:0}html,body{width:100%;height:100%;margin:0;padding:0;background:#fff}#salaHead,#salaBar{display:none}#salaWrap{width:100%;padding:0;margin:0;gap:0;display:block}.lam{width:100%!important;max-width:297mm!important;height:167mm!important;margin:0 auto;box-sizing:border-box;box-shadow:none;break-after:page;page-break-after:always;page-break-inside:avoid;display:flex;align-items:center;justify-content:center;overflow:hidden;line-height:0}.lam:last-child{break-after:auto;page-break-after:auto}.lam img{width:100%!important;height:100%!important;object-fit:contain;object-position:center center}}' +
                 '</style></head><body>' +
                 '<header id="salaHead"><div><b>Hospital de Ventanilla Sala Situacional</b><span>' + veaEscHtmlF469(metaVista || titulo) + ' · ' + validas.length + ' láminas · Fecha: ' + veaEscHtmlF469(fechaVista) + '</span></div></header>' +
                 '<div id="salaBar">' +
@@ -17483,7 +17492,8 @@ tr.act td.barra span{background:linear-gradient(90deg,#0b7a5a,#10b981)}
                 '<span id="salaZoom">100%</span>' +
                 '<button type="button" onclick="zoomBy(0.1)" aria-label="Acercar">+</button>' +
                 '<button type="button" onclick="ajustarSala()">AJUSTAR</button>' +
-                '<button type="button" onclick="window.print()" title="Imprimir o guardar como PDF">DESCARGAR SALA</button>' +
+                botonDescarga +
+                '<button type="button" onclick="window.print()" title="Imprimir">IMPRIMIR</button>' +
                 '<button type="button" onclick="window.close()">CERRAR</button>' +
                 '</div>' +
                 '<div id="salaWrap">' + paginas + '</div>' +
@@ -27053,7 +27063,7 @@ window.admPresenciaCargar = admPresenciaCargar;
     const paginas = imagenes.map((img,i)=>'<section class="lam"><img src="'+img.src+'" alt="Lámina '+(i+1)+'"></section>').join('');
     const html = '<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Sala Situacional · Impresión</title><style>'+
       'html,body{margin:0;background:#0f172a;font-family:"Segoe UI",Arial,sans-serif}.lam{width:900px;max-width:calc(100vw - 40px);margin:18px auto;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.35)}.lam img{display:block;width:100%;height:auto}'+
-      '@media print{@page{size:A4 landscape;margin:0}html,body{width:100%;margin:0;padding:0;background:#fff}.lam{width:100%;max-width:297mm;height:210mm;margin:0 auto;box-sizing:border-box;box-shadow:none;break-after:page;page-break-after:always;display:flex;align-items:center;justify-content:center;overflow:hidden}.lam:last-child{break-after:auto;page-break-after:auto}.lam img{width:100%;height:100%;object-fit:contain;object-position:center center}}'+
+      '@media print{@page{size:297mm 167mm;margin:0}html,body{width:100%;height:100%;margin:0;padding:0;background:#fff}.lam{width:100%!important;max-width:297mm!important;height:167mm!important;margin:0 auto;box-sizing:border-box;box-shadow:none;break-after:page;page-break-after:always;page-break-inside:avoid;display:flex;align-items:center;justify-content:center;overflow:hidden;line-height:0}.lam:last-child{break-after:auto;page-break-after:auto}.lam img{width:100%!important;height:100%!important;object-fit:contain;object-position:center center}}'+
       '</style></head><body>'+paginas+'</body></html>';
     const w = abrirPestanaDocumento();
     if (!w){ estadoInf('Permite las pestañas emergentes para imprimir Sala', true); return; }
