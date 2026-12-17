@@ -4826,6 +4826,13 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
             )) return opts;
             return propia;
         }
+        function veaEtiquetasMensuales12F503(labels) {
+            const mesesEsperados = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+            return Array.isArray(labels) && labels.length === 12 && labels.every((label, indice) => {
+                const texto = String(label || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+                return texto.includes(mesesEsperados[indice]) || (indice === 8 && texto.includes('set'));
+            });
+        }
         const VEA_PLUGIN_VALORES_BARRAS_F503 = {
             id: 'veaValoresBarrasF503',
             beforeUpdate(chart) {
@@ -5095,8 +5102,12 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
                 }
 
                 // Series de líneas: valores junto a cada punto (hasta 20 categorías).
+                // En los comparativos mensuales (12 meses, una línea por año) solo
+                // se rotula el punto actual resaltado (VEA_PLUGIN_MARCAS_MENSUALES_F505);
+                // rotular todos los puntos amontona los valores sobre líneas y ejes.
                 if (cfg.line === false) return;
                 if (nLabels > 20) return;
+                if (veaEtiquetasMensuales12F503(labels)) return;
                 const candLineas = [];
                 let totalLineas = 0;
                 metaInfo.forEach(({ ds, meta, tipo }) => {
@@ -5191,10 +5202,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
                 if (tipo !== 'line') return;
                 const labels = chart.data?.labels || [];
                 const mesesEsperados = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
-                const etiquetasMensuales = labels.length === 12 && labels.every((label, indice) => {
-                    const texto = String(label || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-                    return texto.includes(mesesEsperados[indice]) || (indice === 8 && texto.includes('set'));
-                });
+                const etiquetasMensuales = veaEtiquetasMensuales12F503(labels);
                 if (!etiquetasMensuales) return;
                 const escalaX = chart.scales?.x;
                 const area = chart.chartArea;
@@ -5253,12 +5261,34 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
                 ctx.lineTo(x, posicionPunto.y);
                 ctx.stroke();
                 ctx.setLineDash([]);
-                // El valor actual ya lo rotula el plugin de cantidades sobre
-                // la serie; aquí se resalta el punto sin duplicar el número.
+                // Se resalta el punto actual y SOLO aquí se muestra su cantidad;
+                // el resto de puntos del comparativo mensual queda sin rótulos
+                // para no amontonar los valores sobre líneas y ejes.
                 ctx.fillStyle = '#06b6d4';
                 ctx.beginPath();
                 ctx.arc(x, posicionPunto.y, 4, 0, Math.PI * 2);
                 ctx.fill();
+                if (Number.isFinite(totalActual)) {
+                    const tamTxt = 11;
+                    ctx.font = '800 ' + tamTxt + 'px Plus Jakarta Sans, sans-serif';
+                    const anchoTxt = ctx.measureText(txtActual).width;
+                    const bordeDer = Number.isFinite(chart.width) ? chart.width : (area.right + 12);
+                    const cabeDer = (x + 7 + anchoTxt) <= Math.min(bordeDer - 2, area.right + 14);
+                    const tx = cabeDer ? x + 7 : x - 7;
+                    const alineacion = cabeDer ? 'left' : 'right';
+                    let ty = posicionPunto.y - 7;
+                    let base = 'bottom';
+                    if (ty - tamTxt < 2) { ty = posicionPunto.y + 7; base = 'top'; }
+                    const enClaro = !!(chart.canvas && chart.canvas.closest && chart.canvas.closest('.vh-sheet')) || document.documentElement.dataset.veaTheme === 'light';
+                    ctx.textAlign = alineacion;
+                    ctx.textBaseline = base;
+                    ctx.lineJoin = 'round';
+                    ctx.lineWidth = 3;
+                    ctx.strokeStyle = enClaro ? 'rgba(255,255,255,.95)' : 'rgba(2,6,23,.82)';
+                    ctx.strokeText(txtActual, tx, ty);
+                    ctx.fillStyle = enClaro ? '#0e7490' : '#22d3ee';
+                    ctx.fillText(txtActual, tx, ty);
+                }
                 ctx.restore();
             }
         };
