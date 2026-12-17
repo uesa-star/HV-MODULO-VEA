@@ -4810,92 +4810,346 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
             Chart.defaults.plugins.labels = { ...(Chart.defaults.plugins.labels || {}), display: false };
         }
 
-        // F5.03 — Valores visibles únicamente en barras. Las líneas quedan
-        // limpias: se leen con ejes, leyenda y tooltip al pasar el cursor.
+        // F5.03 — Valores visibles en TODAS las gráficas del módulo:
+        // barras verticales/horizontales, líneas (hasta 20 categorías) y donut.
+        // En series densas la etiqueta se rota y se reserva espacio para que
+        // la cantidad nunca quede cortada ni oculta por otra etiqueta.
+        function veaConfigValoresF503(chart, opts) {
+            let propia = {};
+            try { propia = (chart.options && chart.options.plugins && chart.options.plugins.veaValoresBarrasF503) || {}; } catch (_) { propia = {}; }
+            if (propia === false) propia = { off: true };
+            if (opts && typeof opts === 'object' && opts !== true && (
+                opts.size !== undefined || opts.color !== undefined || opts.plain !== undefined ||
+                opts.off !== undefined || opts.disabled !== undefined || opts.rotate !== undefined ||
+                opts.family !== undefined || opts.weight !== undefined || opts.offset !== undefined ||
+                opts.line !== undefined
+            )) return opts;
+            return propia;
+        }
         const VEA_PLUGIN_VALORES_BARRAS_F503 = {
             id: 'veaValoresBarrasF503',
+            beforeUpdate(chart) {
+                const cfg = veaConfigValoresF503(chart);
+                if (cfg && (cfg.off === true || cfg.disabled === true)) return;
+                const tipoBase = chart.config?.type;
+                if (['doughnut', 'pie', 'polarArea', 'radar'].includes(tipoBase)) return;
+                const horizontal = chart.options?.indexAxis === 'y';
+                const escalas = chart.options?.scales || {};
+                (horizontal ? ['x', 'x1'] : ['y', 'y1', 'y2']).forEach(k => {
+                    const sc = escalas[k];
+                    if (!sc || typeof sc !== 'object') return;
+                    if (sc.type && sc.type !== 'linear' && sc.type !== 'logarithmic') return;
+                    if (sc.suggestedMax === undefined && sc.max === undefined && sc.grace === undefined) sc.grace = '18%';
+                });
+            },
             afterDatasetsDraw(chart, _args, opts) {
-                const tipoF503 = chart.config?.type;
-                if (tipoF503 !== 'bar') return;
-                const cantidad = Number(chart.data?.labels?.length || 0);
-                // No rotular la serie semanal de 53 posiciones: los totales
-                // anuales permanecen en la cabecera del gráfico.
-                if (cantidad > 20) return;
-                let propiaF503 = {};
-                try { propiaF503 = (chart.options && chart.options.plugins && chart.options.plugins.veaValoresBarrasF503) || {}; } catch (_) { propiaF503 = {}; }
-                const cfgF503 = (opts && typeof opts === 'object' && (opts.size !== undefined || opts.color !== undefined || opts.plain !== undefined || opts.off !== undefined || opts.disabled !== undefined)) ? opts : propiaF503;
-                if (cfgF503 && (cfgF503.off === true || cfgF503.disabled === true)) return;
-                const {ctx} = chart;
-                const tamF503 = Number(cfgF503.size) > 0 ? Number(cfgF503.size) : 10;
-                const graF503 = cfgF503.weight || '800';
-                const famF503 = cfgF503.family || 'Plus Jakarta Sans';
-                const desplF503 = Number(cfgF503.offset) >= 0 ? Number(cfgF503.offset) : 10;
-                const rotarF503 = cfgF503.rotate === true;
-                const enHojaBlancaF503 = !!(chart.canvas && chart.canvas.closest && chart.canvas.closest('.vh-sheet'));
-                ctx.save();
-                ctx.font = graF503 + ' ' + tamF503 + 'px ' + famF503 + ', sans-serif';
-                ctx.fillStyle = cfgF503.color || (enHojaBlancaF503 ? '#0f172a' : (document.documentElement.dataset.veaTheme === 'light' ? '#0f172a' : '#f8fafc'));
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'bottom';
-                const ordenF503 = (() => {
-                    if (tipoF503 !== 'line') return chart.data.datasets.map((_, i) => i);
-                    const aniosDs = chart.data.datasets.map(ds => Number(String(ds.label || '').replace(/\D/g, '')));
-                    const anioMax = Math.max(...aniosDs.filter(a => Number.isFinite(a)));
-                    const idxActivo = aniosDs.indexOf(anioMax);
-                    return idxActivo >= 0 ? [idxActivo] : chart.data.datasets.map((_, i) => i);
-                })();
+                const cfg = veaConfigValoresF503(chart, opts) || {};
+                if (cfg.off === true || cfg.disabled === true) return;
+                const labels = chart.data?.labels || [];
+                const nLabels = labels.length;
+                if (!nLabels) return;
+                const tipoBase = chart.config?.type;
+                const datasets = chart.data?.datasets || [];
+                const metaInfo = datasets.map((ds, i) => ({
+                    ds,
+                    meta: chart.getDatasetMeta(i),
+                    tipo: ds?.type || tipoBase
+                })).filter(x => x.meta && !x.meta.hidden);
+                if (!metaInfo.length) return;
+                const { ctx } = chart;
+                const canvas = chart.canvas;
+                const area = chart.chartArea || { left: 0, top: 0, right: chart.width || canvas?.width || 0, bottom: chart.height || canvas?.height || 0 };
+                const anchoLienzo = canvas?.width ? (canvas.width / (chart.currentDevicePixelRatio || 1)) : (chart.width || area.right);
+                const altoLienzo = canvas?.height ? (canvas.height / (chart.currentDevicePixelRatio || 1)) : (chart.height || area.bottom);
+                const horizontal = chart.options?.indexAxis === 'y';
+                const enHojaBlanca = !!(canvas && canvas.closest && canvas.closest('.vh-sheet'));
+                const enTemaClaro = enHojaBlanca || document.documentElement.dataset.veaTheme === 'light';
+                const colorBase = cfg.color || (enTemaClaro ? '#0f172a' : '#f8fafc');
+                const graF503 = cfg.weight || '800';
+                const famF503 = cfg.family || 'Plus Jakarta Sans';
                 const puestosF503 = [];
                 const seCruzanF503 = (a, b) => !(a.right < b.left || a.left > b.right || a.bottom < b.top || a.top > b.bottom);
-                ordenF503.forEach((datasetIndex) => {
-                    const dataset = chart.data.datasets[datasetIndex];
-                    const meta = chart.getDatasetMeta(datasetIndex);
-                    if (meta.hidden) return;
-                    meta.data.forEach((element, index) => {
-                        const valor = Number(dataset.data?.[index]);
-                        if (!Number.isFinite(valor) || valor === 0) return;
-                        const pos = element.tooltipPosition();
-                        const horizontal = chart.options?.indexAxis === 'y';
-                        const textoF503 = cfgF503.plain ? String(valor) : valor.toLocaleString('es-PE');
-                        const anchoTextoF503 = ctx.measureText(textoF503).width;
-                        if (horizontal) {
-                            const txF503 = pos.x + 7;
-                            const tyF503 = pos.y;
-                            const cajaF503 = { left:txF503, right:txF503 + anchoTextoF503, top:tyF503 - tamF503 / 2, bottom:tyF503 + tamF503 / 2 };
-                            if (puestosF503.some(p => seCruzanF503(p, cajaF503))) return;
-                            puestosF503.push(cajaF503);
-                            ctx.textAlign = 'left';
-                            ctx.textBaseline = 'middle';
-                            ctx.fillText(textoF503, txF503, tyF503);
-                        } else if (rotarF503) {
-                            const txF503 = pos.x;
-                            const anclaY = pos.y - Math.max(2, desplF503);
-                            const topF503 = anclaY - anchoTextoF503;
-                            const cajaF503 = { left:txF503 - tamF503 / 2, right:txF503 + tamF503 / 2, top:topF503, bottom:anclaY };
-                            if (puestosF503.some(p => seCruzanF503(p, cajaF503))) return;
-                            puestosF503.push(cajaF503);
-                            ctx.save();
-                            ctx.translate(txF503, anclaY);
-                            ctx.rotate(-Math.PI / 2);
-                            ctx.textAlign = 'left';
-                            ctx.textBaseline = 'middle';
-                            ctx.fillText(textoF503, 0, 0);
-                            ctx.restore();
+                const intentarF503 = (caja, dibujar) => {
+                    if (puestosF503.some(p => seCruzanF503(p, caja))) return false;
+                    puestosF503.push(caja);
+                    dibujar();
+                    return true;
+                };
+                const dentroF503 = caja => caja.left >= -1 && caja.right <= anchoLienzo + 1 && caja.top >= -1 && caja.bottom <= altoLienzo + 1;
+                const textoValorF503 = valor => cfg.plain ? String(valor) : Number(valor).toLocaleString('es-PE');
+                const medirF503 = (texto, tam) => {
+                    ctx.save();
+                    ctx.font = graF503 + ' ' + tam + 'px ' + famF503 + ', sans-serif';
+                    const w = ctx.measureText(texto).width;
+                    ctx.restore();
+                    return w;
+                };
+                const dibujarTextoF503 = (texto, x, y, alineacion, base, tam, color, rotar) => {
+                    ctx.save();
+                    ctx.font = graF503 + ' ' + tam + 'px ' + famF503 + ', sans-serif';
+                    ctx.fillStyle = color || colorBase;
+                    ctx.textAlign = alineacion || 'center';
+                    ctx.textBaseline = base || 'bottom';
+                    if (!enTemaClaro && (!color || color === colorBase)) { ctx.shadowColor = 'rgba(2,6,23,.85)'; ctx.shadowBlur = 3; }
+                    if (rotar) {
+                        ctx.translate(x, y);
+                        ctx.rotate(-Math.PI / 2);
+                        ctx.fillText(texto, 0, 0);
+                    } else {
+                        ctx.fillText(texto, x, y);
+                    }
+                    ctx.restore();
+                };
+
+                // Dona/pastel: cantidad en el centro de cada porción; si la
+                // porción es muy pequeña se coloca fuera con línea guía.
+                if (tipoBase === 'doughnut' || tipoBase === 'pie' || tipoBase === 'polarArea') {
+                    const meta = metaInfo[0].meta;
+                    const ds = metaInfo[0].ds;
+                    const cx = Number.isFinite(meta.data?.[0]?.x) ? meta.data[0].x : (area.left + area.right) / 2;
+                    const cy = Number.isFinite(meta.data?.[0]?.y) ? meta.data[0].y : (area.top + area.bottom) / 2;
+                    meta.data.forEach((el, i) => {
+                        const valor = Number(ds.data?.[i]);
+                        if (!Number.isFinite(valor) || valor === 0 || !el) return;
+                        const texto = textoValorF503(valor);
+                        const inicio = Number(el.startAngle), fin = Number(el.endAngle);
+                        const angulo = Number.isFinite(inicio) && Number.isFinite(fin) ? Math.abs(fin - inicio) : Math.PI * 2;
+                        const radioExt = Number(el.outerRadius) || Math.min(area.right - area.left, area.bottom - area.top) / 2;
+                        const radioInt = Number(el.innerRadius) || 0;
+                        const tam = Math.max(9, Math.min(Number(cfg.size) || 13, Math.round(radioExt * 0.17)));
+                        const anchoTxt = medirF503(texto, tam);
+                        const medio = (inicio + fin) / 2;
+                        const yMedio = (radioExt + radioInt) / 2;
+                        const grosor = radioExt - radioInt;
+                        const anchoDisponible = 2 * yMedio * Math.sin(Math.min(angulo / 2, Math.PI / 2));
+                        const puedeDentro = angulo >= 0.24 && grosor > tam + 6 && anchoDisponible > anchoTxt + 10;
+                        if (puedeDentro) {
+                            const pc = (typeof el.getCenterPoint === 'function') ? el.getCenterPoint() : { x: cx + Math.cos(medio) * yMedio, y: cy + Math.sin(medio) * yMedio };
+                            const tx = Number.isFinite(pc?.x) ? pc.x : cx + Math.cos(medio) * yMedio;
+                            const ty = Number.isFinite(pc?.y) ? pc.y : cy + Math.sin(medio) * yMedio;
+                            const caja = { left: tx - anchoTxt / 2 - 1, right: tx + anchoTxt / 2 + 1, top: ty - tam / 2 - 1, bottom: ty + tam / 2 + 1 };
+                            intentarF503(caja, () => {
+                                ctx.save();
+                                ctx.font = graF503 + ' ' + tam + 'px ' + famF503 + ', sans-serif';
+                                ctx.textAlign = 'center';
+                                ctx.textBaseline = 'middle';
+                                ctx.lineWidth = 3;
+                                ctx.strokeStyle = 'rgba(15,23,42,.6)';
+                                ctx.strokeText(texto, tx, ty);
+                                ctx.fillStyle = '#ffffff';
+                                ctx.fillText(texto, tx, ty);
+                                ctx.restore();
+                            });
                         } else {
-                            const txF503 = pos.x;
-                            const tyF503 = Math.max(tamF503 + 2, pos.y - desplF503);
-                            const cajaF503 = { left:txF503 - anchoTextoF503 / 2, right:txF503 + anchoTextoF503 / 2, top:tyF503 - tamF503, bottom:tyF503 };
-                            if (puestosF503.some(p => seCruzanF503(p, cajaF503))) return;
-                            puestosF503.push(cajaF503);
-                            ctx.textAlign = 'center';
-                            ctx.textBaseline = 'bottom';
-                            ctx.fillText(textoF503, txF503, tyF503);
+                            const cosM = Math.cos(medio), sinM = Math.sin(medio);
+                            const alPref = cosM < 0 ? 'right' : 'left';
+                            const alAlt = alPref === 'right' ? 'left' : 'right';
+                            const radioEtq = radioExt + 9;
+                            const ax = cx + cosM * (radioExt + 1.5);
+                            const ay = cy + sinM * (radioExt + 1.5);
+                            const txBase = cx + cosM * radioEtq;
+                            const tyBase = cy + sinM * radioEtq;
+                            // Varios intentos: lado preferido, lado opuesto y
+                            // pequeños desplazamientos para separar porciones
+                            // pequeñas contiguas sin caer dentro del anillo.
+                            const cands = [
+                                { x: txBase, y: tyBase, al: alPref },
+                                { x: txBase, y: tyBase, al: alAlt },
+                                { x: txBase, y: tyBase - tam - 5, al: alPref },
+                                { x: txBase, y: tyBase - tam - 5, al: alAlt },
+                                { x: txBase, y: tyBase + tam + 5, al: alPref },
+                                { x: txBase, y: tyBase + tam + 5, al: alAlt },
+                                { x: txBase + cosM * (tam + 4), y: tyBase + sinM * (tam + 4), al: alPref },
+                                { x: txBase - sinM * (tam + 8), y: tyBase + cosM * (tam + 8), al: alPref },
+                                { x: txBase + sinM * (tam + 8), y: tyBase - cosM * (tam + 8), al: alPref }
+                            ];
+                            for (const cand of cands) {
+                                const left = cand.al === 'right' ? cand.x - anchoTxt : cand.x;
+                                const caja = { left: left - 2, right: left + anchoTxt + 2, top: cand.y - tam / 2 - 2, bottom: cand.y + tam / 2 + 2 };
+                                if (!dentroF503(caja)) continue;
+                                const puesto = intentarF503(caja, () => {
+                                    const bordeX = cand.al === 'right' ? cand.x : cand.x;
+                                    ctx.save();
+                                    ctx.strokeStyle = 'rgba(148,163,184,.85)';
+                                    ctx.lineWidth = 1;
+                                    ctx.beginPath();
+                                    ctx.moveTo(ax, ay);
+                                    ctx.lineTo(bordeX, cand.y);
+                                    ctx.stroke();
+                                    ctx.restore();
+                                    dibujarTextoF503(texto, cand.x, cand.y, cand.al, 'middle', tam, colorBase, false);
+                                });
+                                if (puesto) return;
+                            }
+                        }
+                    });
+                    return;
+                }
+
+                const tamBase = Number(cfg.size) > 0 ? Number(cfg.size) : (nLabels <= 4 ? 14 : nLabels <= 8 ? 13 : nLabels <= 13 ? 12 : 11);
+                const desplF503 = Number(cfg.offset) >= 0 ? Number(cfg.offset) : (horizontal ? 7 : 8);
+                const colorTexto = cfg.color || colorBase;
+
+                // Series de barras (incluye gráficos mixtos barra + línea).
+                const candBarras = [];
+                metaInfo.forEach(({ ds, meta, tipo }) => {
+                    if (tipo !== 'bar') return;
+                    const esHorizontal = horizontal;
+                    if (!esHorizontal && nLabels > 20) return; // series semanales densas: sin etiquetas
+                    if (esHorizontal && nLabels > 80) return;
+                    meta.data.forEach((el, index) => {
+                        const valor = Number(ds.data?.[index]);
+                        if (!Number.isFinite(valor) || valor === 0 || !el) return;
+                        let ex = Number(el.x), ey = Number(el.y), base = Number(el.base);
+                        if (!Number.isFinite(ex)) { const p = el.tooltipPosition?.(); if (p) { ex = p.x; ey = p.y; } }
+                        if (!Number.isFinite(ex) || !Number.isFinite(ey)) return;
+                        if (esHorizontal) {
+                            const fin = Number.isFinite(base) ? Math.max(ex, base) : ex;
+                            candBarras.push({ valor, texto: textoValorF503(valor), x: fin, y: ey, ds, index });
+                        } else {
+                            const tope = Number.isFinite(base) ? Math.min(ey, base) : ey;
+                            candBarras.push({ valor, texto: textoValorF503(valor), x: ex, y: tope, ds, index });
                         }
                     });
                 });
-                ctx.restore();
+
+                if (candBarras.length) {
+                    let rotar = cfg.rotate === true;
+                    let tam = tamBase;
+                    if (horizontal) {
+                        candBarras.sort((a, b) => a.y - b.y);
+                        candBarras.forEach(c => {
+                            const anchoTxt = medirF503(c.texto, tam);
+                            const tx = c.x + desplF503;
+                            const ty = c.y;
+                            const cajaExt = { left: tx, right: tx + anchoTxt, top: ty - tam / 2 - 1, bottom: ty + tam / 2 + 1 };
+                            const dibujarExt = () => {
+                                ctx.save();
+                                ctx.font = graF503 + ' ' + tam + 'px ' + famF503 + ', sans-serif';
+                                ctx.textAlign = 'left';
+                                ctx.textBaseline = 'middle';
+                                ctx.fillStyle = colorTexto;
+                                if (!enTemaClaro) { ctx.shadowColor = 'rgba(2,6,23,.85)'; ctx.shadowBlur = 3; }
+                                ctx.fillText(c.texto, tx, ty);
+                                ctx.restore();
+                            };
+                            if (cajaExt.left >= area.left && cajaExt.right <= area.right + 1 && cajaExt.top >= 0 && cajaExt.bottom <= altoLienzo && intentarF503(cajaExt, dibujarExt)) return;
+                            // Si no cabe a la derecha, se dibuja dentro del extremo de la barra.
+                            const txInt = Math.max(area.left + 3, c.x - 5);
+                            const cajaInt = { left: txInt - anchoTxt, right: txInt, top: ty - tam / 2 - 1, bottom: ty + tam / 2 + 1 };
+                            if (cajaInt.left >= area.left - 1 && cajaInt.right <= area.right + 1 && intentarF503(cajaInt, () => dibujarTextoF503(c.texto, txInt, ty, 'right', 'middle', tam, '#ffffff', false))) return;
+                            dibujarTextoF503(c.texto, tx, ty, 'left', 'middle', tam, colorTexto, false);
+                        });
+                        candBarras.length = 0;
+                    } else {
+                        const xs = [...new Set(candBarras.map(c => Math.round(c.x * 10) / 10))].sort((a, b) => a - b);
+                        let minGap = Infinity;
+                        for (let k = 1; k < xs.length; k++) {
+                            const d = xs[k] - xs[k - 1];
+                            if (d > 0.5 && d < minGap) minGap = d;
+                        }
+                        const maxAncho = candBarras.reduce((m, c) => Math.max(m, medirF503(c.texto, tamBase)), 0);
+                        if (!Number.isFinite(minGap)) minGap = maxAncho + 10;
+                        if (cfg.rotate !== false && (candBarras.length > 1 && minGap < maxAncho + 4)) rotar = true;
+                        if (rotar && cfg.size === undefined) {
+                            if (minGap < tam + 1) tam = Math.max(7, Math.floor(minGap) - 1);
+                        }
+                        // Si no se rota pero el espacio es menor que el texto, rotar es la única forma de mostrar todos.
+                        if (!rotar && candBarras.length > 1 && minGap < maxAncho + 3) {
+                            rotar = cfg.rotate !== false;
+                            if (rotar && cfg.size === undefined && minGap < tam + 1) tam = Math.max(7, Math.floor(minGap) - 1);
+                        }
+                        candBarras.sort((a, b) => a.x - b.x || a.y - b.y);
+                        candBarras.forEach(c => {
+                            const anchoTxt = medirF503(c.texto, tam);
+                            if (rotar) {
+                                const anclaY = Math.max(anchoTxt + 2, c.y - Math.max(2, desplF503));
+                                const tx = c.x;
+                                const caja = { left: tx - tam / 2 - 1, right: tx + tam / 2 + 1, top: anclaY - anchoTxt, bottom: anclaY };
+                                intentarF503(caja, () => dibujarTextoF503(c.texto, tx, anclaY, 'left', 'middle', tam, colorTexto, true));
+                            } else {
+                                const tx = c.x;
+                                const ty = Math.max(tam + 2, c.y - desplF503);
+                                const caja = { left: tx - anchoTxt / 2, right: tx + anchoTxt / 2, top: ty - tam - 1, bottom: ty };
+                                const dibujar = () => dibujarTextoF503(c.texto, tx, ty, 'center', 'bottom', tam, colorTexto, false);
+                                if (intentarF503(caja, dibujar)) return;
+                                // Reintento dentro de la barra si dos etiquetas coinciden.
+                                const tyInt = Math.max(tam + 2, c.y + tam + 2);
+                                const cajaInt = { left: tx - anchoTxt / 2, right: tx + anchoTxt / 2, top: c.y + 1, bottom: tyInt };
+                                intentarF503(cajaInt, () => {
+                                    ctx.save();
+                                    ctx.font = graF503 + ' ' + tam + 'px ' + famF503 + ', sans-serif';
+                                    ctx.textAlign = 'center';
+                                    ctx.textBaseline = 'top';
+                                    ctx.lineWidth = 3;
+                                    ctx.strokeStyle = 'rgba(15,23,42,.45)';
+                                    ctx.strokeText(c.texto, tx, c.y + 2);
+                                    ctx.fillStyle = '#ffffff';
+                                    ctx.fillText(c.texto, tx, c.y + 2);
+                                    ctx.restore();
+                                });
+                            }
+                        });
+                        candBarras.length = 0;
+                    }
+                }
+
+                // Series de líneas: valores junto a cada punto (hasta 20 categorías).
+                if (cfg.line === false) return;
+                if (nLabels > 20) return;
+                const candLineas = [];
+                let totalLineas = 0;
+                metaInfo.forEach(({ ds, meta, tipo }) => {
+                    if (tipo !== 'line') return;
+                    meta.data.forEach((el, index) => {
+                        const valor = Number(ds.data?.[index]);
+                        if (!Number.isFinite(valor) || valor === 0 || !el) return;
+                        const p = el.tooltipPosition ? el.tooltipPosition() : { x: el.x, y: el.y };
+                        if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) return;
+                        totalLineas++;
+                        candLineas.push({ texto: textoValorF503(valor), x: p.x, y: p.y, ds, index });
+                    });
+                });
+                if (!candLineas.length) return;
+                let tamL = tamBase;
+                if (cfg.size === undefined) {
+                    if (totalLineas > 60) tamL = 9;
+                    else if (totalLineas > 40) tamL = 10;
+                    else if (totalLineas > 24) tamL = 11;
+                    else if (totalLineas > 12) tamL = 12;
+                    else tamL = Math.min(tamL, 14);
+                }
+                const offL = Number(cfg.offset) >= 0 ? Number(cfg.offset) : 7;
+                candLineas.sort((a, b) => a.x - b.x || a.y - b.y);
+                candLineas.forEach(c => {
+                    const anchoTxt = medirF503(c.texto, tamL);
+                    const intentos = [
+                        { tx: c.x, ty: c.y - offL, al: 'center', base: 'bottom', caja: { left: c.x - anchoTxt / 2, right: c.x + anchoTxt / 2, top: c.y - offL - tamL - 1, bottom: c.y - offL } },
+                        { tx: c.x, ty: c.y + offL, al: 'center', base: 'top', caja: { left: c.x - anchoTxt / 2, right: c.x + anchoTxt / 2, top: c.y + offL, bottom: c.y + offL + tamL + 1 } },
+                        { tx: c.x - offL, ty: c.y, al: 'right', base: 'middle', caja: { left: c.x - offL - anchoTxt, right: c.x - offL, top: c.y - tamL / 2 - 1, bottom: c.y + tamL / 2 + 1 } },
+                        { tx: c.x + offL, ty: c.y, al: 'left', base: 'middle', caja: { left: c.x + offL, right: c.x + offL + anchoTxt, top: c.y - tamL / 2 - 1, bottom: c.y + tamL / 2 + 1 } }
+                    ];
+                    for (const it of intentos) {
+                        if (!dentroF503(it.caja) && nLabels > 2) continue;
+                        if (!intentarF503(it.caja, () => dibujarTextoF503(c.texto, it.tx, it.ty, it.al, it.base, tamL, colorTexto, false))) continue;
+                        return;
+                    }
+                });
             }
         };
         if (typeof Chart !== 'undefined' && Chart.register) Chart.register(VEA_PLUGIN_VALORES_BARRAS_F503);
+        // F5.03 — margen superior/derecho para que las cantidades sobre barras
+        // y puntos nunca queden cortadas por el borde del lienzo.
+        if (typeof Chart !== 'undefined' && Chart.defaults) {
+            Chart.defaults.layout = Chart.defaults.layout || {};
+            const padLayoutF503 = Chart.defaults.layout.padding || {};
+            Chart.defaults.layout.padding = {
+                ...padLayoutF503,
+                top: Math.max(20, Number(padLayoutF503.top) || 0),
+                right: Math.max(12, Number(padLayoutF503.right) || 0),
+                left: Math.max(4, Number(padLayoutF503.left) || 0)
+            };
+        }
         // VEA_PLUGIN_CONTRASTE_GRAFICOS_20260915 — presentación únicamente.
         const VEA_PLUGIN_CONTRASTE_GRAFICOS_20260915 = {
             id: 'veaContrasteGraficos20260915',
@@ -4999,11 +5253,12 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
                 ctx.lineTo(x, posicionPunto.y);
                 ctx.stroke();
                 ctx.setLineDash([]);
+                // El valor actual ya lo rotula el plugin de cantidades sobre
+                // la serie; aquí se resalta el punto sin duplicar el número.
                 ctx.fillStyle = '#06b6d4';
-                ctx.font = '800 10px Plus Jakarta Sans, sans-serif';
-                ctx.textAlign = 'left';
-                ctx.textBaseline = 'bottom';
-                ctx.fillText(txtActual, x + 7, posicionPunto.y - 7);
+                ctx.beginPath();
+                ctx.arc(x, posicionPunto.y, 4, 0, Math.PI * 2);
+                ctx.fill();
                 ctx.restore();
             }
         };
@@ -16839,17 +17094,24 @@ tr.act td.barra span{background:linear-gradient(90deg,#0b7a5a,#10b981)}
                         if (escY.max !== undefined) delete escY.max;
                     }
                 }
-                // Etiquetas de valores sobre las barras de las láminas.
-                if (!sem && (mes || crudo.type === 'bar') && (!mes || esSalaArboF469)) {
+                // Etiquetas de valores en las láminas: todas las gráficas no
+                // semanales (barras, mes, líneas con hasta 20 categorías y dona).
+                if (!sem) {
                     const nSeriesEtq = (datosExp.datasets || []).length;
+                    const nCatsEtq = (datosExp.labels || []).length;
+                    const tipoCrudoEtq = String(crudo.type || '').toLowerCase();
                     if (mes) {
                         opciones.plugins.veaValoresBarrasF503 = nSeriesEtq > 1
                             ? { size: 11, weight: '700', color: '#1f2937', offset: 5, family: 'Arial', rotate: true }
                             : { size: 14, weight: '700', color: '#1f2937', offset: 8, family: 'Arial' };
-                    } else {
+                    } else if (tipoCrudoEtq === 'bar') {
                         opciones.plugins.veaValoresBarrasF503 = esSalaArboF469
                             ? { size: 17, weight: '700', color: '#1f2937', offset: 10, family: 'Arial' }
                             : { size: 17, weight: '700', color: '#404040', offset: 12, plain: true, family: 'Arial' };
+                    } else if (tipoCrudoEtq === 'line' && nCatsEtq <= 20) {
+                        opciones.plugins.veaValoresBarrasF503 = { size: nCatsEtq > 8 ? 13 : 15, weight: '700', color: '#1f2937', offset: 8, family: 'Arial' };
+                    } else if (tipoCrudoEtq === 'doughnut' || tipoCrudoEtq === 'pie' || tipoCrudoEtq === 'polarArea') {
+                        opciones.plugins.veaValoresBarrasF503 = { size: 15, weight: '700', color: '#0f172a', family: 'Arial' };
                     }
                 }
                 const off = document.createElement('canvas');
@@ -25564,13 +25826,13 @@ window.admPresenciaCargar = admPresenciaCargar;
     const totalesAnuales = aniosComparacion.map(anio=>FILAS.filter(r=>r.tema===estado.tema && r.anio===anio && (estado.tema!=='VEA' || r.grupo===estado.evento)).reduce((s,r)=>s+r.casos,0));
     const etqBarrasArboSala = (cfgEtq) => esArbo ? { veaValoresBarrasF503: Object.assign({ color:'#0f172a', weight:'800', family:'Arial', offset:5 }, cfgEtq || {}) } : {};
     crear('chInfAnual', { type:'bar', data:{ labels:aniosComparacion.map(String), datasets:[{ label:'Casos', data:totalesAnuales, backgroundColor:aniosComparacion.map((_,i)=>PALETA[i%PALETA.length]), borderRadius:4 }] },
-      options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{display:false},...etqBarrasArboSala({ size:11 })},scales:{y:{beginAtZero:true,ticks:{precision:0,font:{size:8}},grid:{color:'#eef2f7'}},x:{grid:{display:false},ticks:{font:{size:9}}}}} });
+      options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{display:false},...etqBarrasArboSala({ size:14 })},scales:{y:{beginAtZero:true,ticks:{precision:0,font:{size:8}},grid:{color:'#eef2f7'}},x:{grid:{display:false},ticks:{font:{size:9}}}}} });
 
     const confEdad = estado.tema==='VEA' && typeof obtenerConfiguracionEdadEventoVea==='function' ? (obtenerConfiguracionEdadEventoVea(estado.evento)||[]) : [];
     const etiquetasEdad = confEdad.length ? confEdad.map(g=>g[0]) : ['< 1 año','1–4 años','5–11 años','12–17 años','18–29 años','30–59 años','60+ años'];
     const clavesEdad = confEdad.length ? confEdad.map(g=>g[1]) : ['A < 1a','A 1-4 a','A 5-11 a','A 12-17 a','A 18-29 a','A 30-59 a','A >60 a'];
     const datasetsEdad = aniosComparacion.map((anio,i)=>({label:String(anio),data:clavesEdad.map(k=>FILAS.filter(r=>r.tema===estado.tema && r.anio===anio && (estado.tema!=='VEA' || r.grupo===estado.evento)).reduce((s,r)=>s+(Number(r.edades?.[k])||0),0)),backgroundColor:PALETA[i%PALETA.length],borderRadius:3}));
-    crear('chInfEdad',{type:'bar',data:{labels:etiquetasEdad,datasets:datasetsEdad},options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{position:'bottom',labels:{boxWidth:9,font:{size:8}}},...etqBarrasArboSala({ size:7, weight:'700', offset:2 })},scales:{y:{beginAtZero:true,ticks:{precision:0,font:{size:8}},grid:{color:'#eef2f7'}},x:{grid:{display:false},ticks:{font:{size:7},autoSkip:false}}}}});
+    crear('chInfEdad',{type:'bar',data:{labels:etiquetasEdad,datasets:datasetsEdad},options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{position:'bottom',labels:{boxWidth:9,font:{size:8}}},...etqBarrasArboSala({ size:9, weight:'700', offset:3 })},scales:{y:{beginAtZero:true,ticks:{precision:0,font:{size:8}},grid:{color:'#eef2f7'}},x:{grid:{display:false},ticks:{font:{size:7},autoSkip:false}}}}});
 
     // comparación semanal con la S.E. elegida resaltada para el año más reciente.
     if (!esArbo) {
@@ -25668,7 +25930,7 @@ window.admPresenciaCargar = admPresenciaCargar;
           plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:(ctx)=>{
             const v = Number(ctx.parsed.y) || 0;
             return `${nf(v)} casos (${lab.total ? (v*100/lab.total).toFixed(1) : '0.0'}%)`;
-          } } }, ...etqBarrasArboSala({ size:11 }) },
+          } } }, ...etqBarrasArboSala({ size:14 }) },
           scales:{ y:{ beginAtZero:true, ticks:{precision:0,font:{size:8}}, grid:{color:'#eef2f7'} },
                    x:{ grid:{display:false}, ticks:{font:{size:8},autoSkip:false} } } }
       });
@@ -25685,7 +25947,7 @@ window.admPresenciaCargar = admPresenciaCargar;
         type:'bar',
         data:{ labels:etiquetasMes, datasets:[{ label:'Hospitalizados', data:hospPorMes.map((v,idx)=> idx < ultimoMesHosp ? v : null), backgroundColor:'#be123c', borderRadius:3 }] },
         options:{ responsive:true, maintainAspectRatio:false, animation:false,
-          plugins:{ legend:{display:false}, ...etqBarrasArboSala({ size:10, weight:'700', offset:4 }) },
+          plugins:{ legend:{display:false}, ...etqBarrasArboSala({ size:12, weight:'700', offset:4 }) },
           scales:{ y:{ beginAtZero:true, ticks:{precision:0,font:{size:8}}, grid:{color:'#eef2f7'} },
                    x:{ grid:{display:false}, ticks:{font:{size:7},autoSkip:false} } } }
       });
