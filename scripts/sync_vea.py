@@ -381,6 +381,207 @@ def completar_ingreso_febriles(rows: list[dict[str, Any]]) -> list[dict[str, Any
     return rows
 
 
+DIABETES_COLUMNAS_CASOS = (
+    "casos", "n_casos", "n_de_casos", "no_de_casos", "nro_casos", "nro_de_casos",
+    "numero_casos", "numero_de_casos", "num_casos", "num_de_casos", "cantidad",
+    "cantidad_de_casos", "total", "total_casos", "casos_confirmados", "n",
+)
+DIABETES_MESES_MAPA = {
+    "ENE": "Ene", "ENERO": "Ene", "FEB": "Feb", "FEBRERO": "Feb",
+    "MAR": "Mar", "MARZO": "Mar", "ABR": "Abr", "ABRIL": "Abr",
+    "MAY": "May", "MAYO": "May", "JUN": "Jun", "JUNIO": "Jun",
+    "JUL": "Jul", "JULIO": "Jul", "AGO": "Ago", "AGOSTO": "Ago",
+    "SEP": "Sep", "SET": "Sep", "SEPTIEMBRE": "Sep", "SETIEMBRE": "Sep",
+    "OCT": "Oct", "OCTUBRE": "Oct", "NOV": "Nov", "NOVIEMBRE": "Nov",
+    "DIC": "Dic", "DICIEMBRE": "Dic",
+}
+DIABETES_TIPOS_CODIGO = {"1": "Tipo 1", "2": "Tipo 2", "3": "Gestacional", "4": "Otros"}
+
+
+def _texto_ascii_mayus(valor: Any) -> str:
+    texto = unicodedata.normalize("NFKD", str(valor or "")).encode("ascii", "ignore").decode()
+    return re.sub(r"\s+", " ", texto).strip().upper()
+
+
+def _entero_diabetes(valor: Any) -> int | None:
+    if valor is None or isinstance(valor, bool):
+        return None
+    if isinstance(valor, (int, float)):
+        return int(valor) if float(valor).is_integer() else None
+    texto = str(valor).strip()
+    if not texto:
+        return None
+    try:
+        numero = float(texto)
+    except ValueError:
+        return None
+    return int(numero) if numero.is_integer() else None
+
+
+def _fecha_diabetes(valor: Any) -> date | None:
+    if isinstance(valor, datetime):
+        return valor.date()
+    if isinstance(valor, date):
+        return valor
+    if valor is None:
+        return None
+    texto = str(valor).strip()
+    if not texto:
+        return None
+    iso = re.match(r"^(\d{4})[-/](\d{1,2})[-/](\d{1,2})", texto)
+    if iso:
+        try:
+            return date(int(iso.group(1)), int(iso.group(2)), int(iso.group(3)))
+        except ValueError:
+            return None
+    dmy = re.match(r"^(\d{1,2})[-/](\d{1,2})[-/](\d{4})", texto)
+    if dmy:
+        try:
+            return date(int(dmy.group(3)), int(dmy.group(2)), int(dmy.group(1)))
+        except ValueError:
+            return None
+    if re.match(r"^\d+(\.\d+)?$", texto):
+        serial = float(texto)
+        if 20000 <= serial < 60000:
+            return (datetime(1899, 12, 30) + timedelta(days=int(serial))).date()
+    return None
+
+
+def _mes_diabetes(valor: Any) -> str | None:
+    if valor is None:
+        return None
+    if isinstance(valor, (datetime, date)):
+        return MESES_CORTOS[valor.month - 1]
+    texto = str(valor).strip()
+    if not texto:
+        return None
+    if re.match(r"^\d{4}[-/]", texto):
+        fecha = _fecha_diabetes(texto)
+        return MESES_CORTOS[fecha.month - 1] if fecha else None
+    numero = _entero_diabetes(texto)
+    if numero is not None and 1 <= numero <= 12:
+        return MESES_CORTOS[numero - 1]
+    return DIABETES_MESES_MAPA.get(_texto_ascii_mayus(texto).replace(".", ""))
+
+
+def _sexo_diabetes(valor: Any) -> str:
+    s = _texto_ascii_mayus(valor).replace(".", "")
+    if not s:
+        return "No especificado"
+    if s in ("F", "FEMENINO", "FEMENINA", "MUJER", "FEMALE", "2"):
+        return "Femenino"
+    if s in ("M", "MASCULINO", "MASCULINA", "HOMBRE", "VARON", "H", "MALE", "1"):
+        return "Masculino"
+    return s.capitalize()
+
+
+def _tipo_diabetes(valor: Any) -> str:
+    if valor is None or str(valor).strip() == "":
+        return "No especificado"
+    codigo = _entero_diabetes(valor)
+    if codigo is not None and str(codigo) in DIABETES_TIPOS_CODIGO:
+        return DIABETES_TIPOS_CODIGO[str(codigo)]
+    bruto = re.sub(r"\s+", " ", str(valor).strip())
+    s = _texto_ascii_mayus(bruto)
+    if "GESTAC" in s:
+        return "Gestacional"
+    if "PREDIAB" in s or re.search(r"PRE\s*DIAB", s):
+        return "Prediabetes"
+    if re.search(r"(^| )1( |$)", s) or " I " in f" {s} " or any(t in s for t in ("TIPO1", "TIPO 1", "DM1", "DM 1", "T1DM")):
+        return "Tipo 1"
+    if re.search(r"(^| )2( |$)", s) or " II " in f" {s} " or any(t in s for t in ("TIPO2", "TIPO 2", "DM2", "DM 2", "T2DM")):
+        return "Tipo 2"
+    if any(t in s for t in ("OTRO", "OTRA", "SECUNDAR", "LADA", "MODY")):
+        return "Otros"
+    return bruto[:1].upper() + bruto[1:]
+
+
+def parse_diabetes(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Convierte la hoja DIABETES en filas agregadas (sin datos identificables).
+
+    El Master puede traer:
+    - Registros individuales (HIS): una fila por persona con ano, semana,
+      fecha_cap, sexo y tdiabetes; se cuenta 1 caso por fila.
+    - Filas ya agregadas (ano, mes, sexo, tipo y cantidad de casos): se respeta
+      la columna de casos.
+    En ambos casos se agrupa por (ano, mes, sexo, tipo) sumando casos, de modo
+    que Supabase nunca recibe nombres, DNI ni otras columnas identificables.
+    """
+    if not rows:
+        return []
+    columnas = {k for fila in rows if isinstance(fila, dict) for k in fila}
+    usa_casos = any(col in columnas for col in DIABETES_COLUMNAS_CASOS)
+    buckets: dict[tuple[int, str, str, str], int] = {}
+    descartadas = 0
+    total_casos = 0
+    for fila in rows:
+        if not isinstance(fila, dict):
+            continue
+        fecha = _fecha_diabetes(fila.get("fecha_cap")) or _fecha_diabetes(fila.get("fecha_reg"))
+        anio = _entero_diabetes(fila.get("ano"))
+        if anio is None:
+            anio = _entero_diabetes(fila.get("anio"))
+        if anio is None and fecha:
+            anio = fecha.year
+        if anio is None or not 1900 <= anio <= 2100:
+            descartadas += 1
+            continue
+        mes = _mes_diabetes(fila.get("mes"))
+        if not mes and fecha:
+            numero_mes = fecha.month
+            if fecha.year == anio - 1 and numero_mes == 12:
+                numero_mes = 1  # la S.E. 1 puede caer en los últimos días de diciembre
+            elif fecha.year == anio + 1 and numero_mes == 1:
+                numero_mes = 12
+            mes = MESES_CORTOS[numero_mes - 1]
+        sexo_valor = fila.get("sexo")
+        if sexo_valor in (None, ""):
+            sexo_valor = fila.get("genero")
+        sexo = _sexo_diabetes(sexo_valor)
+        tipo = _tipo_diabetes(fila.get("tdiabetes"))
+        if tipo == "No especificado":
+            for col in ("tipo_de_diabetes", "tipo_diabetes", "tipo_de_dm", "tipo", "clasificacion"):
+                if fila.get(col) not in (None, ""):
+                    tipo = _tipo_diabetes(fila.get(col))
+                    break
+        if usa_casos:
+            bruto = next((fila.get(col) for col in DIABETES_COLUMNAS_CASOS if col in fila), None)
+            if bruto is None or str(bruto).strip() == "":
+                casos = 1
+            else:
+                try:
+                    casos = max(0, int(round(float(str(bruto).strip().replace(",", "")))))
+                except ValueError:
+                    casos = 0
+        else:
+            casos = 1
+        total_casos += casos
+        clave = (anio, mes or "", sexo, tipo)
+        buckets[clave] = buckets.get(clave, 0) + casos
+    orden_mes = {m: i for i, m in enumerate(MESES_CORTOS)}
+    orden_sexo = {"Femenino": 0, "Masculino": 1, "No especificado": 2}
+    orden_tipo = {"Tipo 1": 0, "Tipo 2": 1, "Gestacional": 2, "Prediabetes": 3, "Otros": 4, "No especificado": 5}
+    salida = []
+    for clave in sorted(
+        buckets,
+        key=lambda k: (k[0], orden_mes.get(k[1], 99), orden_sexo.get(k[2], 9), orden_tipo.get(k[3], 9), k[3]),
+    ):
+        anio, mes, sexo, tipo = clave
+        salida.append({
+            "ano": str(anio),
+            "mes": mes or None,
+            "sexo": sexo,
+            "tipo_de_diabetes": tipo,
+            "casos": str(buckets[clave]),
+        })
+    print(
+        f"diabetes: {len(rows)} fila(s) de origen -> {len(salida)} fila(s) agregadas "
+        f"({total_casos} casos; {'columna de casos' if usa_casos else '1 caso por fila'}"
+        + (f"; {descartadas} descartada(s) sin año válido" if descartadas else "") + ")"
+    )
+    return salida
+
+
 def filtrar_filas_header_ano(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Descarta filas cabecera duplicadas como datos (ano='ANO', semana='SEMANA'...)."""
     limpias: list[dict[str, Any]] = []
@@ -444,6 +645,11 @@ def main() -> int:
                 optional_present.append(sheet)
             else:
                 optional_missing.append(sheet)
+
+        # DIABETES: el Master trae registros individuales (o filas agregadas);
+        # se resume a (ano, mes, sexo, tipo, casos) para no guardar datos personales.
+        if "diabetes" in parsed:
+            parsed["diabetes"] = parse_diabetes(parsed["diabetes"])
 
         workbook.close()
     finally:
