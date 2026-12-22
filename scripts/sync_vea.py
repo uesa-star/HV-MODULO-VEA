@@ -5,7 +5,7 @@ Las credenciales se leen exclusivamente desde variables de entorno de GitHub Act
 
 Regla operativa:
 - Obligatorias: EDAS, IRAS, FEBRILES, INDIVIDUAL, SOAT.
-- Opcionales: VIH, TBC. Si no existen en el Master, no bloquean la carga ni se altera
+- Opcionales: VIH, TBC, INVI, DIABETES. Si no existen en el Master, no bloquean la carga ni se altera
   el contenido existente de esas tablas en Supabase.
 """
 from __future__ import annotations
@@ -38,6 +38,7 @@ OPTIONAL_SHEETS = {
     "VIH": "vih",
     "TBC": "tbc",
     "INVI": "invi",
+    "DIABETES": "diabetes",
 }
 
 BATCH = 500

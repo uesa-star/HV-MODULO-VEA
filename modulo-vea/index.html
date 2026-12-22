@@ -127,6 +127,7 @@ Fecha de protección: 2026-09-16
         #contentVih,
         #contentTbc,
         #contentIass,
+        #contentDiabetes,
         #contentConfiguracion,
         #contentDatos {
             width: 100%;
@@ -1389,24 +1390,28 @@ html[data-vea-theme="light"] #bandaSituacionCompleta [class~="text-white"]{color
 html[data-vea-theme="light"] #bandaInfoBtn{background:rgba(255,255,255,.7)!important;border-color:currentColor!important;color:inherit!important}
 html[data-vea-theme="light"] canvas{filter:saturate(1.06) contrast(1.02)}
 /* F4.73 — Cobertura uniforme del tema claro para módulos 01–07 y contenido dinámico. */
-html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentArbovirosis,#contentSoat,#contentVih,#contentTbc,#contentIass){color:#0f172a!important}
-html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentArbovirosis,#contentSoat,#contentVih,#contentTbc,#contentIass) [class*="bg-slate-800"]{background:#e8eef6!important}
-html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentArbovirosis,#contentSoat,#contentVih,#contentTbc,#contentIass) [class*="bg-blue-950"]{background:#eff6ff!important}
-html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentArbovirosis,#contentSoat,#contentVih,#contentTbc,#contentIass) [class*="bg-cyan-950"]{background:#ecfeff!important}
-html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentArbovirosis,#contentSoat,#contentVih,#contentTbc,#contentIass) [class*="bg-emerald-950"]{background:#ecfdf5!important}
-html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentArbovirosis,#contentSoat,#contentVih,#contentTbc,#contentIass) [class*="bg-amber-950"]{background:#fffbeb!important}
-html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentArbovirosis,#contentSoat,#contentVih,#contentTbc,#contentIass) [class*="bg-red-950"],
-html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentArbovirosis,#contentSoat,#contentVih,#contentTbc,#contentIass) [class*="bg-rose-950"]{background:#fff1f2!important}
-html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentArbovirosis,#contentSoat,#contentVih,#contentTbc,#contentIass) [class*="divide-slate"]>*+*{border-color:#d7e0eb!important}
-html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentArbovirosis,#contentSoat,#contentVih,#contentTbc,#contentIass) [class*="rounded-xl"][class*="border"]:not(button):not(select):not(input),
-html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentArbovirosis,#contentSoat,#contentVih,#contentTbc,#contentIass) [class*="rounded-2xl"][class*="border"]:not(button):not(select):not(input){border-color:#d2ddea!important;box-shadow:0 4px 14px rgba(15,23,42,.055)}
-html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentArbovirosis,#contentSoat,#contentVih,#contentTbc,#contentIass) table thead,
-html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentArbovirosis,#contentSoat,#contentVih,#contentTbc,#contentIass) table tfoot{background:#e8eef6!important;color:#0f172a!important}
-html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentArbovirosis,#contentSoat,#contentVih,#contentTbc,#contentIass) table tbody tr{border-color:#d7e0eb!important}
-html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentArbovirosis,#contentSoat,#contentVih,#contentTbc,#contentIass) select,
-html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentArbovirosis,#contentSoat,#contentVih,#contentTbc,#contentIass) input{background:#f8fafc!important;border-color:#b9c8d9!important;color:#0f172a!important}
-html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentArbovirosis,#contentSoat,#contentVih,#contentTbc,#contentIass) ::placeholder{color:#64748b!important}
-html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentArbovirosis,#contentSoat,#contentVih,#contentTbc,#contentIass) [role="tooltip"]{background:#ffffff!important;border-color:#cbd8e6!important;color:#0f172a!important}
+html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentArbovirosis,#contentSoat,#contentVih,#contentTbc,#contentIass,#contentDiabetes){color:#0f172a!important}
+html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentArbovirosis,#contentSoat,#contentVih,#contentTbc,#contentIass,#contentDiabetes) [class*="bg-slate-800"]{background:#e8eef6!important}
+html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentArbovirosis,#contentSoat,#contentVih,#contentTbc,#contentIass,#contentDiabetes) [class*="bg-blue-950"]{background:#eff6ff!important}
+html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentArbovirosis,#contentSoat,#contentVih,#contentTbc,#contentIass,#contentDiabetes) [class*="bg-cyan-950"]{background:#ecfeff!important}
+html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentArbovirosis,#contentSoat,#contentVih,#contentTbc,#contentIass,#contentDiabetes) [class*="bg-emerald-950"]{background:#ecfdf5!important}
+html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentArbovirosis,#contentSoat,#contentVih,#contentTbc,#contentIass,#contentDiabetes) [class*="bg-amber-950"]{background:#fffbeb!important}
+html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentArbovirosis,#contentSoat,#contentVih,#contentTbc,#contentIass,#contentDiabetes) [class*="bg-red-950"],
+html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentArbovirosis,#contentSoat,#contentVih,#contentTbc,#contentIass,#contentDiabetes) [class*="bg-rose-950"]{background:#fff1f2!important}
+html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentArbovirosis,#contentSoat,#contentVih,#contentTbc,#contentIass,#contentDiabetes) [class*="divide-slate"]>*+*{border-color:#d7e0eb!important}
+html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentArbovirosis,#contentSoat,#contentVih,#contentTbc,#contentIass,#contentDiabetes) [class*="rounded-xl"][class*="border"]:not(button):not(select):not(input),
+html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentArbovirosis,#contentSoat,#contentVih,#contentTbc,#contentIass,#contentDiabetes) [class*="rounded-2xl"][class*="border"]:not(button):not(select):not(input){border-color:#d2ddea!important;box-shadow:0 4px 14px rgba(15,23,42,.055)}
+html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentArbovirosis,#contentSoat,#contentVih,#contentTbc,#contentIass,#contentDiabetes) table thead,
+html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentArbovirosis,#contentSoat,#contentVih,#contentTbc,#contentIass,#contentDiabetes) table tfoot{background:#e8eef6!important;color:#0f172a!important}
+html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentArbovirosis,#contentSoat,#contentVih,#contentTbc,#contentIass,#contentDiabetes) table tbody tr{border-color:#d7e0eb!important}
+html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentArbovirosis,#contentSoat,#contentVih,#contentTbc,#contentIass,#contentDiabetes) select,
+html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentArbovirosis,#contentSoat,#contentVih,#contentTbc,#contentIass,#contentDiabetes) input{background:#f8fafc!important;border-color:#b9c8d9!important;color:#0f172a!important}
+html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentArbovirosis,#contentSoat,#contentVih,#contentTbc,#contentIass,#contentDiabetes) ::placeholder{color:#64748b!important}
+html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#contentDatos,#contentCasos,#contentArbovirosis,#contentSoat,#contentVih,#contentTbc,#contentIass,#contentDiabetes) [role="tooltip"]{background:#ffffff!important;border-color:#cbd8e6!important;color:#0f172a!important}
+/* DIABETES: el acento cian debe seguir legible sobre fondos claros (fila activa y botón Gráficos). */
+html[data-vea-theme="light"] #contentDiabetes [class*="text-cyan-200"],
+html[data-vea-theme="light"] #contentDiabetes [class*="text-cyan-300"],
+html[data-vea-theme="light"] #contentDiabetes [class*="text-cyan-400"]{color:#0e7490!important}
 /* F4.91 — Canal Endémico legible en ambos temas, sin superficies blancas fundidas. */
 #canalPanelCompartido{background:#020817;border-color:#23324a;box-shadow:0 10px 28px rgba(2,8,23,.22)}
 #canalGraficoSuperficie{padding:14px;border:1px solid #22314a;border-radius:14px;background:#071225}
@@ -1598,7 +1603,7 @@ html[data-vea-theme="light"] .vea-alerta-fuente-visible{background:#ecfeff;borde
       @media (max-width: 1023px) {
         html, body { max-width: 100%; overflow-x: hidden; }
         #veaAppShell > main { width: 100% !important; max-width: 100% !important; padding-left: .75rem !important; padding-right: .75rem !important; }
-        #contentDashboard,#contentDatos,#contentCasos,#contentArbovirosis,#contentCanal,#contentTabla,#contentHospitalizados,#contentSoat,#contentVih,#contentTbc,#contentIass,#contentConfiguracion { min-width: 0 !important; max-width: 100% !important; }
+        #contentDashboard,#contentDatos,#contentCasos,#contentArbovirosis,#contentCanal,#contentTabla,#contentHospitalizados,#contentSoat,#contentVih,#contentTbc,#contentIass,#contentDiabetes,#contentConfiguracion { min-width: 0 !important; max-width: 100% !important; }
         #resumenAnualDatosAcumuladosV6B,#panelCabeceraDatosAcumuladosV6B { width: 100% !important; max-width: 100% !important; margin-left: 0 !important; margin-right: 0 !important; transform: none !important; }
         canvas { max-width: 100% !important; }
         [class*="grid-cols-5"],[class*="grid-cols-4"],[class*="grid-cols-3"] { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
@@ -1634,26 +1639,26 @@ div:has(> :is(#txtVeaEdadAnioActivo,#ciGraficoEdadAnio,#txtHospGrafEdadesAnios))
 html[data-vea-theme="light"] :is(#txtVeaEdadAnioActivo,#ciGraficoEdadAnio,#txtHospGrafEdadesAnios){color:#0f172a!important}
 html[data-vea-theme="dark"] :is(#txtVeaEdadAnioActivo,#ciGraficoEdadAnio,#txtHospGrafEdadesAnios){color:#f8fafc!important}
 /* Tarjetas de gráficos: mismo layout, contraste consistente */
-html[data-vea-theme="dark"] main :is(#contentDashboard,#contentHospitalizados,#contentCasos,#contentArbovirosis,#contentSoat,#contentDatos,#contentVih,#contentTbc,#contentIass) :is(div,article).rounded-2xl:has(canvas){
+html[data-vea-theme="dark"] main :is(#contentDashboard,#contentHospitalizados,#contentCasos,#contentArbovirosis,#contentSoat,#contentDatos,#contentVih,#contentTbc,#contentIass,#contentDiabetes) :is(div,article).rounded-2xl:has(canvas){
   background:linear-gradient(180deg,#071b33 0%,#061629 100%)!important;border-color:#1f5b91!important;border-top:4px solid #2f6df6!important;
 }
-html[data-vea-theme="light"] main :is(#contentDashboard,#contentHospitalizados,#contentCasos,#contentArbovirosis,#contentSoat,#contentDatos,#contentVih,#contentTbc,#contentIass) :is(div,article).rounded-2xl:has(canvas){
+html[data-vea-theme="light"] main :is(#contentDashboard,#contentHospitalizados,#contentCasos,#contentArbovirosis,#contentSoat,#contentDatos,#contentVih,#contentTbc,#contentIass,#contentDiabetes) :is(div,article).rounded-2xl:has(canvas){
   background:#fff!important;border-color:#cbd8e6!important;border-top:4px solid #2f6df6!important;
 }
-html[data-vea-theme="dark"] main :is(#contentDashboard,#contentHospitalizados,#contentCasos,#contentArbovirosis,#contentSoat,#contentDatos,#contentVih,#contentTbc,#contentIass) :is(div,article).rounded-2xl:has(canvas) :is(h3,h4){color:#f8fafc!important}
-html[data-vea-theme="light"] main :is(#contentDashboard,#contentHospitalizados,#contentCasos,#contentArbovirosis,#contentSoat,#contentDatos,#contentVih,#contentTbc,#contentIass) :is(div,article).rounded-2xl:has(canvas) :is(h3,h4){color:#0f172a!important}
+html[data-vea-theme="dark"] main :is(#contentDashboard,#contentHospitalizados,#contentCasos,#contentArbovirosis,#contentSoat,#contentDatos,#contentVih,#contentTbc,#contentIass,#contentDiabetes) :is(div,article).rounded-2xl:has(canvas) :is(h3,h4){color:#f8fafc!important}
+html[data-vea-theme="light"] main :is(#contentDashboard,#contentHospitalizados,#contentCasos,#contentArbovirosis,#contentSoat,#contentDatos,#contentVih,#contentTbc,#contentIass,#contentDiabetes) :is(div,article).rounded-2xl:has(canvas) :is(h3,h4){color:#0f172a!important}
 </style>
 <style id="vea-reparacion-boletin-layout-20260915">
 /* VEA_REPARACION_BOLETIN_LAYOUT_20260915 — estabilización de presentación */
 html,body{width:100%;max-width:100%;overflow-x:hidden}
 #veaAppShell{width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow-x:clip}
 #veaAppShell>main{box-sizing:border-box;width:100%;max-width:96rem!important;min-width:0;margin-left:auto!important;margin-right:auto!important}
-#veaAppShell>main>:is(#contentDashboard,#contentCasos,#contentArbovirosis,#contentCanal,#contentTabla,#contentHospitalizados,#contentSoat,#contentVih,#contentTbc,#contentIass,#contentConfiguracion,#contentDatos){box-sizing:border-box;width:100%;max-width:none;min-width:0;margin-left:0;margin-right:0}
+#veaAppShell>main>:is(#contentDashboard,#contentCasos,#contentArbovirosis,#contentCanal,#contentTabla,#contentHospitalizados,#contentSoat,#contentVih,#contentTbc,#contentIass,#contentDiabetes,#contentConfiguracion,#contentDatos){box-sizing:border-box;width:100%;max-width:none;min-width:0;margin-left:0;margin-right:0}
 #contentConfiguracion{overflow-x:hidden}
 #contentConfiguracion>*{box-sizing:border-box;max-width:100%}
 @media(max-width:767px){
  #veaAppShell>main{width:100%!important;max-width:100%!important;padding-left:0!important;padding-right:0!important}
- #veaAppShell>main>:is(#contentDashboard,#contentCasos,#contentArbovirosis,#contentCanal,#contentTabla,#contentHospitalizados,#contentSoat,#contentVih,#contentTbc,#contentIass,#contentConfiguracion,#contentDatos){width:100%!important;max-width:100%!important}
+ #veaAppShell>main>:is(#contentDashboard,#contentCasos,#contentArbovirosis,#contentCanal,#contentTabla,#contentHospitalizados,#contentSoat,#contentVih,#contentTbc,#contentIass,#contentDiabetes,#contentConfiguracion,#contentDatos){width:100%!important;max-width:100%!important}
 }
 </style>
 <!-- VEA_REPARACION_BOLETIN_LAYOUT_20260915 -->
@@ -2438,6 +2443,9 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
                     </button>
                     <button onclick="cambiarTab('iass')" id="btnTabIass" data-vea-tab="iass" class="vea-menu-item vea-menu-item-inactive w-full flex items-center gap-3 px-3 py-2 rounded-xl border text-left text-xs font-bold transition-all">
                         <span class="w-6 h-6 flex items-center justify-center shrink-0 text-emerald-300" aria-hidden="true">🛡️</span><span class="vea-menu-label truncate">IAAS</span><span id="badgeIass" class="ml-auto hidden text-[9px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/25 shrink-0"></span>
+                    </button>
+                    <button onclick="cambiarTab('diabetes')" id="btnTabDiabetes" data-vea-tab="diabetes" class="vea-menu-item vea-menu-item-inactive w-full flex items-center gap-3 px-3 py-2 rounded-xl border text-left text-xs font-bold transition-all">
+                        <span class="w-6 h-6 flex items-center justify-center shrink-0 text-cyan-300" aria-hidden="true">💉</span><span class="vea-menu-label truncate">DIABETES</span><span id="badgeDiabetes" class="ml-auto hidden text-[9px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/25 shrink-0"></span>
                     </button>
 
                     <button onclick="cambiarTab('informes')" id="btnTabInformes" data-vea-tab="informes" class="vea-menu-item vea-menu-item-inactive w-full flex items-center gap-3 px-3 py-2 rounded-xl border text-left text-xs font-bold transition-all">
@@ -3929,9 +3937,19 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
             <div id="progPanelIass" class="space-y-5"></div>
         </div>
 
-        <div id="contentInformes" class="hidden space-y-4">
+        <div id="contentDiabetes" class="hidden space-y-5">
             <section data-vea-module-identity="09" class="vea-module-identity">
-                <div class="vea-module-identity-kicker">Módulo 09 · Reportes</div>
+                <div class="vea-module-identity-kicker">Módulo 09 · Programas → DIABETES</div>
+                <h2 class="vea-module-identity-title">DIABETES</h2>
+                <p class="vea-module-identity-description">Vigilancia de diabetes mellitus: comparativo anual y mensual por sexo y tipo de diabetes según los casos registrados en el repositorio VEA.</p>
+                <p id="estadoModuloDiabetes" class="text-xs text-slate-400 mt-2">Sin datos cargados</p>
+            </section>
+            <div id="progPanelDiabetes" class="space-y-5"></div>
+        </div>
+
+        <div id="contentInformes" class="hidden space-y-4">
+            <section data-vea-module-identity="10" class="vea-module-identity">
+                <div class="vea-module-identity-kicker">Módulo 10 · Reportes</div>
                 <h2 class="vea-module-identity-title">Reportes</h2>
                 <p class="vea-module-identity-description">Boletín, sala situacional e informe por módulo de vigilancia. Solo lectura: no modifica datos.</p>
             </section>
@@ -4613,7 +4631,8 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
             soat: [],
             vih: [],
             tbc: [],
-            iass: []
+            iass: [],
+            diabetes: []
         };
 
         // Registro extensible en memoria para hojas futuras. No persiste al recargar.
@@ -4659,7 +4678,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 
         function validarAislamientoCargaVea(informe) {
             const controles = [];
-            const reconocidos = new Set(['EDAs', 'IRAs', 'Febriles', 'casos', 'soat', 'vih', 'tbc', 'iass']);
+            const reconocidos = new Set(['EDAs', 'IRAs', 'Febriles', 'casos', 'soat', 'vih', 'tbc', 'iass', 'diabetes']);
 
             (informe.hojas || []).forEach(item => {
                 if (item.tipo === "pendiente") {
@@ -4687,7 +4706,8 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
                     soat: "SOAT",
                     vih: "VIH",
                     tbc: "TBC",
-                    iass: "IASS"
+                    iass: "IASS",
+                    diabetes: "DIABETES"
                 };
                 const ok = parserReal === equivalencias[item.destino] && parserEsperado === equivalencias[item.destino];
                 controles.push({
@@ -4717,7 +4737,8 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
                 { hoja: "SOAT", destino: "soat", tipo: "modulo", datasetDestino: "datosModulosIndependientes.soat" },
                 { hoja: "VIH", destino: "vih", tipo: "modulo", datasetDestino: "datosModulosIndependientes.vih" },
                 { hoja: "TBC", destino: "tbc", tipo: "modulo", datasetDestino: "datosModulosIndependientes.tbc" },
-                { hoja: "IASS", destino: "iass", tipo: "modulo", datasetDestino: "datosModulosIndependientes.iass" }
+                { hoja: "IASS", destino: "iass", tipo: "modulo", datasetDestino: "datosModulosIndependientes.iass" },
+                { hoja: "DIABETES", destino: "diabetes", tipo: "modulo", datasetDestino: "datosModulosIndependientes.diabetes" }
             ];
             const presentes = new Set((informe.hojas || []).filter(h => h.tipo !== "pendiente").map(h => h.destino));
             esperadas.forEach(e => {
@@ -5294,6 +5315,72 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
         };
         if (typeof Chart !== 'undefined' && Chart.register) Chart.register(VEA_PLUGIN_MARCAS_MENSUALES_F505);
 
+        // DIABETES — rotula únicamente el punto actual del comparativo mensual
+        // multianual (chart.$diabetesPuntoActual = { datasetIndex, index }).
+        const VEA_PLUGIN_DIABETES_PUNTO_ACTUAL = {
+            id: 'veaDiabetesPuntoActual',
+            afterDatasetsDraw(chart) {
+                const ref = chart && chart.$diabetesPuntoActual;
+                if (!ref) return;
+                const datasets = chart.data?.datasets || [];
+                const ds = datasets[ref.datasetIndex];
+                const idx = Number(ref.index);
+                if (!ds || !Number.isInteger(idx) || idx < 0) return;
+                const meta = chart.getDatasetMeta(ref.datasetIndex);
+                const el = meta?.data?.[idx];
+                const raw = ds.data?.[idx];
+                const total = (raw === null || raw === undefined) ? NaN : Number(raw);
+                const escalaX = chart.scales?.x;
+                const escalaY = chart.scales?.y;
+                const area = chart.chartArea;
+                if (!escalaX || !escalaY || !area) return;
+                const x = el && Number.isFinite(el.x) ? el.x : escalaX.getPixelForValue(idx);
+                const yPunto = el && Number.isFinite(el.y) ? el.y : (Number.isFinite(total) ? escalaY.getPixelForValue(total) : NaN);
+                if (!Number.isFinite(x) || !Number.isFinite(yPunto)) return;
+                const color = ds.borderColor || '#22d3ee';
+                const ctx = chart.ctx;
+                ctx.save();
+                ctx.lineWidth = 1.4;
+                ctx.setLineDash([5, 4]);
+                ctx.strokeStyle = color;
+                ctx.beginPath();
+                ctx.moveTo(x, area.bottom);
+                ctx.lineTo(x, yPunto);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                ctx.arc(x, yPunto, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = document.documentElement.dataset.veaTheme === 'light' ? '#ffffff' : '#0f172a';
+                ctx.stroke();
+                if (Number.isFinite(total)) {
+                    const txt = total.toLocaleString('es-PE');
+                    const tam = 11;
+                    ctx.font = '800 ' + tam + 'px "Plus Jakarta Sans", Arial, sans-serif';
+                    const ancho = ctx.measureText(txt).width;
+                    const bordeDer = Number.isFinite(chart.width) ? chart.width : (area.right + 12);
+                    const cabeDer = (x + 7 + ancho) <= Math.min(bordeDer - 2, area.right + 14);
+                    const tx = cabeDer ? x + 7 : x - 7;
+                    let ty = yPunto - 7;
+                    let base = 'bottom';
+                    if (ty - tam < 2) { ty = yPunto + 7; base = 'top'; }
+                    const claro = !!(chart.canvas && chart.canvas.closest && chart.canvas.closest('.vh-sheet')) || document.documentElement.dataset.veaTheme === 'light';
+                    ctx.textAlign = cabeDer ? 'left' : 'right';
+                    ctx.textBaseline = base;
+                    ctx.lineJoin = 'round';
+                    ctx.lineWidth = 3;
+                    ctx.strokeStyle = claro ? 'rgba(255,255,255,.95)' : 'rgba(2,6,23,.86)';
+                    ctx.strokeText(txt, tx, ty);
+                    ctx.fillStyle = claro ? '#0e7490' : '#67e8f9';
+                    ctx.fillText(txt, tx, ty);
+                }
+                ctx.restore();
+            }
+        };
+        if (typeof Chart !== 'undefined' && Chart.register) Chart.register(VEA_PLUGIN_DIABETES_PUNTO_ACTUAL);
+
         function veaInstalarResumenGraficoF502(canvas, chart) {
             if (!canvas || !chart) return;
             const panel = canvas.closest('.bg-slate-950');
@@ -5509,6 +5596,9 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
             if (clave === 'tbc') {
                 return normalizarListaAniosVea(registros.map(r => enteroRealVea(valorExactoVea(r, 'ano_dx'))));
             }
+            if (clave === 'iass' || clave === 'diabetes') {
+                return normalizarListaAniosVea(registros.map(r => enteroRealVea(r.__VEA_CANONICO?.ANO)));
+            }
             return [];
         }
 
@@ -5570,6 +5660,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
             estadoFiltrosVea.SOAT = estadoTemporalVeaDesdeAnios(obtenerAniosDatasetIndependienteVea('soat'));
             estadoFiltrosVea.VIH = estadoTemporalVeaDesdeAnios(obtenerAniosDatasetIndependienteVea('vih'));
             estadoFiltrosVea.TBC = estadoTemporalVeaDesdeAnios(obtenerAniosDatasetIndependienteVea('tbc'));
+            estadoFiltrosVea.Diabetes = estadoTemporalVeaDesdeAnios(obtenerAniosDatasetIndependienteVea('diabetes'));
 
             estadoFiltrosVea.Hospitalizados = {};
             ['EDAs', 'IRAs', 'Febriles'].forEach(evento => {
@@ -7214,6 +7305,10 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
                 const anio = enteroRealVea(item.__VEA_CANONICO?.ANO);
                 if (Number.isInteger(anio) && anio >= 1900 && anio <= 2100) anios.add(anio);
             });
+            (datosModulosIndependientes.diabetes || []).forEach(item => {
+                const anio = enteroRealVea(item.__VEA_CANONICO?.ANO);
+                if (Number.isInteger(anio) && anio >= 1900 && anio <= 2100) anios.add(anio);
+            });
 
             return [...anios].sort((a, b) => a - b);
         }
@@ -7287,6 +7382,9 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
                     // IASS: se conserva el mapeo canónico de fecha de detección.
                     anioRegistro = enteroRealVea(item.__VEA_CANONICO?.ANO);
                     mesRegistro = normalizarMesRealVea(item.__VEA_CANONICO?.MES);
+                } else if (clave === "diabetes") {
+                    anioRegistro = enteroRealVea(item.__VEA_CANONICO?.ANO);
+                    mesRegistro = normalizarMesRealVea(item.__VEA_CANONICO?.MES);
                 }
 
                 if (anioRegistro !== anio || !mesRegistro || !serie[mesRegistro]) return;
@@ -7294,7 +7392,10 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
                     serie[mesRegistro].presencia = true;
                     serie[mesRegistro].valor = 0;
                 }
-                serie[mesRegistro].valor += 1;
+                const incremento = clave === "diabetes"
+                    ? (Number.isFinite(Number(item.__VEA_CANONICO?.CASOS)) ? Number(item.__VEA_CANONICO.CASOS) : 0)
+                    : 1;
+                serie[mesRegistro].valor += incremento;
             });
             return serie;
         }
@@ -9153,6 +9254,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
                     obtenerIdDatasetNavegacionVea(datosModulosIndependientes.vih),
                     obtenerIdDatasetNavegacionVea(datosModulosIndependientes.tbc),
                     obtenerIdDatasetNavegacionVea(datosModulosIndependientes.iass),
+                    obtenerIdDatasetNavegacionVea(datosModulosIndependientes.diabetes),
                     firmaFiltrosNavegacionVea(estado)
                 ].join('|');
             }
@@ -9586,7 +9688,7 @@ const veaMetricasPrimerIngresoF402 = window.veaMetricasPrimerIngresoF402 || {};
                 });
             }
             tabActiva = tab;
-            const tabsMenuVea = ['dashboard', 'datos', 'casos', 'arbovirosis', 'canal', 'tabla', 'hospitalizados', 'soat', 'vih', 'tbc', 'iass', 'informes', 'configuracion', 'adm'];
+            const tabsMenuVea = ['dashboard', 'datos', 'casos', 'arbovirosis', 'canal', 'tabla', 'hospitalizados', 'soat', 'vih', 'tbc', 'iass', 'diabetes', 'informes', 'configuracion', 'adm'];
 
             tabsMenuVea.forEach(t => {
                 const btn = document.querySelector(`[data-vea-tab="${t}"]`);
@@ -9698,7 +9800,7 @@ const veaMetricasPrimerIngresoF402 = window.veaMetricasPrimerIngresoF402 || {};
                         actualizarSoatV1();
                     }
                     try { programaRenderVea('soat'); } catch (e) { console.warn('[VEA SOAT panel]', e); }
-                } else if (tab === 'vih' || tab === 'tbc' || tab === 'iass') {
+                } else if (tab === 'vih' || tab === 'tbc' || tab === 'iass' || tab === 'diabetes') {
                     try { programaRenderVea(tab); } catch (e) { console.warn('[VEA Programas]', e); }
                 } else if (tab === 'informes') {
                     const tabCorreo = document.getElementById('infTabCorreo');
@@ -11293,6 +11395,159 @@ const veaMetricasPrimerIngresoF402 = window.veaMetricasPrimerIngresoF402 || {};
             };
         }
 
+        function parseDiabetes(worksheet) {
+            const hoja = "DIABETES";
+            const matriz = obtenerMatrizHojaVea(worksheet);
+            const norm = v => normalizarCabeceraVea(v).replace(/[^A-Z0-9]+/g, " ").trim();
+            const alias = {
+                anio: ["ANO", "ANIO", "YEAR", "ANO NOTIFICACION", "ANO DE NOTIFICACION", "ANO REGISTRO", "ANO DE REGISTRO", "ANO EPIDEMIOLOGICO"],
+                mes: ["MES", "MES DE NOTIFICACION", "MES NOTIFICACION", "MES DE REGISTRO", "MES REGISTRO", "MES EPIDEMIOLOGICO"],
+                sexo: ["SEXO", "GENERO", "SEXO BIOLOGICO", "SEXO BIOL"],
+                tipo: ["TIPO DE DIABETES", "TIPO DIABETES", "TIPO DE DIABETES MELLITUS", "TIPO DE DM", "TIPO DM", "CLASIFICACION", "CLASIFICACION DE DIABETES", "TIPO"],
+                casos: ["CASOS", "N CASOS", "N DE CASOS", "NO DE CASOS", "NO CASOS", "NRO CASOS", "NRO DE CASOS", "NRO DE CASO", "NUMERO CASOS", "NUMERO DE CASOS", "NUM CASOS", "NUM DE CASOS", "CANTIDAD", "CANTIDAD DE CASOS", "TOTAL", "TOTAL CASOS", "TOTAL DE CASOS", "CASOS CONFIRMADOS", "CASOS NOTIFICADOS", "CASOS TOTALES", "N", "CASO", "CONTEO", "FRECUENCIA", "FRECUENCIA ABSOLUTA"]
+            };
+            const aliasNorm = {};
+            Object.keys(alias).forEach(k => { aliasNorm[k] = alias[k].map(norm); });
+
+            let cabeceraFila = -1;
+            let cols = null;
+            const limite = Math.min(matriz.length, 60);
+            for (let i = 0; i < limite; i++) {
+                const fila = matriz[i] || [];
+                const celdas = fila.map(norm);
+                const buscar = (lista) => {
+                    for (const a of lista) {
+                        const idx = celdas.findIndex(c => c === a);
+                        if (idx >= 0) return idx;
+                    }
+                    return -1;
+                };
+                const idxAnio = buscar(aliasNorm.anio);
+                const idxMes = buscar(aliasNorm.mes);
+                const idxSexo = buscar(aliasNorm.sexo);
+                const idxTipo = buscar(aliasNorm.tipo);
+                const idxCasos = buscar(aliasNorm.casos);
+                if (idxAnio >= 0 && (idxMes >= 0 || idxSexo >= 0 || idxTipo >= 0)) {
+                    cabeceraFila = i;
+                    cols = { anio: idxAnio, mes: idxMes, sexo: idxSexo, tipo: idxTipo, casos: idxCasos };
+                    break;
+                }
+            }
+            if (cabeceraFila < 0) {
+                return resultadoErrorParserVea(hoja, "No se localizaron las cabeceras requeridas de DIABETES (Año, Mes, Sexo, Tipo de diabetes y Casos).");
+            }
+
+            const extraido = construirRegistrosConCabeceraVea(matriz, cabeceraFila);
+            const cabeceras = extraido.cabeceras || [];
+            const nombreCol = idx => (idx >= 0 && cabeceras[idx] !== undefined) ? String(cabeceras[idx]).trim() : null;
+
+            const normalizarSexo = valor => {
+                if (valor === null || valor === undefined || valor === "") return "No especificado";
+                const s = norm(valor);
+                if (!s) return "No especificado";
+                if (["F", "FEMENINO", "FEMENINA", "MUJER", "FEMALE", "2"].includes(s)) return "Femenino";
+                if (["M", "MASCULINO", "MASCULINA", "HOMBRE", "VARON", "H", "MALE", "1"].includes(s)) return "Masculino";
+                return s.charAt(0) + s.slice(1).toLowerCase();
+            };
+            const normalizarTipo = valor => {
+                if (valor === null || valor === undefined || valor === "") return "No especificado";
+                const bruto = String(valor).trim().replace(/\s+/g, " ");
+                const s = norm(valor);
+                if (!s) return "No especificado";
+                if (s.includes("GESTAC")) return "Gestacional";
+                if (s.includes("PREDIAB") || /PRE\s*DIAB/.test(s)) return "Prediabetes";
+                if (/(^| )1( |$)/.test(s) || /(^| )I( |$)/.test(s) || s.includes("TIPO1") || s.includes("TIPO 1") || s.includes("DM1") || s.includes("DM 1") || s.includes("T1DM")) return "Tipo 1";
+                if (/(^| )2( |$)/.test(s) || /(^| )II( |$)/.test(s) || s.includes("TIPO2") || s.includes("TIPO 2") || s.includes("DM2") || s.includes("DM 2") || s.includes("T2DM")) return "Tipo 2";
+                if (s.includes("OTRO") || s.includes("OTRA") || s.includes("SECUNDAR") || s.includes("LADA") || s.includes("MODY")) return "Otros";
+                return bruto.charAt(0).toUpperCase() + bruto.slice(1);
+            };
+            const normalizarMesDiabetes = valor => {
+                if (valor instanceof Date && !Number.isNaN(valor.getTime())) return normalizarMesRealVea(valor.getMonth() + 1);
+                return normalizarMesRealVea(valor);
+            };
+            const parsearAnioDiabetes = valor => {
+                if (valor instanceof Date && !Number.isNaN(valor.getTime())) return valor.getFullYear();
+                const entero = enteroRealVea(valor);
+                if (entero !== null) return entero;
+                if (typeof valor === "string") {
+                    const m = valor.trim().match(/^(\d{4})[-\/]/);
+                    if (m) return Number(m[1]);
+                }
+                return null;
+            };
+            const parsearCasos = valor => {
+                if (typeof valor === "number") return Number.isFinite(valor) ? Math.max(0, Math.round(valor)) : null;
+                const s = String(valor ?? "").trim().replace(/\s+/g, "");
+                if (!s) return null;
+                if (/^\d{1,3}([.,]\d{3})+$/.test(s)) {
+                    const n = Number(s.replace(/[.,]/g, ""));
+                    return Number.isFinite(n) ? n : null;
+                }
+                const n = Number(s.replace(",", "."));
+                return Number.isFinite(n) ? Math.max(0, Math.round(n)) : null;
+            };
+
+            const causas = {};
+            const registros = [];
+            let filasLeidas = 0;
+            let totalCasos = 0;
+            const usaColumnaCasos = cols.casos >= 0;
+
+            for (let i = cabeceraFila + 1; i < matriz.length; i++) {
+                const fila = matriz[i] || [];
+                if (!fila.some(v => v !== "" && v !== null && v !== undefined)) continue;
+                filasLeidas += 1;
+                const anio = parsearAnioDiabetes(fila[cols.anio]);
+                if (!Number.isInteger(anio) || anio < 1900 || anio > 2100) {
+                    agregarCausaVea(causas, "Año inválido");
+                    continue;
+                }
+                const mes = cols.mes >= 0 ? normalizarMesDiabetes(fila[cols.mes]) : null;
+                const sexo = cols.sexo >= 0 ? normalizarSexo(fila[cols.sexo]) : "No especificado";
+                const tipo = cols.tipo >= 0 ? normalizarTipo(fila[cols.tipo]) : "No especificado";
+                let casos = 1;
+                if (usaColumnaCasos) {
+                    const n = parsearCasos(fila[cols.casos]);
+                    casos = n === null ? 0 : n;
+                }
+                const row = { __filaExcel: i + 1 };
+                cabeceras.forEach((cabecera, c) => {
+                    row[cabecera || `__COLUMNA_${c + 1}`] = fila[c] ?? "";
+                });
+                row.__VEA_CANONICO = {
+                    ANO: anio,
+                    MES: mes,
+                    SEXO: sexo,
+                    TIPO_DIABETES: tipo,
+                    CASOS: casos,
+                    SEMANA_EPIDEMIOLOGICA: null
+                };
+                registros.push(row);
+                totalCasos += casos;
+            }
+
+            return {
+                hoja, registros, cabeceraFila, cabeceras,
+                duplicadas: extraido.duplicadas,
+                filasLeidas,
+                filasValidas: registros.length,
+                filasRechazadas: filasLeidas - registros.length,
+                causasRechazo: causas,
+                aniosDetectados: [...new Set(registros.map(r => r.__VEA_CANONICO.ANO).filter(Number.isInteger))].sort((a, b) => a - b),
+                semanasDetectadas: [],
+                campoAnio: nombreCol(cols.anio),
+                campoMes: nombreCol(cols.mes),
+                campoSemana: null,
+                campoSexo: nombreCol(cols.sexo),
+                campoTipo: nombreCol(cols.tipo),
+                campoCasos: nombreCol(cols.casos),
+                totalExcel: usaColumnaCasos ? totalCasos : null,
+                totalDataset: totalCasos,
+                diferencia: 0,
+                error: null
+            };
+        }
+
         function parseHojaNoReconocidaVea(worksheet, nombreHoja) {
             const matriz = obtenerMatrizHojaVea(worksheet);
             const registros = [];
@@ -11368,6 +11623,7 @@ const veaMetricasPrimerIngresoF402 = window.veaMetricasPrimerIngresoF402 || {};
             if (destino.tipo === "modulo" && destino.clave === "vih") return parseVIH(worksheet);
             if (destino.tipo === "modulo" && destino.clave === "tbc") return parseTBC(worksheet);
             if (destino.tipo === "modulo" && destino.clave === "iass") return parseIASS(worksheet);
+            if (destino.tipo === "modulo" && destino.clave === "diabetes") return parseDiabetes(worksheet);
             if (destino.tipo === "modulo" && destino.clave === "invi") return parseHojaNoReconocidaVea(worksheet, nombreHoja);
             return parseHojaNoReconocidaVea(worksheet, nombreHoja);
         }
@@ -12432,6 +12688,7 @@ const veaMetricasPrimerIngresoF402 = window.veaMetricasPrimerIngresoF402 || {};
                 vih: ["VIH"],
                 tbc: ["TBC", "TUBERCULOSIS"],
                 iass: ["IASS", "IAAS", "INFECCIONES ASOCIADAS A LA ATENCION DE SALUD", "INFECCIONES ASOCIADAS A LA ATENCIÓN DE SALUD"],
+                diabetes: ["DIABETES", "DIABETES MELLITUS"],
                 invi: ["INVI", "INVI BASE", "INVI DATOS", "INV I"]
             };
 
@@ -12444,6 +12701,7 @@ const veaMetricasPrimerIngresoF402 = window.veaMetricasPrimerIngresoF402 || {};
             if (coincide(aliases.vih)) return { tipo: "modulo", clave: "vih", nombreNormalizado: n };
             if (coincide(aliases.tbc)) return { tipo: "modulo", clave: "tbc", nombreNormalizado: n };
             if (coincide(aliases.iass)) return { tipo: "modulo", clave: "iass", nombreNormalizado: n };
+            if (coincide(aliases.diabetes)) return { tipo: "modulo", clave: "diabetes", nombreNormalizado: n };
             if (coincide(aliases.invi)) return { tipo: "modulo", clave: "invi", nombreNormalizado: n };
 
             const slug = n.toLowerCase()
@@ -12458,13 +12716,20 @@ const veaMetricasPrimerIngresoF402 = window.veaMetricasPrimerIngresoF402 || {};
                 soat: "estadoModuloSoat",
                 vih: "estadoModuloVih",
                 tbc: "estadoModuloTbc",
-                iass: "estadoModuloIass"
+                iass: "estadoModuloIass",
+                diabetes: "estadoModuloDiabetes"
             };
             const el = document.getElementById(mapaIds[clave]);
             if (!el) return;
             const registros = Array.isArray(datosModulosIndependientes[clave])
                 ? datosModulosIndependientes[clave].length
                 : 0;
+            if (clave === 'diabetes') {
+                el.textContent = registros > 0
+                    ? `${registros.toLocaleString()} filas agregadas cargadas · fuente: hoja DIABETES`
+                    : "Sin datos cargados";
+                return;
+            }
             el.textContent = registros > 0
                 ? `${registros.toLocaleString()} registros cargados. Visualización pendiente de mapa de datos.`
                 : "Sin datos cargados";
@@ -12607,7 +12872,9 @@ const veaMetricasPrimerIngresoF402 = window.veaMetricasPrimerIngresoF402 || {};
                             casos: "INDIVIDUAL",
                             soat: "SOAT",
                             vih: "VIH",
-                            tbc: "TBC"
+                            tbc: "TBC",
+                            iass: "IASS",
+                            diabetes: "DIABETES"
                         };
                         const rutaParserValida = destino.tipo === "pendiente"
                             ? true
@@ -12756,9 +13023,9 @@ const veaMetricasPrimerIngresoF402 = window.veaMetricasPrimerIngresoF402 || {};
                     soatPrepararFilasV1();
                     soatLlenarControlesV1();
 
-                    ['casos', 'soat', 'vih', 'tbc', 'iass'].forEach(actualizarEstadoModuloIndependiente);
+                    ['casos', 'soat', 'vih', 'tbc', 'iass', 'diabetes'].forEach(actualizarEstadoModuloIndependiente);
                     if (tabActiva === 'soat') requestAnimationFrame(actualizarSoatV1);
-                    if (tabActiva === 'vih' || tabActiva === 'tbc' || tabActiva === 'iass') requestAnimationFrame(() => programaRenderVea(tabActiva));
+                    if (tabActiva === 'vih' || tabActiva === 'tbc' || tabActiva === 'iass' || tabActiva === 'diabetes') requestAnimationFrame(() => programaRenderVea(tabActiva));
 
                     if ((databaseActiva[selectedEvent] || []).length === 0) {
                         const primerEventoConDatos = ['EDAs', 'IRAs', 'SOBA', 'Febriles'].find(ev => (databaseActiva[ev] || []).length > 0);
@@ -13323,7 +13590,8 @@ const veaMetricasPrimerIngresoF402 = window.veaMetricasPrimerIngresoF402 || {};
             soat: { nombre: 'SOAT', color: '#22d3ee', colorRgb: '34,211,238' },
             vih:  { nombre: 'VIH',  color: '#f43f5e', colorRgb: '244,63,94' },
             tbc:  { nombre: 'TBC',  color: '#f59e0b', colorRgb: '245,158,11' },
-            iass: { nombre: 'IAAS', color: '#34d399', colorRgb: '52,211,153' }
+            iass: { nombre: 'IAAS', color: '#34d399', colorRgb: '52,211,153' },
+            diabetes: { nombre: 'DIABETES', color: '#22d3ee', colorRgb: '34,211,238' }
         };
         const PROGRAMAS_MESES_VEA = MESES_RESUMEN_ANUAL_V6B;
         const programasEstadoVea = {};
@@ -14210,6 +14478,7 @@ const veaMetricasPrimerIngresoF402 = window.veaMetricasPrimerIngresoF402 || {};
         }
 
         function programaRenderVea(clave, opciones = {}) {
+            if (clave === 'diabetes') return diabetesRenderVea(opciones);
             const cfg = PROGRAMAS_MODULOS_VEA[clave];
             if (!cfg) return;
             const registros = programaRegistrosVea(clave);
@@ -14251,6 +14520,776 @@ const veaMetricasPrimerIngresoF402 = window.veaMetricasPrimerIngresoF402 || {};
             programaRenderSalaVea(clave, filtrados);
             programaActualizarResumenFiltrosVea(clave);
             programaVistaVea(clave, estado.vista || 'kpis');
+        }
+
+        // === MÓDULO DIABETES (VEA) ===
+        // Hoja DIABETES: filas agregadas (Año, Mes, Sexo, Tipo de diabetes y cantidad de casos).
+        const diabetesEstadoVea = {
+            seleccionAnios: [], mes: 'Todos', sexo: 'Todos', tipo: 'Todos',
+            aniosDisponibles: [], sexosDisponibles: [], tiposDisponibles: [],
+            datasetRef: null, montado: false
+        };
+        const DIABETES_MESES_LARGO = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+        const DIABETES_ORDEN_SEXO = ['Femenino', 'Masculino', 'No especificado'];
+        const DIABETES_ORDEN_TIPO = ['Tipo 1', 'Tipo 2', 'Gestacional', 'Prediabetes', 'Otros', 'No especificado'];
+        const DIABETES_COLOR_SEXO = ['#fb7185', '#38bdf8', '#f59e0b', '#a78bfa', '#34d399', '#60a5fa'];
+        const DIABETES_COLORES_LINEA = ['#64748b', '#a78bfa', '#34d399', '#fbbf24', '#fb7185', '#60a5fa'];
+        const DIABETES_COLOR_TIPO = ['#fb7185', '#f59e0b', '#a78bfa', '#22d3ee', '#34d399', '#60a5fa', '#94a3b8'];
+        const diabetesCacheRegistroVea = new WeakMap();
+
+        function diabetesNormalizarSexoVea(valor) {
+            const s = String(valor ?? '').trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+            if (!s) return 'No especificado';
+            if (['F', 'FEMENINO', 'FEMENINA', 'MUJER', 'FEMALE', '2'].includes(s)) return 'Femenino';
+            if (['M', 'MASCULINO', 'MASCULINA', 'HOMBRE', 'VARON', 'H', 'MALE', '1'].includes(s)) return 'Masculino';
+            if (s === 'NO ESPECIFICADO' || s === 'SIN DATO' || s === 'NO REGISTRADO') return 'No especificado';
+            return s.charAt(0) + s.slice(1).toLowerCase();
+        }
+
+        function diabetesNormalizarTipoVea(valor) {
+            if (valor === null || valor === undefined || String(valor).trim() === '') return 'No especificado';
+            const bruto = String(valor).trim().replace(/\s+/g, ' ');
+            const s = bruto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+            if (s.includes('GESTAC')) return 'Gestacional';
+            if (s.includes('PREDIAB') || /PRE\s*DIAB/.test(s)) return 'Prediabetes';
+            if (/(^| )1( |$)/.test(s) || /(^| )I( |$)/.test(s) || s.includes('TIPO1') || s.includes('TIPO 1') || s.includes('DM1') || s.includes('DM 1') || s.includes('T1DM')) return 'Tipo 1';
+            if (/(^| )2( |$)/.test(s) || /(^| )II( |$)/.test(s) || s.includes('TIPO2') || s.includes('TIPO 2') || s.includes('DM2') || s.includes('DM 2') || s.includes('T2DM')) return 'Tipo 2';
+            if (s.includes('OTRO') || s.includes('OTRA') || s.includes('SECUNDAR') || s.includes('LADA') || s.includes('MODY')) return 'Otros';
+            return bruto.charAt(0).toUpperCase() + bruto.slice(1);
+        }
+
+        function diabetesAnioVea(valor) {
+            if (valor instanceof Date && !Number.isNaN(valor.getTime())) return valor.getFullYear();
+            const n = enteroRealVea(valor);
+            if (n !== null) return n;
+            if (typeof valor === 'string') {
+                const m = valor.trim().match(/^(\d{4})[-\/]/);
+                if (m) return Number(m[1]);
+            }
+            return null;
+        }
+
+        function diabetesRegistroVea(r) {
+            if (!r || typeof r !== 'object') return { anio: null, mes: null, sexo: 'No especificado', tipo: 'No especificado', casos: 0 };
+            const cache = diabetesCacheRegistroVea.get(r);
+            if (cache) return cache;
+            const c = r.__VEA_CANONICO || null;
+            let anio = c ? diabetesAnioVea(c.ANO) : null;
+            if (anio === null) anio = diabetesAnioVea(valorExactoEntreVea(r, ['ano', 'anio', 'año']));
+            let mes = c ? normalizarMesRealVea(c.MES) : null;
+            if (!mes) mes = normalizarMesRealVea(valorExactoEntreVea(r, ['mes']));
+            let sexo = c && c.SEXO !== undefined && c.SEXO !== null ? c.SEXO : valorExactoEntreVea(r, ['sexo', 'genero']);
+            sexo = diabetesNormalizarSexoVea(sexo);
+            let tipo = c && c.TIPO_DIABETES !== undefined && c.TIPO_DIABETES !== null ? c.TIPO_DIABETES : valorExactoEntreVea(r, ['tipo_de_diabetes', 'tipo_diabetes', 'tipo_de_dm', 'tipo']);
+            tipo = diabetesNormalizarTipoVea(tipo);
+            let casos = c ? Number(c.CASOS) : NaN;
+            if (!Number.isFinite(casos)) {
+                const raw = valorExactoEntreVea(r, ['casos', 'n_casos', 'n_de_casos', 'no_de_casos', 'nro_casos', 'nro_de_casos', 'numero_casos', 'numero_de_casos', 'num_casos', 'num_de_casos', 'cantidad', 'cantidad_de_casos', 'total', 'total_casos', 'casos_confirmados', 'n']);
+                if (raw === null || raw === undefined || String(raw).trim() === '') {
+                    casos = 1;
+                } else {
+                    const n = Number(String(raw).trim().replace(/,/g, ''));
+                    casos = Number.isFinite(n) ? Math.max(0, Math.round(n)) : 0;
+                }
+            }
+            const reg = { anio, mes, sexo, tipo, casos };
+            diabetesCacheRegistroVea.set(r, reg);
+            return reg;
+        }
+
+        function diabetesAniosDisponiblesVea(registros) {
+            const set = new Set();
+            (registros || []).forEach(r => {
+                const reg = diabetesRegistroVea(r);
+                if (Number.isInteger(reg.anio) && reg.anio >= 1900 && reg.anio <= 2100) set.add(reg.anio);
+            });
+            return [...set].sort((a, b) => a - b);
+        }
+
+        function diabetesValoresDisponiblesVea(registros, campo, orden = []) {
+            const set = new Set();
+            (registros || []).forEach(r => {
+                const reg = diabetesRegistroVea(r);
+                if (reg[campo]) set.add(reg[campo]);
+            });
+            const conocidos = orden.filter(v => set.has(v));
+            const resto = [...set].filter(v => !orden.includes(v)).sort((a, b) => String(a).localeCompare(String(b), 'es'));
+            return [...conocidos, ...resto];
+        }
+
+        function diabetesTotalVea(filas) {
+            return (filas || []).reduce((s, r) => s + (Number(r.casos) || 0), 0);
+        }
+
+        function diabetesSumarPorVea(filas, getter) {
+            const mapa = new Map();
+            (filas || []).forEach(r => {
+                const k = getter(r);
+                if (k === null || k === undefined || k === '') return;
+                mapa.set(k, (mapa.get(k) || 0) + (Number(r.casos) || 0));
+            });
+            return mapa;
+        }
+
+        function diabetesPctVea(valor, total) {
+            if (!total) return '0';
+            return ((valor / total) * 100).toFixed(1).replace(/\.0$/, '');
+        }
+
+        function diabetesFiltrarVea({ ignorarSexo = false, ignorarTipo = false, ignorarMes = false } = {}) {
+            const est = diabetesEstadoVea;
+            const anios = new Set((est.seleccionAnios || []).map(Number).filter(Number.isFinite));
+            if (!anios.size) return [];
+            const mesSel = !ignorarMes && est.mes && est.mes !== 'Todos' ? String(est.mes) : null;
+            const sexoSel = !ignorarSexo && est.sexo && est.sexo !== 'Todos' ? est.sexo : null;
+            const tipoSel = !ignorarTipo && est.tipo && est.tipo !== 'Todos' ? est.tipo : null;
+            const salida = [];
+            (datosModulosIndependientes.diabetes || []).forEach(r => {
+                const reg = diabetesRegistroVea(r);
+                if (!anios.has(reg.anio)) return;
+                if (mesSel && reg.mes !== mesSel) return;
+                if (sexoSel && reg.sexo !== sexoSel) return;
+                if (tipoSel && reg.tipo !== tipoSel) return;
+                salida.push(reg);
+            });
+            return salida;
+        }
+
+        function diabetesMontarPanelVea() {
+            const est = diabetesEstadoVea;
+            if (est.montado) return;
+            const panel = document.getElementById('progPanelDiabetes');
+            if (!panel) return;
+            const btnAccion = 'min-h-10 whitespace-nowrap rounded-xl border px-3 py-2 text-xs font-black transition-colors';
+            panel.innerHTML = `
+                <div id="diabetesSinDatos" class="hidden rounded-2xl border border-slate-800 bg-slate-950/55 p-6 text-center">
+                    <p class="text-sm font-black text-slate-200">Sin datos cargados para DIABETES</p>
+                    <p class="mt-1 text-xs text-slate-400">Cargue el Excel maestro con la hoja DIABETES (Año, Mes, Sexo, Tipo de diabetes y cantidad de casos) o espere la sincronización del repositorio VEA.</p>
+                </div>
+                <div id="diabetesDashboard" class="space-y-4">
+                    <div class="flex flex-wrap items-center justify-end gap-2">
+                        <button type="button" onclick="descargarGraficosModuloVeaF469()" class="${btnAccion} border-cyan-600/50 bg-cyan-950/30 text-cyan-300 hover:bg-cyan-900/40" title="Descargar las láminas del módulo DIABETES">⬇ Gráficos</button>
+                        <button type="button" onclick="programaAbrirBoletinVea('diabetes')" class="${btnAccion} border-slate-700 bg-slate-900 text-slate-200 hover:bg-slate-800">📰 Boletín</button>
+                        <button type="button" onclick="descargarGraficosModuloVeaF469({ preview: true })" class="${btnAccion} border-rose-700 bg-rose-700 text-white hover:bg-rose-600">🖼 Sala Situacional PDF</button>
+                    </div>
+                    <section id="diabetesPanelFiltros" class="rounded-2xl border border-slate-800 bg-slate-950/55 p-4 shadow-sm" aria-label="Filtros de segmentación DIABETES">
+                        <div class="flex items-start gap-3">
+                            <span class="mt-0.5 text-xl text-violet-400" aria-hidden="true">▽</span>
+                            <div><h4 class="text-base font-black text-slate-100">Filtros de Segmentación</h4><p class="mt-0.5 text-[10px] font-semibold text-cyan-300">Seleccione los parámetros para el recálculo automático del análisis de DIABETES.</p></div>
+                        </div>
+                        <div class="mt-5 grid grid-cols-1 items-end gap-3 sm:grid-cols-2 xl:grid-cols-[repeat(4,minmax(0,1fr))]">
+                            <fieldset id="diabetesFiltroAniosControl" class="block relative">
+                                <legend class="text-[10px] font-black uppercase tracking-wider text-slate-500">Años de análisis / Comparar</legend>
+                                <button id="diabetesFiltroAniosBoton" type="button" onclick="programaToggleAniosVea('diabetes')" aria-expanded="false" aria-controls="diabetesFiltroAniosPanel" class="mt-1 w-full min-h-10 bg-slate-950 border border-slate-700 hover:border-cyan-700 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs font-bold text-slate-200 focus:border-cyan-500 outline-none"><span id="diabetesFiltroAniosResumen" class="truncate">AÑOS: —</span><span id="diabetesFiltroAniosFlecha" class="text-cyan-400 shrink-0">▾</span></button>
+                                <div id="diabetesFiltroAniosPanel" class="hidden absolute left-0 right-0 z-30 mt-1 bg-slate-950 border border-slate-700 rounded-xl shadow-2xl p-2"><div id="diabetesFiltroAnios" class="max-h-52 overflow-y-auto grid grid-cols-1 gap-1" aria-label="Años DIABETES"></div></div>
+                            </fieldset>
+                            <label class="block"><span class="text-[10px] font-black uppercase tracking-wider text-slate-500">Mes</span><select id="diabetesFiltroMes" onchange="diabetesActualizarFiltroVea()" class="mt-1 min-h-10 w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 focus:border-cyan-500 outline-none"><option value="Todos">Todos los meses</option></select></label>
+                            <label class="block"><span class="text-[10px] font-black uppercase tracking-wider text-slate-500">Sexo</span><select id="diabetesFiltroSexo" onchange="diabetesActualizarFiltroVea()" class="mt-1 min-h-10 w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 focus:border-cyan-500 outline-none"><option value="Todos">Todos</option></select></label>
+                            <label class="block"><span class="text-[10px] font-black uppercase tracking-wider text-slate-500">Tipo de diabetes</span><select id="diabetesFiltroTipo" onchange="diabetesActualizarFiltroVea()" class="mt-1 min-h-10 w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 focus:border-cyan-500 outline-none"><option value="Todos">Todos los tipos</option></select></label>
+                        </div>
+                        <div class="mt-4 flex flex-wrap items-center gap-3">
+                            <button id="diabetesBtnLimpiarFiltros" type="button" onclick="diabetesLimpiarFiltrosVea()" class="min-h-10 whitespace-nowrap rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-black text-slate-200 transition-colors hover:bg-slate-800">⌫ Limpiar filtros</button>
+                            <p id="diabetesResumenFiltros" class="text-[10px] font-semibold text-slate-500">Filtros activos · Sin datos disponibles</p>
+                        </div>
+                    </section>
+                    <section id="diabetesKpisCuatro" class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Indicadores principales DIABETES">
+                        <article class="relative min-h-[130px] overflow-hidden rounded-xl border border-slate-800 bg-slate-950 p-4 shadow-sm">
+                            <span class="absolute left-0 top-4 bottom-4 w-[3px] rounded bg-cyan-400" aria-hidden="true"></span>
+                            <div class="pl-3">
+                                <div id="diabetesKpiAnioActivo" class="text-[10px] font-black uppercase tracking-wider text-cyan-300">Casos · Año activo</div>
+                                <div id="diabetesKpiAnioTotal" class="mt-2 text-3xl font-black text-slate-100">0</div>
+                                <div id="diabetesKpiAnioDetalle" class="mt-2 text-[11px] font-semibold text-slate-500">—</div>
+                            </div>
+                        </article>
+                        <article class="relative min-h-[130px] overflow-hidden rounded-xl border border-slate-800 bg-slate-950 p-4 shadow-sm">
+                            <span class="absolute left-0 top-4 bottom-4 w-[3px] rounded bg-emerald-400" aria-hidden="true"></span>
+                            <div class="pl-3">
+                                <div class="text-[10px] font-black uppercase tracking-wider text-emerald-400">Total años seleccionados</div>
+                                <div id="diabetesKpiTotal" class="mt-2 text-3xl font-black text-slate-100">0</div>
+                                <div id="diabetesKpiTotalAnios" class="mt-2 truncate text-[11px] font-semibold text-slate-500">—</div>
+                            </div>
+                        </article>
+                        <article class="relative min-h-[130px] overflow-hidden rounded-xl border border-slate-800 bg-slate-950 p-4 shadow-sm">
+                            <span class="absolute left-0 top-4 bottom-4 w-[3px] rounded bg-rose-400" aria-hidden="true"></span>
+                            <div class="pl-3">
+                                <div class="text-[10px] font-black uppercase tracking-wider text-rose-400">Sexo predominante</div>
+                                <div id="diabetesKpiSexoPred" class="mt-2 text-2xl font-black text-slate-100">—</div>
+                                <div id="diabetesKpiSexoDetalle" class="mt-2 text-[11px] font-semibold text-slate-500">Sin casos</div>
+                            </div>
+                        </article>
+                        <article class="relative min-h-[130px] overflow-hidden rounded-xl border border-slate-800 bg-slate-950 p-4 shadow-sm">
+                            <span class="absolute left-0 top-4 bottom-4 w-[3px] rounded bg-amber-400" aria-hidden="true"></span>
+                            <div class="pl-3">
+                                <div class="text-[10px] font-black uppercase tracking-wider text-amber-400">Tipo predominante</div>
+                                <div id="diabetesKpiTipoPred" class="mt-2 text-2xl font-black text-slate-100">—</div>
+                                <div id="diabetesKpiTipoDetalle" class="mt-2 text-[11px] font-semibold text-slate-500">Sin casos</div>
+                            </div>
+                        </article>
+                    </section>
+                    <section class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+                        <article class="bg-slate-950 border border-slate-800 rounded-2xl p-4"><h4 class="text-sm font-black text-slate-100">Comparativo anual de casos</h4><p class="text-[10px] text-slate-500 mt-1">Casos por año · años seleccionados</p><div class="relative h-64 mt-3"><canvas id="diabetesChartAnual"></canvas><div id="diabetesEstadoAnual" class="absolute inset-0 hidden items-center justify-center text-xs text-slate-500">Sin datos.</div></div></article>
+                        <article class="bg-slate-950 border border-slate-800 rounded-2xl p-4"><h4 class="text-sm font-black text-slate-100">Comparativo mensual multianual</h4><p class="text-[10px] text-slate-500 mt-1">Enero–Diciembre · se rotula solo el punto actual</p><div class="relative h-64 mt-3"><canvas id="diabetesChartMensual"></canvas><div id="diabetesEstadoMensual" class="absolute inset-0 hidden items-center justify-center text-xs text-slate-500">Sin datos.</div></div></article>
+                        <article class="bg-slate-950 border border-slate-800 rounded-2xl p-4"><h4 class="text-sm font-black text-slate-100">Distribución por sexo</h4><p class="text-[10px] text-slate-500 mt-1">Casos por sexo en los años seleccionados</p><div class="relative h-64 mt-3"><canvas id="diabetesChartSexo"></canvas><div id="diabetesEstadoSexo" class="absolute inset-0 hidden items-center justify-center text-xs text-slate-500">Sin datos.</div></div></article>
+                        <article class="bg-slate-950 border border-slate-800 rounded-2xl p-4"><h4 class="text-sm font-black text-slate-100">Casos por tipo de diabetes</h4><p class="text-[10px] text-slate-500 mt-1">Distribución del total de años seleccionados</p><div class="relative h-64 mt-3"><canvas id="diabetesChartTipo"></canvas><div id="diabetesEstadoTipo" class="absolute inset-0 hidden items-center justify-center text-xs text-slate-500">Sin datos.</div></div></article>
+                    </section>
+                    <section class="bg-slate-950 border border-slate-800 rounded-2xl p-4">
+                        <div class="flex flex-wrap items-start justify-between gap-2">
+                            <div><h4 class="text-sm font-black text-slate-100">Tabla comparativa por año</h4><p class="text-[10px] text-slate-500 mt-1">Casos por tipo de diabetes y sexo</p></div>
+                            <span class="text-[10px] font-semibold text-slate-500">Años seleccionados</span>
+                        </div>
+                        <div class="mt-3 overflow-x-auto">
+                            <table class="w-full min-w-[720px] border-collapse text-left text-xs">
+                                <thead id="diabetesTablaComparativaHead"></thead>
+                                <tbody id="diabetesTablaComparativaBody"></tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>`;
+            est.montado = true;
+        }
+
+        function diabetesLlenarControlesVea() {
+            const est = diabetesEstadoVea;
+            const contAnios = document.getElementById('diabetesFiltroAnios');
+            const selMes = document.getElementById('diabetesFiltroMes');
+            const selSexo = document.getElementById('diabetesFiltroSexo');
+            const selTipo = document.getElementById('diabetesFiltroTipo');
+            const anios = est.aniosDisponibles.slice().sort((a, b) => b - a);
+            if (contAnios) contAnios.innerHTML = anios.map(a => `<label class="flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-slate-900 cursor-pointer text-xs text-slate-300"><input type="checkbox" value="${a}" ${est.seleccionAnios.includes(a) ? 'checked' : ''} onchange="diabetesActualizarFiltroVea()" class="accent-cyan-500"> <span>${a}</span></label>`).join('');
+            if (selMes) {
+                selMes.innerHTML = '<option value="Todos">Todos los meses</option>' + PROGRAMAS_MESES_VEA.map(m => `<option value="${m}">${m}</option>`).join('');
+                selMes.value = PROGRAMAS_MESES_VEA.includes(est.mes) ? est.mes : 'Todos';
+            }
+            if (selSexo) {
+                selSexo.innerHTML = '<option value="Todos">Todos</option>' + est.sexosDisponibles.map(s => `<option value="${boletinEscVea(s)}">${boletinEscVea(s)}</option>`).join('');
+                selSexo.value = est.sexosDisponibles.includes(est.sexo) ? est.sexo : 'Todos';
+            }
+            if (selTipo) {
+                selTipo.innerHTML = '<option value="Todos">Todos los tipos</option>' + est.tiposDisponibles.map(t => `<option value="${boletinEscVea(t)}">${boletinEscVea(t)}</option>`).join('');
+                selTipo.value = est.tiposDisponibles.includes(est.tipo) ? est.tipo : 'Todos';
+            }
+            diabetesActualizarResumenFiltrosVea();
+        }
+
+        function diabetesActualizarResumenFiltrosVea() {
+            const est = diabetesEstadoVea;
+            const resAnios = document.getElementById('diabetesFiltroAniosResumen');
+            const aniosSel = est.seleccionAnios.slice().sort((a, b) => a - b);
+            if (resAnios) resAnios.textContent = `AÑOS: ${aniosSel.length ? aniosSel.join(', ') : 'Ninguno'}`;
+            const res = document.getElementById('diabetesResumenFiltros');
+            if (!res) return;
+            const total = diabetesTotalVea(diabetesFiltrarVea());
+            res.textContent = `Filtros activos · Años: ${aniosSel.length ? aniosSel.join(', ') : 'Ninguno'} · Mes: ${est.mes === 'Todos' ? 'Todos' : est.mes} · Sexo: ${est.sexo} · Tipo: ${est.tipo === 'Todos' ? 'Todos' : est.tipo} · ${total.toLocaleString('es-PE')} casos`;
+        }
+
+        function diabetesActualizarFiltroVea() {
+            const est = diabetesEstadoVea;
+            const contAnios = document.getElementById('diabetesFiltroAnios');
+            if (contAnios) est.seleccionAnios = [...contAnios.querySelectorAll('input[type="checkbox"]:checked')].map(o => Number(o.value)).filter(Number.isFinite);
+            est.mes = document.getElementById('diabetesFiltroMes')?.value || 'Todos';
+            est.sexo = document.getElementById('diabetesFiltroSexo')?.value || 'Todos';
+            est.tipo = document.getElementById('diabetesFiltroTipo')?.value || 'Todos';
+            programaCerrarAniosVea('diabetes');
+            diabetesRenderVea({ soloDatos: true });
+        }
+
+        function diabetesLimpiarFiltrosVea() {
+            const est = diabetesEstadoVea;
+            est.seleccionAnios = est.aniosDisponibles.slice(-4);
+            est.mes = 'Todos';
+            est.sexo = 'Todos';
+            est.tipo = 'Todos';
+            diabetesLlenarControlesVea();
+            programaCerrarAniosVea('diabetes');
+            diabetesRenderVea({ soloDatos: true });
+        }
+
+        function diabetesLimpiarGraficosVea() {
+            const store = window.diabetesChartsVea;
+            if (store) {
+                Object.keys(store).forEach(k => { try { store[k].destroy(); } catch (_) {} delete store[k]; });
+            }
+            ['Anual', 'Mensual', 'Sexo', 'Tipo'].forEach(sfx => {
+                const c = document.getElementById('diabetesChart' + sfx);
+                const e = document.getElementById('diabetesEstado' + sfx);
+                if (c) c.classList.add('hidden');
+                if (e) { e.classList.remove('hidden'); e.classList.add('flex'); }
+            });
+        }
+
+        function diabetesRenderVea(opciones = {}) {
+            const registros = Array.isArray(datosModulosIndependientes.diabetes) ? datosModulosIndependientes.diabetes : [];
+            const est = diabetesEstadoVea;
+            diabetesMontarPanelVea();
+            const estadoEl = document.getElementById('estadoModuloDiabetes');
+            if (estadoEl) estadoEl.textContent = registros.length
+                ? `${registros.length.toLocaleString('es-PE')} filas agregadas cargadas · fuente: hoja DIABETES`
+                : 'Sin datos cargados';
+            const sinDatos = document.getElementById('diabetesSinDatos');
+            const dash = document.getElementById('diabetesDashboard');
+            if (!registros.length) {
+                if (sinDatos) sinDatos.classList.remove('hidden');
+                if (dash) dash.classList.add('hidden');
+                est.datasetRef = registros;
+                est.aniosDisponibles = [];
+                est.seleccionAnios = [];
+                est.sexosDisponibles = [];
+                est.tiposDisponibles = [];
+                est.mes = 'Todos';
+                est.sexo = 'Todos';
+                est.tipo = 'Todos';
+                diabetesLimpiarGraficosVea();
+                const res = document.getElementById('diabetesResumenFiltros');
+                if (res) res.textContent = 'Filtros activos · Sin datos disponibles';
+                return;
+            }
+            if (sinDatos) sinDatos.classList.add('hidden');
+            if (dash) dash.classList.remove('hidden');
+            const datasetCambio = est.datasetRef !== registros;
+            est.aniosDisponibles = diabetesAniosDisponiblesVea(registros);
+            est.sexosDisponibles = diabetesValoresDisponiblesVea(registros, 'sexo', DIABETES_ORDEN_SEXO);
+            est.tiposDisponibles = diabetesValoresDisponiblesVea(registros, 'tipo', DIABETES_ORDEN_TIPO);
+            if (datasetCambio) {
+                est.datasetRef = registros;
+                est.seleccionAnios = est.aniosDisponibles.slice(-4);
+                est.mes = 'Todos';
+                est.sexo = 'Todos';
+                est.tipo = 'Todos';
+            }
+            est.seleccionAnios = [...new Set(est.seleccionAnios.map(Number).filter(a => est.aniosDisponibles.includes(a)))];
+            if (est.mes !== 'Todos' && !PROGRAMAS_MESES_VEA.includes(est.mes)) est.mes = 'Todos';
+            if (est.sexo !== 'Todos' && !est.sexosDisponibles.includes(est.sexo)) est.sexo = 'Todos';
+            if (est.tipo !== 'Todos' && !est.tiposDisponibles.includes(est.tipo)) est.tipo = 'Todos';
+            if (datasetCambio || !opciones.soloDatos) diabetesLlenarControlesVea();
+            diabetesRenderKpisVea();
+            diabetesRenderChartsVea();
+            diabetesRenderTablaVea();
+            diabetesActualizarResumenFiltrosVea();
+            if (typeof veaInstalarPiesInformativosGraficosF468 === 'function') {
+                try { veaInstalarPiesInformativosGraficosF468(); } catch (_) {}
+            }
+        }
+
+        function diabetesRenderKpisVea() {
+            const est = diabetesEstadoVea;
+            const aniosSel = est.seleccionAnios.slice().sort((a, b) => a - b);
+            const anioActivo = aniosSel.length ? aniosSel[aniosSel.length - 1] : (est.aniosDisponibles.length ? est.aniosDisponibles[est.aniosDisponibles.length - 1] : null);
+            const filtrados = diabetesFiltrarVea();
+            const total = diabetesTotalVea(filtrados);
+            const delAnio = anioActivo !== null ? filtrados.filter(r => r.anio === anioActivo) : [];
+            const totalAnio = diabetesTotalVea(delAnio);
+
+            const kAnioAct = document.getElementById('diabetesKpiAnioActivo');
+            if (kAnioAct) kAnioAct.textContent = `Casos · año activo ${anioActivo ?? '—'}`;
+            const kAnioTotal = document.getElementById('diabetesKpiAnioTotal');
+            if (kAnioTotal) kAnioTotal.textContent = totalAnio.toLocaleString('es-PE');
+            const kAnioDetalle = document.getElementById('diabetesKpiAnioDetalle');
+            if (kAnioDetalle) {
+                let detalle = 'Sin casos';
+                if (anioActivo !== null) {
+                    if (est.mes !== 'Todos') {
+                        detalle = `Mes ${est.mes} · Año ${anioActivo}`;
+                    } else {
+                        let ultimoMes = -1;
+                        delAnio.forEach(r => {
+                            const i = PROGRAMAS_MESES_VEA.indexOf(r.mes);
+                            if (i > ultimoMes) ultimoMes = i;
+                        });
+                        detalle = ultimoMes >= 0 ? `Hasta ${DIABETES_MESES_LARGO[ultimoMes].toLowerCase()} ${anioActivo}` : `Año ${anioActivo}`;
+                    }
+                }
+                kAnioDetalle.textContent = detalle;
+            }
+
+            const kTotal = document.getElementById('diabetesKpiTotal');
+            if (kTotal) kTotal.textContent = total.toLocaleString('es-PE');
+            const kTotalAnios = document.getElementById('diabetesKpiTotalAnios');
+            if (kTotalAnios) kTotalAnios.textContent = aniosSel.length ? aniosSel.join(' · ') : 'Ningún año';
+
+            const sinSexo = diabetesFiltrarVea({ ignorarSexo: true });
+            const totalBaseSexo = diabetesTotalVea(sinSexo);
+            const porSexo = [...diabetesSumarPorVea(sinSexo, r => r.sexo).entries()].sort((a, b) => b[1] - a[1]);
+            const sexoTop = porSexo[0];
+            const kSexo = document.getElementById('diabetesKpiSexoPred');
+            const kSexoDet = document.getElementById('diabetesKpiSexoDetalle');
+            if (kSexo) kSexo.textContent = sexoTop ? `${sexoTop[0]} ${diabetesPctVea(sexoTop[1], totalBaseSexo)}%` : '—';
+            if (kSexoDet) kSexoDet.textContent = sexoTop ? `${sexoTop[1].toLocaleString('es-PE')} de ${totalBaseSexo.toLocaleString('es-PE')} casos` : 'Sin casos';
+
+            const sinTipo = diabetesFiltrarVea({ ignorarTipo: true });
+            const totalBaseTipo = diabetesTotalVea(sinTipo);
+            const porTipo = [...diabetesSumarPorVea(sinTipo, r => r.tipo).entries()].sort((a, b) => b[1] - a[1]);
+            const tipoTop = porTipo[0];
+            const kTipo = document.getElementById('diabetesKpiTipoPred');
+            const kTipoDet = document.getElementById('diabetesKpiTipoDetalle');
+            if (kTipo) kTipo.textContent = tipoTop ? `${tipoTop[0]} · ${diabetesPctVea(tipoTop[1], totalBaseTipo)}%` : '—';
+            if (kTipoDet) kTipoDet.textContent = tipoTop ? `${tipoTop[1].toLocaleString('es-PE')} de ${totalBaseTipo.toLocaleString('es-PE')} casos` : 'Sin casos';
+        }
+
+        function diabetesChartVea(canvasId, estadoId, tipo, data, options = {}) {
+            const canvas = document.getElementById(canvasId);
+            const estado = document.getElementById(estadoId);
+            if (!canvas) return null;
+            const tiene = (data.datasets || []).some(d => (d.data || []).some(v => v !== null && v !== undefined && Number(v) > 0));
+            canvas.classList.toggle('hidden', !tiene);
+            if (estado) { estado.classList.toggle('hidden', tiene); estado.classList.toggle('flex', !tiene); }
+            if (!window.diabetesChartsVea) window.diabetesChartsVea = {};
+            const store = window.diabetesChartsVea;
+            if (!tiene) {
+                if (store[canvasId]) { try { store[canvasId].destroy(); } catch (_) {} delete store[canvasId]; }
+                return null;
+            }
+            const mostrarLeyenda = options.legend !== undefined ? !!options.legend : (tipo === 'doughnut' ? (data.labels || []).length > 1 : (data.datasets || []).length > 1);
+            if (store[canvasId]) {
+                const ch = store[canvasId];
+                ch.data = data;
+                ch.options.plugins.legend.display = mostrarLeyenda;
+                if (options.indexAxis) ch.options.indexAxis = options.indexAxis;
+                ch.update('none');
+                return ch;
+            }
+            const baseLegend = {
+                display: mostrarLeyenda,
+                position: tipo === 'doughnut' ? 'right' : 'top',
+                labels: { color: '#cbd5e1', boxWidth: 12, font: { weight: '700' }, usePointStyle: tipo === 'doughnut', pointStyle: 'circle' }
+            };
+            const esCircular = tipo === 'doughnut' || tipo === 'pie';
+            const escalas = esCircular ? {} : options.indexAxis === 'y'
+                ? {
+                    x: { beginAtZero: true, ticks: { precision: 0, color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,.08)' } },
+                    y: { ticks: { color: '#94a3b8' }, grid: { display: false } }
+                }
+                : {
+                    x: { ticks: { color: '#94a3b8' }, grid: { display: false } },
+                    y: { beginAtZero: true, ticks: { precision: 0, color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,.08)' } }
+                };
+            const cfg = {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: false,
+                plugins: {
+                    legend: baseLegend,
+                    tooltip: {
+                        callbacks: {
+                            label: ctx => {
+                                const val = Number(ctx.raw ?? 0).toLocaleString('es-PE');
+                                if (esCircular) return `${ctx.label ? ctx.label + ': ' : ''}${val} casos`;
+                                if ((data.datasets || []).length > 1) return `${ctx.dataset.label ? ctx.dataset.label + ': ' : ''}${val} casos`;
+                                return `Casos: ${val}`;
+                            }
+                        }
+                    }
+                },
+                scales: escalas
+            };
+            if (options.indexAxis) cfg.indexAxis = options.indexAxis;
+            if (options.cutout) cfg.cutout = options.cutout;
+            store[canvasId] = new Chart(canvas, { type: tipo, data, options: cfg });
+            return store[canvasId];
+        }
+
+        function diabetesRenderChartsVea() {
+            const est = diabetesEstadoVea;
+            const anios = est.seleccionAnios.slice().sort((a, b) => a - b);
+            const anioActivo = anios.length ? anios[anios.length - 1] : null;
+            const base = diabetesFiltrarVea();
+
+            // 1) Comparativo anual de casos (respeta todos los filtros)
+            const porAnio = diabetesSumarPorVea(base, r => r.anio);
+            diabetesChartVea('diabetesChartAnual', 'diabetesEstadoAnual', 'bar', {
+                labels: anios.map(String),
+                datasets: [{
+                    label: 'Casos',
+                    data: anios.map(a => porAnio.get(a) || 0),
+                    backgroundColor: anios.map(a => a === anioActivo ? '#0891b2' : '#334155'),
+                    borderColor: anios.map(a => a === anioActivo ? '#22d3ee' : '#64748b'),
+                    borderWidth: 1,
+                    borderRadius: 5,
+                    maxBarThickness: 54
+                }]
+            }, { legend: false });
+
+            // 2) Comparativo mensual multianual (Ene–Dic; no se recorta por el
+            // filtro Mes: ese mes solo se resalta como punto actual).
+            const baseMensual = diabetesFiltrarVea({ ignorarMes: true });
+            const datosMensuales = anios.map(a => {
+                const porMes = diabetesSumarPorVea(baseMensual.filter(r => r.anio === a), r => r.mes);
+                return PROGRAMAS_MESES_VEA.map(m => porMes.has(m) ? porMes.get(m) : null);
+            });
+            const dataMensual = {
+                labels: PROGRAMAS_MESES_VEA,
+                datasets: anios.map((a, i) => {
+                    const activo = a === anioActivo;
+                    const color = activo ? '#22d3ee' : DIABETES_COLORES_LINEA[i % DIABETES_COLORES_LINEA.length];
+                    return {
+                        label: String(a),
+                        data: datosMensuales[i],
+                        borderColor: color,
+                        backgroundColor: color + '22',
+                        pointBackgroundColor: color,
+                        pointBorderColor: color,
+                        pointRadius: 3,
+                        pointHoverRadius: 5,
+                        borderWidth: activo ? 2.6 : 2,
+                        tension: 0.3,
+                        spanGaps: false,
+                        fill: false
+                    };
+                })
+            };
+            const chartMensual = diabetesChartVea('diabetesChartMensual', 'diabetesEstadoMensual', 'line', dataMensual, { legend: anios.length > 1 });
+            if (chartMensual) {
+                const idxDs = anios.length ? anios.length - 1 : -1;
+                let idxMes = -1;
+                if (idxDs >= 0) {
+                    if (est.mes !== 'Todos') {
+                        idxMes = PROGRAMAS_MESES_VEA.indexOf(est.mes);
+                    } else {
+                        const serie = datosMensuales[idxDs] || [];
+                        for (let i = serie.length - 1; i >= 0; i--) {
+                            if (serie[i] !== null && serie[i] !== undefined && Number.isFinite(Number(serie[i]))) { idxMes = i; break; }
+                        }
+                    }
+                }
+                chartMensual.$diabetesPuntoActual = { datasetIndex: idxDs, index: idxMes };
+                try { chartMensual.update('none'); } catch (_) {}
+            }
+
+            // 3) Distribución por sexo (ignora el filtro Sexo)
+            const sinSexo = diabetesFiltrarVea({ ignorarSexo: true });
+            const mapaSexo = diabetesSumarPorVea(sinSexo, r => r.sexo);
+            const labelsSexo = [
+                ...DIABETES_ORDEN_SEXO.filter(s => mapaSexo.has(s)),
+                ...[...mapaSexo.keys()].filter(s => !DIABETES_ORDEN_SEXO.includes(s)).sort((a, b) => String(a).localeCompare(String(b), 'es'))
+            ];
+            const coloresSexo = labelsSexo.map((s, i) => {
+                const idx = DIABETES_ORDEN_SEXO.indexOf(s);
+                return DIABETES_COLOR_SEXO[(idx >= 0 ? idx : DIABETES_ORDEN_SEXO.length + i) % DIABETES_COLOR_SEXO.length];
+            });
+            diabetesChartVea('diabetesChartSexo', 'diabetesEstadoSexo', 'doughnut', {
+                labels: labelsSexo,
+                datasets: [{
+                    label: 'Casos',
+                    data: labelsSexo.map(s => mapaSexo.get(s) || 0),
+                    backgroundColor: coloresSexo,
+                    borderColor: document.documentElement.dataset.veaTheme === 'light' ? '#ffffff' : '#0f172a',
+                    borderWidth: 2,
+                    hoverOffset: 4
+                }]
+            }, { legend: labelsSexo.length > 1, cutout: '62%' });
+
+            // 4) Casos por tipo de diabetes (ignora el filtro Tipo)
+            const sinTipo = diabetesFiltrarVea({ ignorarTipo: true });
+            const porTipo = [...diabetesSumarPorVea(sinTipo, r => r.tipo).entries()].sort((a, b) => b[1] - a[1]);
+            const labelsTipo = porTipo.map(([k]) => k);
+            diabetesChartVea('diabetesChartTipo', 'diabetesEstadoTipo', 'bar', {
+                labels: labelsTipo,
+                datasets: [{
+                    label: 'Casos',
+                    data: porTipo.map(([, v]) => v),
+                    backgroundColor: labelsTipo.map((_, i) => DIABETES_COLOR_TIPO[i % DIABETES_COLOR_TIPO.length] + 'cc'),
+                    borderColor: labelsTipo.map((_, i) => DIABETES_COLOR_TIPO[i % DIABETES_COLOR_TIPO.length]),
+                    borderWidth: 1,
+                    borderRadius: 5,
+                    maxBarThickness: 26
+                }]
+            }, { indexAxis: 'y', legend: false });
+
+            diabetesAsignarAnalisisLaminaVea();
+        }
+
+        // Texto de Análisis Técnico / Conclusión Técnica propio para las láminas PDF
+        // de DIABETES (lo consume veaAnalizarGraficoF469 vía canvas.__veaAnalisisF469).
+        function diabetesNumeroVea(n) { return Math.round(Number(n) || 0).toLocaleString('es-PE'); }
+
+        function diabetesAsignarAnalisisLaminaVea() {
+            const est = diabetesEstadoVea;
+            const store = window.diabetesChartsVea || {};
+            const anios = (est.seleccionAnios || []).slice().sort((a, b) => a - b);
+            const fmt = diabetesNumeroVea;
+            const pct = diabetesPctVea;
+            const periodo = anios.length > 1 ? anios[0] + ' \u2013 ' + anios[anios.length - 1] : (anios[0] ? String(anios[0]) : 'el periodo analizado');
+            const vacio = {
+                analisis: ['No se registran casos de diabetes para los filtros seleccionados.', 'Se recomienda revisar los filtros activos antes de la interpretación.'],
+                conclusion: ['Es importante verificar la carga de datos de la hoja DIABETES antes de emitir conclusiones.', 'Es importante reforzar la vigilancia epidemiológica, la captación temprana y el control oportuno de los casos en el Hospital de Ventanilla.']
+            };
+            const conclusionBase = 'Es importante reforzar la vigilancia epidemiológica, la captación temprana y el control oportuno de los casos en el Hospital de Ventanilla.';
+
+            // 1) Comparativo anual
+            const cAnual = store.diabetesChartAnual;
+            if (cAnual && cAnual.canvas) {
+                const vals = ((cAnual.data.datasets || [])[0]?.data || []).map(v => Number(v) || 0);
+                const totAnual = vals.reduce((s, v) => s + v, 0);
+                if (totAnual > 0 && anios.length) {
+                    let iMax = 0, iMin = 0;
+                    vals.forEach((v, i) => { if (v > vals[iMax]) iMax = i; if (v < vals[iMin]) iMin = i; });
+                    const iAct = vals.length - 1;
+                    const valAct = vals[iAct] || 0;
+                    const b1 = 'El año ' + anios[iMax] + ' presenta la mayor cantidad de casos, con ' + fmt(vals[iMax]) + ' casos acumulados, de un total de ' + fmt(totAnual) + ' casos en el periodo ' + periodo + '.';
+                    let b2;
+                    if (vals.length > 1) {
+                        const prev = vals[iAct - 1] || 0;
+                        const dif = valAct - prev;
+                        const varPct = prev > 0 ? Math.abs(dif / prev * 100).toFixed(1) : '100.0';
+                        b2 = 'Respecto a ' + anios[iAct - 1] + ' (' + fmt(prev) + ' casos), ' + anios[iAct] + ' ' + (dif > 0 ? 'aumentó' : dif < 0 ? 'disminuyó' : 'mantuvo') + ' ' + (dif !== 0 ? 'en ' + fmt(Math.abs(dif)) + ' casos (' + varPct + '%)' : 'la misma cantidad de casos') + '.';
+                    } else {
+                        b2 = 'En ' + anios[iAct] + ' se acumularon ' + fmt(valAct) + ' casos; es el único año seleccionado.';
+                    }
+                    const tendencia = vals.length > 1 ? (valAct > (vals[0] || 0) ? 'creciente' : valAct < (vals[0] || 0) ? 'decreciente' : 'estable') : 'estable';
+                    cAnual.canvas.__veaAnalisisF469 = {
+                        analisis: [b1, b2],
+                        conclusion: [
+                            'Los casos de diabetes muestran una tendencia ' + tendencia + ' en el periodo ' + periodo + ', por lo que se recomienda mantener el seguimiento mensual de la notificación.',
+                            conclusionBase
+                        ]
+                    };
+                } else {
+                    cAnual.canvas.__veaAnalisisF469 = vacio;
+                }
+            }
+
+            // 2) Comparativo mensual multianual
+            const cMen = store.diabetesChartMensual;
+            if (cMen && cMen.canvas) {
+                const labels = cMen.data.labels || [];
+                const ds = cMen.data.datasets || [];
+                let maxP = { v: 0, mes: '', anio: '' };
+                const totales = [];
+                ds.forEach(dsx => {
+                    let suma = 0;
+                    (dsx.data || []).forEach((v, i) => {
+                        if (v === null || v === undefined || v === '') return;
+                        const n = Number(v);
+                        if (!Number.isFinite(n)) return;
+                        suma += n;
+                        if (n > maxP.v) maxP = { v: n, mes: labels[i] || '', anio: dsx.label || '' };
+                    });
+                    totales.push({ anio: dsx.label || '', total: suma });
+                });
+                const lider = totales.slice().sort((a, b) => b.total - a.total)[0];
+                if (lider && lider.total > 0) {
+                    const b1 = 'El año ' + lider.anio + ' concentra la mayor cantidad de casos del periodo, con ' + fmt(lider.total) + ' casos acumulados.';
+                    const b2 = maxP.v > 0
+                        ? ('El valor más alto corresponde a ' + maxP.mes + ' de ' + maxP.anio + ', con ' + fmt(maxP.v) + ' casos' + (est.mes && est.mes !== 'Todos' ? '; el mes ' + est.mes + ' se resalta como punto actual.' : ', comportamiento que debe mantenerse bajo seguimiento epidemiológico.'))
+                        : 'No se identifican valores mensuales en el periodo analizado.';
+                    cMen.canvas.__veaAnalisisF469 = {
+                        analisis: [b1, b2],
+                        conclusion: [
+                            'El comportamiento mensual permite identificar los meses de mayor demanda de atención y orientar la programación de recursos para el control de la diabetes.',
+                            conclusionBase
+                        ]
+                    };
+                } else {
+                    cMen.canvas.__veaAnalisisF469 = vacio;
+                }
+            }
+
+            // 3) Distribución por sexo
+            const cSexo = store.diabetesChartSexo;
+            if (cSexo && cSexo.canvas) {
+                const labels = cSexo.data.labels || [];
+                const vals = ((cSexo.data.datasets || [])[0]?.data || []).map(v => Number(v) || 0);
+                const tot = vals.reduce((s, v) => s + v, 0);
+                const ord = vals.map((v, i) => ({ label: labels[i], v })).sort((a, b) => b.v - a.v);
+                if (tot > 0 && ord.length) {
+                    const b1 = 'Del total de ' + fmt(tot) + ' casos, el sexo ' + ord[0].label + ' concentra la mayor proporción con ' + fmt(ord[0].v) + ' casos (' + pct(ord[0].v, tot) + '%).';
+                    const otros = ord.slice(1);
+                    const b2 = otros.length
+                        ? otros.map((o, i) => (i === 0 ? 'El sexo ' : 'el sexo ') + o.label + ' registra ' + fmt(o.v) + ' casos (' + pct(o.v, tot) + '%)').join('; ') + ' en el periodo ' + periodo + '.'
+                        : 'No se registran casos en otras categorías de sexo en el periodo ' + periodo + '.';
+                    cSexo.canvas.__veaAnalisisF469 = {
+                        analisis: [b1, b2],
+                        conclusion: [
+                            'La distribución por sexo orienta la planificación de acciones diferenciadas de prevención y control de la diabetes.',
+                            conclusionBase
+                        ]
+                    };
+                } else {
+                    cSexo.canvas.__veaAnalisisF469 = vacio;
+                }
+            }
+
+            // 4) Casos por tipo de diabetes
+            const cTipo = store.diabetesChartTipo;
+            if (cTipo && cTipo.canvas) {
+                const labels = cTipo.data.labels || [];
+                const vals = ((cTipo.data.datasets || [])[0]?.data || []).map(v => Number(v) || 0);
+                const tot = vals.reduce((s, v) => s + v, 0);
+                const ord = vals.map((v, i) => ({ label: labels[i], v })).sort((a, b) => b.v - a.v);
+                if (tot > 0 && ord.length) {
+                    const b1 = ord[0].label + ' concentra la mayor cantidad de casos, con ' + fmt(ord[0].v) + ' casos (' + pct(ord[0].v, tot) + '% del total), de un total de ' + fmt(tot) + ' casos en el periodo ' + periodo + '.';
+                    const otros = ord.slice(1);
+                    const b2 = otros.length
+                        ? otros.map(o => o.label + ' registra ' + fmt(o.v) + ' casos (' + pct(o.v, tot) + '%)').join('; ') + '.'
+                        : 'No se registran otros tipos de diabetes en el periodo ' + periodo + '.';
+                    cTipo.canvas.__veaAnalisisF469 = {
+                        analisis: [b1, b2],
+                        conclusion: [
+                            'El tipo de diabetes predominante orienta el fortalecimiento del control metabólico y la prevención de complicaciones.',
+                            conclusionBase
+                        ]
+                    };
+                } else {
+                    cTipo.canvas.__veaAnalisisF469 = vacio;
+                }
+            }
+        }
+
+        function diabetesRenderTablaVea() {
+            const est = diabetesEstadoVea;
+            const thead = document.getElementById('diabetesTablaComparativaHead');
+            const tbody = document.getElementById('diabetesTablaComparativaBody');
+            if (!thead || !tbody) return;
+            const anios = est.seleccionAnios.slice().sort((a, b) => a - b);
+            const filtrados = diabetesFiltrarVea();
+            const total = diabetesTotalVea(filtrados);
+            const anioActivo = anios.length ? anios[anios.length - 1] : null;
+            if (!anios.length || !filtrados.length) {
+                thead.innerHTML = '<tr class="border-b border-slate-800 text-slate-500"><th class="py-2 pr-3 font-black">Año</th><th class="py-2 px-3 text-right font-black">Total</th><th class="py-2 pl-3 text-right font-black">% del total</th></tr>';
+                tbody.innerHTML = `<tr><td colspan="3" class="py-4 text-slate-500">${anios.length ? 'Sin casos para los filtros seleccionados.' : 'Seleccione al menos un año de análisis.'}</td></tr>`;
+                return;
+            }
+            const setTipos = new Set(filtrados.map(r => r.tipo));
+            const tiposCol = [
+                ...DIABETES_ORDEN_TIPO.filter(t => setTipos.has(t)),
+                ...[...setTipos].filter(t => !DIABETES_ORDEN_TIPO.includes(t)).sort((a, b) => String(a).localeCompare(String(b), 'es'))
+            ];
+            const setSexos = new Set(filtrados.map(r => r.sexo));
+            const sexosCol = [
+                ...DIABETES_ORDEN_SEXO.filter(s => setSexos.has(s)),
+                ...[...setSexos].filter(s => !DIABETES_ORDEN_SEXO.includes(s)).sort((a, b) => String(a).localeCompare(String(b), 'es'))
+            ];
+            thead.innerHTML = `<tr class="border-b border-slate-800 text-slate-500">
+                <th class="py-2 pr-3 font-black">Año</th>
+                <th class="py-2 px-3 text-right font-black">Total</th>
+                ${tiposCol.map(t => `<th class="whitespace-nowrap px-3 py-2 text-right font-black">${boletinEscVea(t)}</th>`).join('')}
+                ${sexosCol.map(s => `<th class="whitespace-nowrap px-3 py-2 text-right font-black">${boletinEscVea(s)}</th>`).join('')}
+                <th class="whitespace-nowrap py-2 pl-3 text-right font-black">% del total</th>
+            </tr>`;
+            const filas = anios.map(a => {
+                const filasA = filtrados.filter(r => r.anio === a);
+                const totalA = diabetesTotalVea(filasA);
+                const mapaTipoA = diabetesSumarPorVea(filasA, r => r.tipo);
+                const mapaSexoA = diabetesSumarPorVea(filasA, r => r.sexo);
+                const activo = a === anioActivo;
+                const cls = activo ? 'text-cyan-200 font-bold' : 'text-slate-300';
+                return `<tr class="border-b border-slate-800 ${activo ? 'bg-cyan-950/25' : ''}">
+                    <td class="py-2 pr-3 font-black ${activo ? 'text-cyan-300' : 'text-slate-200'}">${activo ? '▸ ' : ''}${a}</td>
+                    <td class="px-3 py-2 text-right font-black text-slate-100">${totalA.toLocaleString('es-PE')}</td>
+                    ${tiposCol.map(t => `<td class="px-3 py-2 text-right ${cls}">${(mapaTipoA.get(t) || 0).toLocaleString('es-PE')}</td>`).join('')}
+                    ${sexosCol.map(s => `<td class="px-3 py-2 text-right ${cls}">${(mapaSexoA.get(s) || 0).toLocaleString('es-PE')}</td>`).join('')}
+                    <td class="py-2 pl-3 text-right text-slate-400">${total ? ((totalA / total) * 100).toFixed(1) : '0.0'}%</td>
+                </tr>`;
+            }).join('');
+            const mapaTipoTotal = diabetesSumarPorVea(filtrados, r => r.tipo);
+            const mapaSexoTotal = diabetesSumarPorVea(filtrados, r => r.sexo);
+            const filaTotal = `<tr class="border-t-2 border-slate-700 font-black">
+                <td class="py-2 pr-3 text-slate-100">Total</td>
+                <td class="px-3 py-2 text-right text-cyan-300">${total.toLocaleString('es-PE')}</td>
+                ${tiposCol.map(t => `<td class="px-3 py-2 text-right text-slate-200">${(mapaTipoTotal.get(t) || 0).toLocaleString('es-PE')}</td>`).join('')}
+                ${sexosCol.map(s => `<td class="px-3 py-2 text-right text-slate-200">${(mapaSexoTotal.get(s) || 0).toLocaleString('es-PE')}</td>`).join('')}
+                <td class="py-2 pl-3 text-right text-slate-400">100.0%</td>
+            </tr>`;
+            tbody.innerHTML = filas + filaTotal;
         }
 
         function programaMontarPanelSoatVea() {
@@ -14553,7 +15592,363 @@ const veaMetricasPrimerIngresoF402 = window.veaMetricasPrimerIngresoF402 || {};
       <p style="font-size:9.5px;color:#64748b;margin:8px 0 0">Bloque automático generado con los filtros activos del período. Borrador para revisión del área de Epidemiología antes de su uso oficial.</p>`;
         }
 
+        function diabetesDocumentoBoletinVea() {
+            const est = diabetesEstadoVea;
+            const registros = Array.isArray(datosModulosIndependientes.diabetes) ? datosModulosIndependientes.diabetes : [];
+            if (!registros.length) {
+                alert('Sin datos cargados para DIABETES. Suba el Excel maestro con la pestaña DIABETES.');
+                return null;
+            }
+            const M3 = PROGRAMAS_MESES_VEA;
+            const M1 = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+            const aniosSel = [...new Set((est.seleccionAnios || []).map(Number).filter(Number.isFinite))].sort((a, b) => a - b);
+            if (!aniosSel.length) {
+                alert('Seleccione al menos un año en el filtro "Años de análisis" para generar el boletín.');
+                return null;
+            }
+            const todos = registros.map(r => diabetesRegistroVea(r));
+            const aniosDisponibles = (est.aniosDisponibles && est.aniosDisponibles.length) ? est.aniosDisponibles.slice() : diabetesAniosDisponiblesVea(registros);
+            const anioActivo = aniosSel[aniosSel.length - 1];
+            const setAnios = new Set(aniosSel);
+            const sexoSel = est.sexo && est.sexo !== 'Todos' ? est.sexo : null;
+            const tipoSel = est.tipo && est.tipo !== 'Todos' ? est.tipo : null;
+            const mesFiltroIdx = est.mes !== 'Todos' ? M3.indexOf(est.mes) : -1;
+            const base = todos.filter(r => setAnios.has(r.anio) && (!sexoSel || r.sexo === sexoSel) && (!tipoSel || r.tipo === tipoSel));
+            const totalSel = diabetesTotalVea(base);
+            const porAnio = new Map(aniosSel.map(a => [a, { total: 0, mes: Array(12).fill(0), tipos: new Map(), sexos: new Map() }]));
+            base.forEach(r => {
+                const e = porAnio.get(r.anio);
+                if (!e) return;
+                e.total += r.casos;
+                const m = M3.indexOf(r.mes);
+                if (m >= 0) e.mes[m] += r.casos;
+                e.tipos.set(r.tipo, (e.tipos.get(r.tipo) || 0) + r.casos);
+                e.sexos.set(r.sexo, (e.sexos.get(r.sexo) || 0) + r.casos);
+            });
+            const activo = porAnio.get(anioActivo);
+            const conteoMes = activo.mes;
+            const maxMes = Math.max(...conteoMes);
+            const mesPicoIdx = maxMes > 0 ? conteoMes.indexOf(maxMes) : 0;
+            const mesConFiltro = mesFiltroIdx >= 0;
+            const mesSelIdx = mesConFiltro ? mesFiltroIdx : mesPicoIdx;
+            const casosMesSel = conteoMes[mesSelIdx] || 0;
+            const porAnioTotal = aniosSel.map(a => porAnio.get(a).total);
+            const porMesAnio = aniosSel.map(a => porAnio.get(a).mes[mesSelIdx] || 0);
+            const anioPrev = aniosSel.length > 1 ? aniosSel[aniosSel.length - 2] : null;
+            const casosPrev = anioPrev !== null ? porMesAnio[aniosSel.indexOf(anioPrev)] : null;
+            const varAnio = (casosPrev !== null && casosPrev > 0) ? ((casosMesSel - casosPrev) / casosPrev * 100) : null;
+            const totalHist = diabetesTotalVea(todos);
+
+            const mapSexo = new Map();
+            base.forEach(r => mapSexo.set(r.sexo, (mapSexo.get(r.sexo) || 0) + r.casos));
+            const porSexo = [...mapSexo.entries()].sort((a, b) => {
+                const oa = DIABETES_ORDEN_SEXO.indexOf(a[0]);
+                const ob = DIABETES_ORDEN_SEXO.indexOf(b[0]);
+                return (oa < 0 ? 99 : oa) - (ob < 0 ? 99 : ob);
+            });
+            const mapTipo = new Map();
+            base.forEach(r => mapTipo.set(r.tipo, (mapTipo.get(r.tipo) || 0) + r.casos));
+            const porTipo = [...mapTipo.entries()].sort((a, b) => b[1] - a[1]);
+
+            const baseSinSexo = todos.filter(r => setAnios.has(r.anio) && (!tipoSel || r.tipo === tipoSel));
+            const totalBaseSexo = diabetesTotalVea(baseSinSexo);
+            const topSexo = [...diabetesSumarPorVea(baseSinSexo, r => r.sexo).entries()].sort((a, b) => b[1] - a[1])[0] || null;
+            const baseSinTipo = todos.filter(r => setAnios.has(r.anio) && (!sexoSel || r.sexo === sexoSel));
+            const totalBaseTipo = diabetesTotalVea(baseSinTipo);
+            const topTipo = [...diabetesSumarPorVea(baseSinTipo, r => r.tipo).entries()].sort((a, b) => b[1] - a[1])[0] || null;
+
+            const fecha = new Date().toLocaleDateString('es-PE', { day: '2-digit', month: 'long', year: 'numeric' });
+            const periodo = mesConFiltro ? `${M1[mesSelIdx]} ${anioActivo}` : `Enero–Diciembre ${anioActivo}`;
+            const periodoMay = periodo.toUpperCase();
+            const coberturaTxt = aniosDisponibles.length ? `${aniosDisponibles[0]} – ${aniosDisponibles[aniosDisponibles.length - 1]}` : 'Sin datos';
+            const coberturaKpi = aniosDisponibles.length ? `${aniosDisponibles[0]}-${aniosDisponibles[aniosDisponibles.length - 1]}` : '';
+            const filtrosTexto = `Años ${aniosSel.join(' · ')} · Mes ${mesConFiltro ? M1[mesSelIdx] : 'Todos'} · Sexo ${sexoSel || 'Todos'} · Tipo ${tipoSel || 'Todos'}`;
+            const etiquetaFuente = 'Hoja DIABETES · Repositorio VEA';
+            const kpiSexoTxt = topSexo ? `${topSexo[0]} ${diabetesPctVea(topSexo[1], totalBaseSexo)}%` : '—';
+            const kpiTipoTxt = topTipo ? `${topTipo[0]} · ${diabetesPctVea(topTipo[1], totalBaseTipo)}%` : '—';
+
+            const filasMes = M3.map((m, i) => {
+                const v = conteoMes[i];
+                const act = i === mesSelIdx;
+                return `<tr${act ? ' class="act"' : ''}><td>${act ? '▸ ' : ''}${M1[i]}</td><td class="n">${boletinFmtVea(v)}</td><td class="n">${boletinPctVea(v, activo.total)}%</td></tr>`;
+            }).join('');
+            const maxCmp = Math.max(...porMesAnio, 1);
+            const filasCmp = aniosSel.map((a, i) => {
+                const v = porMesAnio[i];
+                const act = a === anioActivo;
+                return `<tr${act ? ' class="act"' : ''}><td>${act ? '▸ ' : ''}${a}</td><td class="n">${boletinFmtVea(v)}</td><td class="barra"><span style="width:${Math.round((v / maxCmp) * 100)}%"></span></td><td class="n">${boletinPctVea(v, porAnioTotal[i])}%</td></tr>`;
+            }).join('');
+            const filasSexo = porSexo.map(([k, v]) => `<tr><td>${boletinEscVea(k)}</td><td class="n">${boletinFmtVea(v)}</td><td class="n">${boletinPctVea(v, totalSel)}%</td></tr>`).join('');
+            const maxTipo = porTipo.length ? porTipo[0][1] : 1;
+            const filasTipo = porTipo.map(([k, v]) => `<tr><td>${boletinEscVea(k)}</td><td class="n">${boletinFmtVea(v)}</td><td class="barra"><span style="width:${Math.round((v / maxTipo) * 100)}%"></span></td><td class="n">${boletinPctVea(v, totalSel)}%</td></tr>`).join('');
+
+            const graficoMes = boletinCardVea(`Casos por mes · ${anioActivo}`, `${boletinSvgBarrasVea(M3, conteoMes, { color: '#0ea5e9', resaltar: mesSelIdx })}<div class="pie">Año activo ${anioActivo}; ${M1[mesSelIdx]} resaltado en ámbar por ser el ${mesConFiltro ? 'mes del filtro' : 'mes pico'}.</div>`);
+            const graficoAnio = boletinCardVea('Comparativo por año', `${boletinSvgBarrasVea(aniosSel.map(String), porAnioTotal, { color: '#22d3ee' })}<div class="pie">Casos de DIABETES por año según los filtros activos (${aniosSel.join(', ')}).</div>`);
+            const graficoSexo = boletinCardVea('Distribución por sexo', `${boletinSvgDonutVea(porSexo, { colores: ['#fb7185', '#38bdf8', '#f59e0b', '#a78bfa'] })}<div class="pie">Casos por sexo en los años seleccionados (${aniosSel.join(', ')}).</div>`);
+            const graficoTipo = boletinCardVea('Casos por tipo de diabetes', `${boletinSvgHorizontalVea(porTipo, { color: '#fb7185', labelW: 140 })}<div class="pie">Distribución del total de los años seleccionados.</div>`);
+
+            const recs = [];
+            recs.push('Mantener la revisión mensual de la tendencia de casos por año, sexo y tipo de diabetes.');
+            recs.push(`Reforzar la captación y el seguimiento oportuno de los casos del tipo predominante (${boletinEscVea(topTipo ? topTipo[0] : '—')}) y del sexo predominante (${boletinEscVea(topSexo ? topSexo[0] : '—')}).`);
+            recs.push('Verificar la completitud de los campos Año, Mes, Sexo, Tipo de diabetes y cantidad de casos en la hoja DIABETES antes del cierre mensual.');
+            const analisisTxt = `En el período <b>${boletinEscVea(periodo)}</b> el programa DIABETES registra <b>${boletinFmtVea(casosMesSel)}</b> casos (${boletinPctVea(casosMesSel, activo.total)}% del año ${anioActivo}). En los años seleccionados predominan <b>${boletinEscVea(topSexo ? topSexo[0] : '—')}</b> (${topSexo ? boletinPctVea(topSexo[1], totalBaseSexo) : '0'}%) y <b>${boletinEscVea(topTipo ? topTipo[0] : '—')}</b> (${topTipo ? boletinPctVea(topTipo[1], totalBaseTipo) : '0'}%). El mes pico del año activo es <b>${M1[mesPicoIdx]}</b> con ${boletinFmtVea(maxMes)} casos.`;
+            const accionTxt = 'Sostener la vigilancia mensual de la diabetes mellitus y la revisión de la calidad del registro en la hoja DIABETES.';
+            const recTxt = 'Programar la revisión mensual de la curva por año, sexo y tipo de diabetes, y coordinar con los servicios de atención el seguimiento oportuno de los casos registrados.';
+            const conclusionTxt = `El comportamiento de DIABETES en <b>${anioActivo}</b> se concentra en <b>${M1[mesPicoIdx]}</b> y en el tipo <b>${boletinEscVea(topTipo ? topTipo[0] : '—')}</b>; el seguimiento de ambos ejes cubre la mayor parte del período analizado.`;
+
+            const seccionesDoc = [
+                ['s1', 'Indicadores gráficos'],
+                ['s2', 'Resumen mensual'],
+                ['s3', 'Comparativo interanual del mes'],
+                ['s4', 'Distribución por sexo y tipo'],
+                ['s5', 'Nota ejecutiva'],
+                ['s6', 'Análisis general y recomendaciones']
+            ];
+            const paginasDoc = ['2', '3', '4', '5', '6', '7'];
+            const indice = seccionesDoc.map(([id, t], i) =>
+                `<a class="idx" href="#${id}"><span class="idxN">${i + 1}</span><span class="idxT">${t}</span><span class="idxL"></span><span class="idxP">${paginasDoc[i]}</span></a>`
+            ).join('');
+
+            return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Boletín Mensual DIABETES - ${periodo} - Hospital de Ventanilla</title>
+<style>
+@page{size:A4 portrait;margin:6mm}
+*{box-sizing:border-box}
+body{font-family:Arial,Helvetica,sans-serif;margin:0;color:#101827;background:#eef2f7;font-size:11px}
+.doc{width:min(1180px,calc(100% - 30px));margin:14px auto 92px;background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 12px 34px rgba(15,23,42,.16)}
+.portada{background:linear-gradient(160deg,#07306f 0%,#0b438d 58%,#0d4c9d 100%);color:#fff;padding:34px 40px 30px}
+.portTop{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;border-bottom:1px solid rgba(255,255,255,.35);padding-bottom:18px}
+.portHospital{font-size:13px;font-weight:900;letter-spacing:2.4px;opacity:.9}
+.portSis{font-size:10px;font-weight:800;letter-spacing:1.4px;opacity:.8;margin-top:5px}
+.sello{border:2px solid rgba(255,255,255,.85);border-radius:8px;padding:9px 14px;text-align:center;min-width:160px;background:rgba(255,255,255,.08)}
+.sello b{display:block;font-size:24px;font-weight:900;line-height:1}
+.sello small{display:block;font-size:8.5px;margin-top:5px;font-weight:900;letter-spacing:1.1px;text-transform:uppercase}
+.portCuerpo{display:grid;grid-template-columns:1.5fr .9fr;gap:26px;padding-top:24px;align-items:start}
+.portTipo{font-size:11px;font-weight:900;letter-spacing:3.4px;opacity:.85}
+.portTit{font-size:44px;font-weight:900;line-height:1.02;margin:8px 0 0;letter-spacing:.5px}
+.portProg{font-size:15px;font-weight:900;margin-top:8px;color:#9fd8ff}
+.portSub{font-size:11.5px;line-height:1.6;margin-top:14px;opacity:.92;max-width:52ch}
+.portDatos{display:grid;grid-template-columns:1fr;gap:9px}
+.dato{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.28);border-radius:7px;padding:9px 12px}
+.dato b{display:block;font-size:8.5px;letter-spacing:1.2px;opacity:.85;text-transform:uppercase}
+.dato span{display:block;font-size:13px;font-weight:900;margin-top:3px}
+.confidencial{margin-top:18px;font-size:9.5px;font-weight:900;letter-spacing:1.6px;opacity:.85;text-transform:uppercase}
+.indice{margin-top:26px;background:#fff;color:#101827;border-radius:8px;padding:16px 18px 12px}
+.indiceH{display:flex;align-items:center;gap:9px;background:linear-gradient(90deg,#07306f,#0d4c9d);color:#fff;font-weight:900;font-size:12px;padding:8px 11px;border-radius:5px;margin-bottom:8px}
+a.idx{display:flex;align-items:baseline;gap:10px;text-decoration:none;color:#101827;padding:7px 4px;border-bottom:1px dashed #d8e2ef}
+a.idx:last-child{border-bottom:0}
+a.idx:hover{background:#f2f7ff}
+.idxN{flex:0 0 22px;height:22px;background:#0b438d;color:#fff;border-radius:5px;font-size:11px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;align-self:center}
+.idxT{font-size:12.5px;font-weight:900}
+.idxL{flex:1 1 auto;border-bottom:2px dotted #b9c8dd;transform:translateY(-4px)}
+.idxP{font-size:11.5px;font-weight:900;color:#0b438d}
+.indicePie{margin-top:8px;font-size:9.5px;color:#7c8ba1;font-weight:700}
+.meta{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:10px 20px;border-bottom:1px solid #cbd8ea;font-size:10px;background:#f7faff}
+.meta div{display:flex;flex-direction:column;gap:2px}
+.meta b{font-size:9px;color:#53647c;text-transform:uppercase;letter-spacing:.4px}
+.meta span{font-weight:900;color:#10233f}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:16px 20px 4px}
+.kpi{border:1px solid #b8cae4;border-radius:8px;padding:12px 14px;background:linear-gradient(180deg,#fff,#f7fbff)}
+.kpi .lbl{font-size:9.5px;font-weight:900;color:#53647c;text-transform:uppercase;letter-spacing:.5px}
+.kpi .val{font-size:34px;font-weight:900;line-height:1.05;margin-top:6px;color:#10233f}
+.kpi .sub{font-size:10px;color:#53647c;font-weight:700;margin-top:4px}
+.kpi.acento .val{color:#0b6d4f}
+.kpi.pico .val{color:#c2410c}
+.sec{margin:18px 20px 0}
+.secH{background:linear-gradient(90deg,#07306f,#0d4c9d);color:#fff;font-weight:900;font-size:12px;padding:8px 11px;border-radius:6px;display:flex;align-items:center;gap:9px}
+.secH .num{width:20px;height:20px;background:#fff;color:#07306f;border-radius:4px;font-size:11.5px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:12px}
+.gridUna{max-width:52%;margin-top:12px}
+.filaSexo{display:flex;justify-content:center;margin-top:12px}
+.filaSexo .card{width:min(430px,100%)}
+.card{border:1px solid #cbd8ea;border-radius:7px;overflow:hidden;background:#fff}
+.card .t{background:#eaf1f9;color:#073b82;font-weight:900;padding:7px 10px;font-size:11px}
+.card .b{padding:10px 12px}
+.card .pie{font-size:9.5px;color:#7c8ba1;padding:0 12px 9px;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:11px}
+th{background:#eaf1f9;text-align:left;color:#16365f}
+th,td{border:1px solid #d8e2ef;padding:6px 8px}
+td.n{text-align:right;font-weight:900;font-variant-numeric:tabular-nums}
+tr.act td{background:#e7f7f1;font-weight:900;color:#065f46}
+td.barra{width:34%}
+td.barra span{display:block;height:11px;border-radius:3px;background:linear-gradient(90deg,#0b438d,#2f6df6)}
+tr.act td.barra span{background:linear-gradient(90deg,#0b7a5a,#10b981)}
+.nota{margin:16px 20px 0;padding:10px 12px;background:#f6f9fd;border-left:4px solid #0b438d;border-radius:4px;font-size:10.5px;line-height:1.55;color:#203653}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:13px}
+.kv>div{border:1px solid #cbd8ea;border-radius:6px;padding:9px 8px;background:linear-gradient(180deg,#fff,#f7fbff);text-align:center}
+.kv b{display:block;font-size:21px;font-weight:900;color:#0b438d;line-height:1.1}
+.kv span{display:block;font-size:9.5px;color:#53647c;font-weight:800;margin-top:4px}
+.footer{background:#07306f;color:#fff;margin-top:16px;padding:9px 20px;display:flex;justify-content:space-between;gap:12px;font-size:9.5px;font-weight:800}
+.toolbar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:9;display:flex;gap:6px;padding:6px;border:1px solid rgba(148,163,184,.55);border-radius:12px;background:rgba(248,250,252,.97);box-shadow:0 12px 32px rgba(15,23,42,.26)}
+.toolbar button{border:0;border-radius:8px;height:34px;padding:0 13px;font-size:11.5px;font-weight:900;cursor:pointer;color:#fff}
+.toolbar .go{background:#0b7a5a}
+.toolbar .print{background:#07306f}.toolbar .pdf{background:#d71920}.toolbar .filters{background:#047857}.toolbar .close{background:#e8edf4;color:#172033}
+.doc{counter-reset:hojaPag 1}
+#contenido .sec{counter-increment:hojaPag;margin-top:30px}
+#contenido .sec::before{content:"HOJA " counter(hojaPag) " · la página cambia aquí";display:block;text-align:center;font:900 9.5px Arial;letter-spacing:.18em;color:#94a3b8;border-top:2px dashed #b8cae4;padding-top:8px;margin-bottom:4px}
+#s1::before{content:none}
+@media print{
+ body{background:#fff;font-size:9.5px}
+ .toolbar{display:none}
+ .doc{width:100%;margin:0;box-shadow:none;border-radius:0}
+ .portada{padding:16mm 14mm 12mm;page-break-after:always;break-after:page}
+ .portTit{font-size:34pt}
+ .meta,.kpis{padding-left:0;padding-right:0}
+ .sec{margin:12px 0 0}
+ .grid2,.grid3{gap:8px;margin-top:8px}
+ .card{break-inside:avoid}
+ .secH{break-after:avoid}
+ #s2,#s3,#s4,#s5,#s6{break-before:page;page-break-before:always}
+ #contenido .sec::before{content:none;display:none}
+}
+</style></head><body>
+<div class="doc">
+
+  <div class="portada">
+    <div class="portTop">
+      <div>
+        <div class="portHospital">HOSPITAL DE VENTANILLA</div>
+        <div class="portSis">MÓDULO DE VIGILANCIA EPIDEMIOLÓGICA ACTIVA · VEA</div>
+      </div>
+      <div class="sello"><b>${mesConFiltro ? M3[mesSelIdx].toUpperCase() : 'ANUAL'}</b><small>${anioActivo} · ${mesConFiltro ? 'Período mensual' : 'Período anual'}</small></div>
+    </div>
+
+    <div class="portCuerpo">
+      <div>
+        <div class="portTipo">BOLETÍN MENSUAL</div>
+        <h1 class="portTit">DIABETES</h1>
+        <div class="portProg">Vigilancia de diabetes mellitus · Hospital de Ventanilla</div>
+        <p class="portSub">Boletín comparativo de casos de diabetes por año, mes, sexo y tipo de diabetes. Resume el período <b>${periodo}</b>, los años seleccionados y las distribuciones según los filtros activos.</p>
+        <div class="confidencial">Documento de uso interno · No distribuir fuera del hospital</div>
+      </div>
+
+      <div class="portDatos">
+        <div class="dato"><b>Período</b><span>${periodoMay}</span></div>
+        <div class="dato"><b>Filtros activos</b><span>${boletinEscVea(filtrosTexto)}</span></div>
+        <div class="dato"><b>Cobertura</b><span>${coberturaTxt}</span></div>
+        <div class="dato"><b>Emitido</b><span>${fecha}</span></div>
+        <div class="dato"><b>Fuente</b><span>${etiquetaFuente}</span></div>
+      </div>
+    </div>
+
+    <div class="indice">
+      <div class="indiceH">CONTENIDO</div>
+      ${indice}
+      <div class="indicePie">Los números son enlaces: pulse una sección para saltar directamente a ella.</div>
+    </div>
+  </div>
+
+  <div id="contenido">
+    <div class="meta">
+      <div><b>Boletín</b><span>Mensual DIABETES · ${periodoMay}</span></div>
+      <div><b>Generado</b><span>${fecha}</span></div>
+      <div><b>Filtros</b><span>${boletinEscVea(filtrosTexto)}</span></div>
+      <div><b>Fuente</b><span>${etiquetaFuente}</span></div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi acento"><div class="lbl">Total años seleccionados</div><div class="val">${boletinFmtVea(totalSel)}</div><div class="sub">${aniosSel.length} año(s) · ${coberturaKpi}</div></div>
+      <div class="kpi"><div class="lbl">Casos año activo</div><div class="val">${boletinFmtVea(activo.total)}</div><div class="sub">${anioActivo} · ${mesConFiltro ? 'Mes ' + M3[mesSelIdx] : 'Enero–Diciembre'}</div></div>
+      <div class="kpi"><div class="lbl">Sexo predominante</div><div class="val" style="font-size:${kpiSexoTxt.length > 13 ? 24 : 30}px">${boletinEscVea(kpiSexoTxt)}</div><div class="sub">${topSexo ? `${boletinFmtVea(topSexo[1])} de ${boletinFmtVea(totalBaseSexo)} casos` : 'Sin casos'}</div></div>
+      <div class="kpi pico"><div class="lbl">Tipo predominante</div><div class="val" style="font-size:${kpiTipoTxt.length > 13 ? 24 : 30}px">${boletinEscVea(kpiTipoTxt)}</div><div class="sub">${topTipo ? `${boletinFmtVea(topTipo[1])} de ${boletinFmtVea(totalBaseTipo)} casos` : 'Sin casos'}</div></div>
+    </div>
+
+    <div class="sec" id="s1">
+      ${boletinSecHVea('1', `INDICADORES GRÁFICOS · ${anioActivo}`)}
+      <div class="grid2">
+        ${graficoMes}
+        ${graficoAnio}
+      </div>
+      <div class="grid2">
+        ${graficoSexo}
+        ${graficoTipo}
+      </div>
+    </div>
+
+    <div class="sec" id="s2">
+      ${boletinSecHVea('2', 'RESUMEN MENSUAL')}
+      ${boletinCardVea(`Distribución mensual del año activo ${anioActivo}`, `<table>
+        <thead><tr><th>Mes</th><th style="text-align:right">Casos</th><th style="text-align:right">% del año</th></tr></thead>
+        <tbody>${filasMes}
+        <tr><td><b>Total ${anioActivo}</b></td><td class="n"><b>${boletinFmtVea(activo.total)}</b></td><td class="n"><b>100%</b></td></tr>
+        </tbody></table>`)}
+      ${boletinLecturaVea('Lectura del comportamiento mensual', `<p style="margin:0">El mes pico del año <b>${anioActivo}</b> es <b>${M1[mesPicoIdx]}</b> con <b>${boletinFmtVea(maxMes)}</b> casos (${boletinPctVea(maxMes, activo.total)}% del total anual). El período resaltado corresponde a <b>${mesConFiltro ? 'el mes seleccionado en los filtros' : 'el mes de mayor concentración'}</b>.</p>`)}
+    </div>
+
+    <div class="sec" id="s3">
+      ${boletinSecHVea('3', `COMPARATIVO INTERANUAL DE "${M1[mesSelIdx].toUpperCase()}"`)}
+      <div class="grid2">
+        ${boletinCardVea(`Casos de ${M1[mesSelIdx]} por año`, `<table>
+          <thead><tr><th>Año</th><th style="text-align:right">Casos</th><th>Tendencia</th><th style="text-align:right">% del año</th></tr></thead>
+          <tbody>${filasCmp}</tbody></table>`)}
+        ${boletinCardVea('Lectura del período', `
+          <p style="font-size:11.5px;line-height:1.65;margin:0;color:#203653">
+            En <b>${M1[mesSelIdx]} ${anioActivo}</b> se registraron <b style="color:#0b6d4f">${boletinFmtVea(casosMesSel)} casos</b> de diabetes.
+            ${anioPrev !== null ? `Frente a ${M1[mesSelIdx]} ${anioPrev} (${boletinFmtVea(casosPrev)} casos) la variación es de <b>${varAnio === null ? '—' : `${varAnio >= 0 ? '+' : ''}${varAnio.toFixed(1)}%`}</b>.` : 'No hay año anterior seleccionado para comparar.'}
+            Representa el <b>${boletinPctVea(casosMesSel, activo.total)}%</b> de los casos del año ${anioActivo}.
+          </p>
+          <div class="kv">
+            <div><b>${boletinFmtVea(casosMesSel)}</b><span>Casos en ${M3[mesSelIdx]} ${anioActivo}</span></div>
+            <div><b>${anioPrev !== null ? `${casosMesSel - casosPrev >= 0 ? '+' : ''}${boletinFmtVea(casosMesSel - casosPrev)}` : '—'}</b><span>${anioPrev !== null ? `Variación vs ${anioPrev}` : 'Sin comparativo'}</span></div>
+            <div><b>${boletinPctVea(casosMesSel, activo.total)}%</b><span>Peso en el año</span></div>
+          </div>`)}
+      </div>
+    </div>
+
+    <div class="sec" id="s4">
+      ${boletinSecHVea('4', `DISTRIBUCIÓN POR SEXO Y TIPO · ${aniosSel.join(' / ')}`)}
+      <div class="grid2">
+        ${boletinCardVea('Distribución por sexo', `<table>
+          <thead><tr><th>Sexo</th><th style="text-align:right">Casos</th><th style="text-align:right">% del total</th></tr></thead>
+          <tbody>${filasSexo || '<tr><td colspan="3">Sin datos para los filtros seleccionados.</td></tr>'}
+          ${porSexo.length ? `<tr><td><b>Total</b></td><td class="n"><b>${boletinFmtVea(totalSel)}</b></td><td class="n"><b>100%</b></td></tr>` : ''}</tbody></table>`)}
+        ${boletinCardVea('Casos por tipo de diabetes', `<table>
+          <thead><tr><th>Tipo de diabetes</th><th style="text-align:right">Casos</th><th>Peso</th><th style="text-align:right">%</th></tr></thead>
+          <tbody>${filasTipo || '<tr><td colspan="4">Sin datos para los filtros seleccionados.</td></tr>'}</tbody></table>`)}
+      </div>
+    </div>
+
+    <div class="sec" id="s5">
+      ${boletinSecHVea('5', 'NOTA EJECUTIVA')}
+      <div class="nota">
+        Al ${fecha} el programa DIABETES acumula <b>${boletinFmtVea(totalHist)}</b> casos en ${aniosDisponibles.length} año(s);
+        <b>${boletinFmtVea(totalSel)}</b> según los filtros activos.
+        En el período <b>${boletinEscVea(periodo)}</b> se registraron <b>${boletinFmtVea(casosMesSel)}</b> casos
+        (${boletinPctVea(casosMesSel, activo.total)}% del año ${anioActivo}), con mes pico
+        <b>${M1[mesPicoIdx]}</b> (${boletinFmtVea(maxMes)} casos).
+        Sexo predominante: <b>${boletinEscVea(topSexo ? topSexo[0] : '—')}</b>;
+        tipo predominante: <b>${boletinEscVea(topTipo ? topTipo[0] : '—')}</b>.
+        Fuente: hoja DIABETES del repositorio VEA.
+      </div>
+    </div>
+
+    <div class="sec" id="s6">
+      ${boletinSecHVea('6', 'ANÁLISIS GENERAL Y RECOMENDACIONES')}
+      ${boletinLecturaVea('Lectura · Análisis, acción y recomendación', `<p style="margin:0 0 5px"><b>Análisis.</b> ${analisisTxt}</p><p style="margin:0 0 5px"><b>Acción.</b> ${accionTxt}</p><p style="margin:0"><b>Recomendación.</b> ${recTxt}</p>`)}
+      ${boletinConclusionVea(conclusionTxt, 'Conclusión del tema.')}
+      ${boletinCardVea('Recomendaciones priorizadas', `<ol style="margin:0;padding-left:16px;font-size:11px;line-height:1.7;color:#203653">${recs.map(r => `<li>${r}</li>`).join('')}</ol>`)}
+    </div>
+
+    <div class="footer">
+      <span>HOSPITAL DE VENTANILLA · BOLETÍN MENSUAL DIABETES · ${periodoMay}</span>
+      <span>Documento generado automáticamente · Uso interno</span>
+    </div>
+  </div>
+</div>
+
+<div class="toolbar">
+  <button class="go" onclick="document.getElementById('contenido').scrollIntoView({behavior:'smooth'})">▶ IR AL CONTENIDO</button>
+  <button class="print" onclick="window.print()">🖨 IMPRIMIR</button>
+  <button class="pdf" onclick="window.print()">PDF</button>
+  <button class="filters" onclick="history.back()">↩ FILTROS</button>
+  <button class="close" onclick="window.close()">✕ CERRAR</button>
+</div>
+</body></html>`;
+        }
+
         function programaDocumentoBoletinVea(clave) {
+            if (clave === 'diabetes') return diabetesDocumentoBoletinVea();
             const cfg = PROGRAMAS_MODULOS_VEA[clave];
             const def = BOLETIN_MODULOS_VEA[clave];
             if (!cfg || !def) return null;
@@ -15548,7 +16943,8 @@ tr.act td.barra span{background:linear-gradient(90deg,#0b7a5a,#10b981)}
             const filtroAnioApi = anioTexto ? `&year=${encodeURIComponent(anioTexto)}` : '';
             const filtroAnioDirecto = anioTexto ? `&ano=eq.${encodeURIComponent(anioTexto)}` : '';
             const rutaApi = `/api/vea-data?table=${encodeURIComponent(tabla)}&offset=${desde}&limit=${limite}${filtroAnioApi}`;
-            const rutaDirecta = `${VEA_SUPABASE_URL}/rest/v1/${encodeURIComponent(tabla)}?select=*&offset=${desde}&limit=${limite}${filtroAnioDirecto}&order=ano.asc,semana.asc`;
+            const ordenDirecto = tabla === 'diabetes' ? 'ano.asc,mes.asc' : 'ano.asc,semana.asc';
+            const rutaDirecta = `${VEA_SUPABASE_URL}/rest/v1/${encodeURIComponent(tabla)}?select=*&offset=${desde}&limit=${limite}${filtroAnioDirecto}&order=${ordenDirecto}`;
             const usarDirecto = window.location?.protocol === 'file:' || window.location?.hostname === 'localhost' || window.location?.hostname === '127.0.0.1';
             // Producción: SOLO /api/vea-data (exige sesión vigente). La ruta
             // directa a Supabase con la llave pública queda únicamente para
@@ -15620,7 +17016,7 @@ tr.act td.barra span{background:linear-gradient(90deg,#0b7a5a,#10b981)}
 
         function veaSupabaseParsearFilas(tabla, filas) {
             if (!Array.isArray(filas) || !filas.length) return [];
-            const nombreHoja = ({ edas:'EDAs', iras:'IRAs', febriles:'Febriles', individual:'INDIVIDUAL', soat:'SOAT', vih:'VIH', tbc:'TBC', iass:'IASS' })[tabla];
+            const nombreHoja = ({ edas:'EDAs', iras:'IRAs', febriles:'Febriles', individual:'INDIVIDUAL', soat:'SOAT', vih:'VIH', tbc:'TBC', iass:'IASS', diabetes:'DIABETES' })[tabla];
             const destino = identificarDestinoHojaVea(nombreHoja);
             // Las cargas repetidas pueden conservar _row_id e _imported_at distintos
             // aunque el registro epidemiológico sea idéntico. No deben multiplicar
@@ -15697,7 +17093,7 @@ tr.act td.barra span{background:linear-gradient(90deg,#0b7a5a,#10b981)}
             veaModulosProgramasCargandoFondo = true;
             try {
                 await veaAplicarSeedIass();
-                const faltantes = ['soat', 'vih', 'tbc'].filter(clave => !(datosModulosIndependientes[clave] || []).length);
+                const faltantes = ['soat', 'vih', 'tbc', 'diabetes'].filter(clave => !(datosModulosIndependientes[clave] || []).length);
                 if (!faltantes.length) return { cargados: [] };
                 const cargados = [], errores = [];
                 for (const tabla of faltantes) {
@@ -15718,7 +17114,7 @@ tr.act td.barra span{background:linear-gradient(90deg,#0b7a5a,#10b981)}
                     }
                 }
                 try {
-                    if (['soat', 'vih', 'tbc', 'iass'].includes(tabActiva)) {
+                    if (['soat', 'vih', 'tbc', 'iass', 'diabetes'].includes(tabActiva)) {
                         if (tabActiva === 'soat') { requestAnimationFrame(() => actualizarSoatV1()); requestAnimationFrame(() => programaRenderVea('soat')); }
                         else requestAnimationFrame(() => programaRenderVea(tabActiva));
                     }
@@ -15874,6 +17270,7 @@ tr.act td.barra span{background:linear-gradient(90deg,#0b7a5a,#10b981)}
             if (canvas.closest('#contentVih')) return 'VIH — Repositorio VEA';
             if (canvas.closest('#contentTbc')) return 'TBC — Repositorio VEA';
             if (canvas.closest('#contentIass')) return 'IASS — Repositorio VEA';
+            if (canvas.closest('#contentDiabetes')) return 'DIABETES — Repositorio VEA';
             if (canvas.closest('#contentDatos')) return 'Repositorio VEA consolidado';
             if (canvas.closest('#contentHospitalizados')) return 'NOTIWEB — CDC Perú / MINSA';
             return VEA_FUENTE_VIGILANCIA;
@@ -15913,7 +17310,7 @@ tr.act td.barra span{background:linear-gradient(90deg,#0b7a5a,#10b981)}
                     databaseActiva.EDAs, databaseActiva.IRAs, databaseActiva.Febriles,
                     datosModulosIndependientes.casos, datosModulosIndependientes.soat,
                     datosModulosIndependientes.vih, datosModulosIndependientes.tbc,
-                    datosModulosIndependientes.iass
+                    datosModulosIndependientes.iass, datosModulosIndependientes.diabetes
                 ].reduce((suma, filas) => suma + (Array.isArray(filas) ? filas.length : 0), 0);
             } catch (_) { /* noop */ }
             if (estadoCarga) estadoCarga.textContent = veaUltimaActualizacionDatos
@@ -15934,7 +17331,8 @@ tr.act td.barra span{background:linear-gradient(90deg,#0b7a5a,#10b981)}
                 ['badgeSoat', datosModulosIndependientes.soat],
                 ['badgeVih', datosModulosIndependientes.vih],
                 ['badgeTbc', datosModulosIndependientes.tbc],
-                ['badgeIass', datosModulosIndependientes.iass]
+                ['badgeIass', datosModulosIndependientes.iass],
+                ['badgeDiabetes', datosModulosIndependientes.diabetes]
             ];
             mapa.forEach(([id, filas]) => {
                 const el = document.getElementById(id);
@@ -16239,7 +17637,7 @@ tr.act td.barra span{background:linear-gradient(90deg,#0b7a5a,#10b981)}
         function veaContenedorModuloActivoF469() {
             const mapa = {
                 dashboard:'contentDashboard', hospitalizados:'contentHospitalizados', datos:'contentDatos',
-                casos:'contentCasos', soat:'contentSoat', vih:'contentVih', tbc:'contentTbc', iass:'contentIass', informes:'infSalaLaminas'
+                casos:'contentCasos', soat:'contentSoat', vih:'contentVih', tbc:'contentTbc', iass:'contentIass', diabetes:'contentDiabetes', informes:'infSalaLaminas'
             };
             return document.getElementById(mapa[tabActiva] || 'contentDashboard');
         }
@@ -16247,7 +17645,7 @@ tr.act td.barra span{background:linear-gradient(90deg,#0b7a5a,#10b981)}
         function veaResumenFiltrosDescargaF469(contenedor) {
             const sala = tabActiva === 'informes' && window.__veaSalaInformeFiltros;
             if (sala) return `Evento: ${sala.etiquetaEvento} · Años: ${sala.anios.join(', ')} · S.E. ${sala.se}${sala.seReal ? '' : ' (referencial por mes)'}`;
-            const resumen = contenedor?.querySelector('#ciResumenFiltros, #resumenFiltrosDatosAcumulados, #resumenFiltrosDatosAcumuladosV6B');
+            const resumen = contenedor?.querySelector('#ciResumenFiltros, #resumenFiltrosDatosAcumulados, #resumenFiltrosDatosAcumuladosV6B, #diabetesResumenFiltros');
             if (resumen?.textContent?.trim()) return resumen.textContent.trim();
             const valores = [...document.querySelectorAll('#filtrosVigilancia select')]
                 .map(select => select.options[select.selectedIndex]?.textContent?.trim()).filter(Boolean);
@@ -16333,6 +17731,14 @@ tr.act td.barra span{background:linear-gradient(90deg,#0b7a5a,#10b981)}
         function veaDatosPeriodoF469(canvas) {
             const sala = typeof tabActiva !== 'undefined' && tabActiva === 'informes' && window.__veaSalaInformeFiltros;
             if (sala) return { se:String(sala.se), anios:(Array.isArray(sala.anios) ? sala.anios : []).map(String).filter(Boolean).sort() };
+            const enDiabetes = typeof tabActiva !== 'undefined' && tabActiva === 'diabetes' && typeof diabetesEstadoVea !== 'undefined';
+            if (enDiabetes) {
+                const dels = [...new Set((diabetesEstadoVea.seleccionAnios || []).map(String).filter(Boolean))].sort();
+                const todos = [...new Set((diabetesEstadoVea.aniosDisponibles || []).map(String).filter(Boolean))].sort();
+                const aniosD = dels.length ? dels : (todos.length ? todos : ['2024', '2026']);
+                const mesD = diabetesEstadoVea.mes && diabetesEstadoVea.mes !== 'Todos' ? String(diabetesEstadoVea.mes) : null;
+                return { se: mesD ? mesD.toUpperCase() : 'ANUAL', anios: aniosD, esDiabetes: true, mes: mesD };
+            }
             const g = (typeof Chart !== 'undefined' && Chart.getChart && canvas) ? Chart.getChart(canvas) : null;
             let anios = [...new Set((g?.data?.datasets || []).map(d => String(d.label || '').match(/20\d\d/)?.[0]).filter(Boolean))].sort();
             if (!anios.length && typeof aniosSeleccionadosComparativa !== 'undefined' && Array.isArray(aniosSeleccionadosComparativa)) {
@@ -16375,6 +17781,7 @@ tr.act td.barra span{background:linear-gradient(90deg,#0b7a5a,#10b981)}
             const anios = (Array.isArray(d.anios) ? d.anios : []).map(x => String(x)).filter(Boolean);
             if (!anios.length) anios.push(String(new Date().getFullYear()));
             const txtAnios = anios.length === 1 ? anios[0] : anios[0] + sep + anios[anios.length - 1];
+            if (d.esDiabetes) return 'Años ' + txtAnios + (d.mes ? ' | Mes ' + d.mes : '');
             return 'SE. ' + d.se + ' | Años ' + txtAnios;
         }
         // F5.01 — Etiqueta del filtro "Tipo de Caso" para carátula y láminas del PDF.
@@ -16398,8 +17805,9 @@ tr.act td.barra span{background:linear-gradient(90deg,#0b7a5a,#10b981)}
             veaDibujarImgF469(ctx, veaImgLaminaF469('fondo_portada.jpg'), 0, 0, 1600, 900);
             const nombres = { EDAs: 'Enfermedades Diarreicas Agudas (EDAs Acuosa)', IRAs: 'Infecciones Respiratorias Agudas', SOBA: 'Síndrome Obstructivo Bronquial / Asma', Febriles: 'Vigilancia de Pacientes Febriles' };
             const enCasos = typeof tabActiva !== 'undefined' && tabActiva === 'casos';
+            const enPrograma = typeof tabActiva !== 'undefined' && ['soat','vih','tbc','iass','diabetes'].includes(tabActiva);
             const sala = typeof tabActiva !== 'undefined' && tabActiva === 'informes' && window.__veaSalaInformeFiltros;
-            const evento = sala ? (sala.etiquetaEvento || modulo) : (enCasos ? modulo : ((typeof selectedEvent !== 'undefined' && nombres[selectedEvent]) ? nombres[selectedEvent] : modulo));
+            const evento = sala ? (sala.etiquetaEvento || modulo) : ((enCasos || enPrograma) ? modulo : ((typeof selectedEvent !== 'undefined' && nombres[selectedEvent]) ? nombres[selectedEvent] : modulo));
             ctx.textAlign = 'center';
             const mont = function (w, s) { ctx.font = w + ' ' + s + 'px Montserrat'; };
             ctx.fillStyle = '#4472c4';
@@ -16513,7 +17921,9 @@ tr.act td.barra span{background:linear-gradient(90deg,#0b7a5a,#10b981)}
             const se = d.se || '1-52';
             const esRango = /^\d+-\d+$/.test(se);
             const seTitulo = esRango ? se.replace('-', ' \u2013 ') : se;
-            const rango = veaRangoSemanasCierreF469(anio, se);
+            const rango = d.esDiabetes
+                ? (d.mes ? 'Comparativo de casos · Mes ' + d.mes + ' · Hoja DIABETES' : 'Comparativo de casos por año, mes, sexo y tipo · Hoja DIABETES')
+                : veaRangoSemanasCierreF469(anio, se);
             const salida = document.createElement('canvas');
             salida.width = 1600; salida.height = 900;
             const ctx = salida.getContext('2d');
@@ -16559,10 +17969,13 @@ tr.act td.barra span{background:linear-gradient(90deg,#0b7a5a,#10b981)}
                 : 'A\u00f1o ' + anio;
             const segmentos = [
                 { t: 'Esta sala situacional fue generada autom\u00e1ticamente por el m\u00f3dulo VEA a partir del repositorio epidemiol\u00f3gico del Hospital de Ventanilla, con filtro ', b: false },
-                { t: etiquetaAnio, b: true },
-                { t: ' + ', b: false },
-                { t: 'S.E. ' + seTitulo, b: true }
+                { t: etiquetaAnio, b: true }
             ];
+            if (d.esDiabetes) {
+                if (d.mes) segmentos.push({ t: ' + Mes ', b: false }, { t: d.mes, b: true });
+            } else {
+                segmentos.push({ t: ' + ', b: false }, { t: 'S.E. ' + seTitulo, b: true });
+            }
             if (tipoActivo) {
                 segmentos.push({ t: ' + Tipo: ', b: false });
                 segmentos.push({ t: tipoActivo, b: true });
@@ -16598,7 +18011,9 @@ tr.act td.barra span{background:linear-gradient(90deg,#0b7a5a,#10b981)}
             const y0 = Math.max(196, Math.round((811 - total) / 2));
             centradoEspaciado('GRACIAS', 800, y0 + 118, 16, fuente(900, 148), AZUL);
             centradoEspaciado('Vigilancia \u00b7 An\u00e1lisis \u00b7 Prevenci\u00f3n \u00b7 Decisiones en salud', 800, y0 + hG + hueco + 31, 4.8, fuente(400, 30), AZUL2);
-            const textoSe = 'S.E. ' + seTitulo + ' \u00b7 ' + anio;
+            const textoSe = d.esDiabetes
+                ? (d.mes ? 'Mes ' + d.mes + ' \u00b7 ' + anio : etiquetaAnio)
+                : 'S.E. ' + seTitulo + ' \u00b7 ' + anio;
             const fSe = fuente(900, 52), fSeSm = fuente(700, 24);
             ctx.font = fSe;
             const anchoTextoSe = ctx.measureText(textoSe).width;
@@ -16728,12 +18143,20 @@ tr.act td.barra span{background:linear-gradient(90deg,#0b7a5a,#10b981)}
             const nums = (String(d.se).match(/\d+/g) || ['1']);
             const anios = d.anios.length ? d.anios : ['2024', '2026'];
             const partes = [];
-            partes.push(['SE. ', true]);
-            partes.push([nums[0], false]);
-            if (nums[1]) partes.push([' \u2013 ' + nums[1], true]);
-            partes.push([' | Años ', true]);
-            if (anios.length > 1) { partes.push([anios[0] + '\u2013', false]); partes.push([anios[anios.length - 1], true]); }
-            else partes.push([anios[0], false]);
+            if (d.esDiabetes) {
+                // DIABETES es comparativo anual/mensual: no maneja semana epidemiológica.
+                partes.push(['Años ', true]);
+                if (anios.length > 1) { partes.push([anios[0] + '\u2013', false]); partes.push([anios[anios.length - 1], true]); }
+                else partes.push([anios[0], false]);
+                if (d.mes) { partes.push([' | Mes ', true]); partes.push([d.mes, false]); }
+            } else {
+                partes.push(['SE. ', true]);
+                partes.push([nums[0], false]);
+                if (nums[1]) partes.push([' \u2013 ' + nums[1], true]);
+                partes.push([' | Años ', true]);
+                if (anios.length > 1) { partes.push([anios[0] + '\u2013', false]); partes.push([anios[anios.length - 1], true]); }
+                else partes.push([anios[0], false]);
+            }
             // F5.01 — Cada lámina declara el Tipo de Caso filtrado (Casos Individuales).
             const tipoLam = veaTipoCasoLaminaF469();
             if (tipoLam) {
@@ -17055,9 +18478,10 @@ tr.act td.barra span{background:linear-gradient(90deg,#0b7a5a,#10b981)}
                     // F5.01 — En Casos Individuales el eje se llama "N° de casos" y en
                     // el gráfico horizontal (diagnóstico) el eje de valores es X.
                     const textoEjeCasos = 'N\u00b0 de casos';
+                    const ejeCasosLam = enCasos || (typeof tabActiva !== 'undefined' && tabActiva === 'diabetes');
                     escY.title = diag
                         ? { display: false, text: '' }
-                        : { display: true, text: enCasos ? textoEjeCasos : 'N\u00b0 de Episodio', color: '#585958', font: { size: 17, family: 'Arial', weight: '700' }, padding: 8 };
+                        : { display: true, text: ejeCasosLam ? textoEjeCasos : 'N\u00b0 de Episodio', color: '#585958', font: { size: 17, family: 'Arial', weight: '700' }, padding: 8 };
                     escY.afterFit = escala => { escala.width = diag ? anchoCatDiag : ((mes || sem) ? 93 : 103); };
                 }
                 const escX = opciones.scales.x;
@@ -17065,7 +18489,8 @@ tr.act td.barra span{background:linear-gradient(90deg,#0b7a5a,#10b981)}
                     escX.ticks = { ...(escX.ticks || {}), color: '#585958', font: { size: 17, family: 'Arial', weight: '400' }, maxRotation: 0, minRotation: 0, padding: mes ? -4 : (sem ? 5 : (escX.ticks && escX.ticks.padding)) };
                 if (sem) { escX.ticks.autoSkip = false; escX.ticks.callback = function (valor, indice) { const t = this.getLabelForValue(valor); const se = Number(String(t).replace(/\D/g, '')); return (indice % 4 === 0 && se) ? String(se) : ''; }; }
                     if (diag) {
-                        escX.title = { display: true, text: enCasos ? 'N\u00b0 de casos' : 'N\u00b0 de Episodio', color: '#585958', font: { size: 17, family: 'Arial', weight: '700' }, padding: 8 };
+                        const ejeCasosDiag = enCasos || (typeof tabActiva !== 'undefined' && tabActiva === 'diabetes');
+                        escX.title = { display: true, text: ejeCasosDiag ? 'N\u00b0 de casos' : 'N\u00b0 de Episodio', color: '#585958', font: { size: 17, family: 'Arial', weight: '700' }, padding: 8 };
                     }
                     escX.grid = { ...(escX.grid || {}), display: false };
                     escX.border = { display: false };
@@ -17241,9 +18666,12 @@ tr.act td.barra span{background:linear-gradient(90deg,#0b7a5a,#10b981)}
                 veaDibujarBloqueLaminaF469(ctx, cfg.con, lectura.conclusion, 806);
             }
             const evs = { EDAs: 'EDAs Acuosas', IRAs: 'IRAs', SOBA: 'SOBA', Febriles: 'Febriles' };
+            const programasCap = { soat: 'SOAT', vih: 'VIH', tbc: 'TBC', iass: 'IAAS', diabetes: 'DIABETES' };
             let evCap = salaInforme ? salaInforme.etiquetaEvento : (typeof tabActiva !== 'undefined' && tabActiva === 'casos')
                 ? 'Casos Individuales'
-                : ((typeof selectedEvent !== 'undefined' && evs[selectedEvent]) ? evs[selectedEvent] : 'Eventos');
+                : (typeof tabActiva !== 'undefined' && programasCap[tabActiva])
+                    ? programasCap[tabActiva]
+                    : ((typeof selectedEvent !== 'undefined' && evs[selectedEvent]) ? evs[selectedEvent] : 'Eventos');
             if (tipo !== 'Anual') evCap = evCap.charAt(0).toUpperCase() + evCap.slice(1);
             const tipoCap = tipo === 'Semana' ? 'Semanal' : tipo;
             const d = veaDatosPeriodoF469(canvas);
@@ -17260,8 +18688,30 @@ tr.act td.barra span{background:linear-gradient(90deg,#0b7a5a,#10b981)}
                 ctx.fillText(t, cx, cfg.cap.base);
                 cx += ctx.measureText(t).width;
             };
-            let saltaEvCap = false;
-            if (tipo === 'Edad') {
+            // DIABETES: caption propio, numerado segun el orden de las laminas (1..4)
+            // y centrado bajo la grafica.
+            const esDiabetesLam = typeof tabActiva !== 'undefined' && tabActiva === 'diabetes';
+            let piezasCap = null;
+            if (esDiabetesLam) {
+                const nLam = num + 1;
+                if (/distribuci[oó]n\s+por\s+sexo/i.test(titulo)) {
+                    piezasCap = [['Gráfico N.º ' + nLam + '. ', true], ['Distribución por sexo de casos de ', false], [evCap, true]];
+                } else if (/tipo\s+de\s+diabetes/i.test(titulo)) {
+                    piezasCap = [['Gráfico N.º ' + nLam + '. ', true], ['Casos por tipo de diabetes', false]];
+                } else if (/mensual/i.test(titulo)) {
+                    piezasCap = [['Gráfico N.º ' + nLam + '. ', true], ['Tendencia mensual multianual de casos de ', false], [evCap, true]];
+                } else {
+                    piezasCap = [['Gráfico N.º ' + nLam + '. ', true], ['Tendencia anual de casos de ', false], [evCap, true]];
+                }
+                piezasCap.push([', ' + anios[0] + (anios.length > 1 ? ' ' : ''), false]);
+                if (anios.length > 1) piezasCap.push(['\u2013 ' + anios[anios.length - 1], true]);
+                const anchoCap = piezasCap.reduce((s, p) => { ctx.font = (p[1] ? 'bold ' : '') + '20px Arial'; return s + ctx.measureText(p[0]).width; }, 0);
+                cx = Math.max(24, (1600 - anchoCap) / 2);
+            }
+            let saltaEvCap = !!piezasCap;
+            if (piezasCap) {
+                piezasCap.forEach(p => putC(p[0], p[1]));
+            } else if (tipo === 'Edad') {
                 putC('Tabla N.º 1. ', true);
                 putC('Comparativo ', false);
                 putC('Edad Y Año', true);
@@ -17303,6 +18753,16 @@ tr.act td.barra span{background:linear-gradient(90deg,#0b7a5a,#10b981)}
                 putC('Casos confirmados de ', false);
                 putC(evCap, true);
                 putC(' por sexo y diagn\u00f3stico', false);
+                saltaEvCap = true;
+            } else if (/distribuci[oó]n\s+por\s+sexo/i.test(titulo)) {
+                putC('Gr\u00e1fico N.\u00ba ' + (num + 1) + '. ', true);
+                putC('Distribuci\u00f3n por sexo de ', false);
+                putC(evCap, true);
+                putC(', ', false);
+            } else if (/tipo\s+de\s+diabetes/i.test(titulo)) {
+                putC('Gr\u00e1fico N.\u00ba ' + (num + 1) + '. ', true);
+                putC('Casos por tipo de diabetes', false);
+                putC(', ', false);
                 saltaEvCap = true;
             } else if (tipo === 'Diagnostico' && /notificados\s+vs\s+confirmados/i.test(titulo)) {
                 putC('Gr\u00e1fico N.\u00ba 5. ', true);
@@ -17358,9 +18818,11 @@ tr.act td.barra span{background:linear-gradient(90deg,#0b7a5a,#10b981)}
                 putC(tipoCap, true);
                 putC(tipo === 'Anual' ? ' de ' : ' De ', false);
             }
-            if (!saltaEvCap) putC(evCap, true);
-            putC(', ' + anios[0] + (anios.length > 1 ? ' ' : ''), false);
-            if (anios.length > 1) putC('\u2013 ' + anios[anios.length - 1], true);
+            if (!piezasCap) {
+                if (!saltaEvCap) putC(evCap, true);
+                putC(', ' + anios[0] + (anios.length > 1 ? ' ' : ''), false);
+                if (anios.length > 1) putC('\u2013 ' + anios[anios.length - 1], true);
+            }
             if (esSexoDiag) {
                 const fuenteSalaMed = salaInforme ? (salaInforme.fuente || 'Repositorio epidemiol\u00f3gico del Hospital de Ventanilla') : ' MINSA \u2013 CDC Per\u00fa. Sistema Notiweb ';
                 const medF = (t, bold, size) => { ctx.font = (bold ? 'bold ' : '') + size + 'px Arial'; return ctx.measureText(t).width; };
@@ -17375,7 +18837,9 @@ tr.act td.barra span{background:linear-gradient(90deg,#0b7a5a,#10b981)}
             };
             putF('Fuente', true, 20);
             putF(':', true, 18.4);
-            const fuenteSala = salaInforme ? (salaInforme.fuente || 'Repositorio epidemiológico del Hospital de Ventanilla') : ' MINSA \u2013 CDC Perú. Sistema Notiweb ';
+            const fuenteSala = salaInforme ? (salaInforme.fuente || 'Repositorio epidemiológico del Hospital de Ventanilla')
+                : esDiabetesLam ? ' Repositorio VEA del Hospital de Ventanilla (hoja DIABETES) '
+                : ' MINSA \u2013 CDC Perú. Sistema Notiweb ';
             putF(salaInforme ? ' ' + fuenteSala + ' ' : fuenteSala, false, 18.4);
             putF('| Elaboración:', true, 18.4);
             putF(' UESA, ' + new Date().getFullYear(), false, 18.4);
@@ -17594,7 +19058,7 @@ tr.act td.barra span{background:linear-gradient(90deg,#0b7a5a,#10b981)}
             const contenedor = veaContenedorModuloActivoF469();
             const canvases = [...(contenedor?.querySelectorAll('canvas[id]') || [])].filter(canvas => canvas.width > 0 && canvas.height > 0 && !canvas.closest('.hidden') && veaTarjetaParaGraficoF468(canvas));
             if (!canvases.length) { if (!opciones.silencioso) alert('Este módulo no tiene gráficos disponibles para descargar con los filtros actuales.'); return; }
-            const nombres = {dashboard:'Vigilancia Epidemiológica Activa',hospitalizados:'Hospitalizados',datos:'Datos Acumulados',casos:'Casos Individuales',soat:'SOAT',vih:'VIH',tbc:'TBC'};
+            const nombres = {dashboard:'Vigilancia Epidemiológica Activa',hospitalizados:'Hospitalizados',datos:'Datos Acumulados',casos:'Casos Individuales',soat:'SOAT',vih:'VIH',tbc:'TBC',iass:'IAAS',diabetes:'DIABETES'};
             const salaInforme = tabActiva === 'informes' && window.__veaSalaInformeFiltros;
             const modulo = salaInforme ? (salaInforme.etiquetaEvento || 'Vigilancia Epidemiológica') : (nombres[tabActiva] || 'VEA');
             const filtros = veaResumenFiltrosDescargaF469(contenedor);
@@ -17622,8 +19086,12 @@ tr.act td.barra span{background:linear-gradient(90deg,#0b7a5a,#10b981)}
                 const anio = d.anios.length ? d.anios[d.anios.length - 1] : String(new Date().getFullYear());
                 const ev = salaInforme ? salaInforme.evento : (typeof tabActiva !== 'undefined' && tabActiva === 'casos')
                     ? 'Casos_Individuales'
-                    : ((typeof selectedEvent !== 'undefined' && selectedEvent) ? selectedEvent : 'VEA');
-                let nombrePdf = 'SALA_SITUACIONAL_' + ev + '_SE_' + d.se + '_' + anio;
+                    : (typeof tabActiva !== 'undefined' && tabActiva === 'diabetes')
+                        ? 'DIABETES'
+                        : ((typeof selectedEvent !== 'undefined' && selectedEvent) ? selectedEvent : 'VEA');
+                let nombrePdf = 'SALA_SITUACIONAL_' + ev + (d.esDiabetes
+                    ? '_' + (d.mes ? 'MES_' + String(d.mes).toUpperCase() : 'ANUAL')
+                    : '_SE_' + d.se) + '_' + anio;
                 if (tabActiva === 'casos' && typeof estadoCasosIndividualesV21 !== 'undefined'
                     && estadoCasosIndividualesV21.tipo && estadoCasosIndividualesV21.tipo !== 'Todos') {
                     nombrePdf += '_TIPO_' + estadoCasosIndividualesV21.tipo;
@@ -17760,6 +19228,7 @@ tr.act td.barra span{background:linear-gradient(90deg,#0b7a5a,#10b981)}
                 // VIH y TBC se restauran desde Supabase en la sincronización posterior.
                 datosModulosIndependientes.vih = [];
                 datosModulosIndependientes.tbc = [];
+                datosModulosIndependientes.diabetes = [];
                 // IASS no existe en Supabase: se restaura desde la semilla embebida en el HTML.
                 datosModulosIndependientes.iass = [];
                 await veaAplicarSeedIass();
@@ -17880,7 +19349,8 @@ tr.act td.barra span{background:linear-gradient(90deg,#0b7a5a,#10b981)}
                 soat: datosModulosIndependientes.soat || [],
                 vih: datosModulosIndependientes.vih || [],
                 tbc: datosModulosIndependientes.tbc || [],
-                iass: datosModulosIndependientes.iass || []
+                iass: datosModulosIndependientes.iass || [],
+                diabetes: datosModulosIndependientes.diabetes || []
             };
             // Nueva carga: invalidar modelos anteriores y reconstruirlos una sola vez al finalizar.
             window.__veaModelosListosF401 = false;
@@ -17905,7 +19375,7 @@ tr.act td.barra span{background:linear-gradient(90deg,#0b7a5a,#10b981)}
             const mapa = [
                 ['edas','EDAs','vigilancia'], ['iras','IRAs','vigilancia'], ['febriles','Febriles','vigilancia'],
                 ['individual','casos','modulo'],
-                ['soat','soat','modulo'], ['vih','vih','modulo'], ['tbc','tbc','modulo']
+                ['soat','soat','modulo'], ['vih','vih','modulo'], ['tbc','tbc','modulo'], ['diabetes','diabetes','modulo']
             ];
             const cargadas = [], protegidas = [], errores = [];
             veaDuplicadosUltimaCarga = 0;
@@ -17986,7 +19456,7 @@ tr.act td.barra span{background:linear-gradient(90deg,#0b7a5a,#10b981)}
                 window.__veaHistoriaCompletaFondo = true;
                 try {
                     if (txtEstadoSupabase) txtEstadoSupabase.textContent = 'Completando historia en segundo plano…';
-                    const mapaHistoria = [['edas', 'EDAs', 'vigilancia'], ['iras', 'IRAs', 'vigilancia'], ['febriles', 'Febriles', 'vigilancia'], ['individual', 'casos', 'modulo'], ['soat', 'soat', 'modulo'], ['vih', 'vih', 'modulo'], ['tbc', 'tbc', 'modulo']];
+                    const mapaHistoria = [['edas', 'EDAs', 'vigilancia'], ['iras', 'IRAs', 'vigilancia'], ['febriles', 'Febriles', 'vigilancia'], ['individual', 'casos', 'modulo'], ['soat', 'soat', 'modulo'], ['vih', 'vih', 'modulo'], ['tbc', 'tbc', 'modulo'], ['diabetes', 'diabetes', 'modulo']];
                     for (const [tablaH, destinoH, tipoH] of mapaHistoria) {
                         try {
                             const filasH = await veaSupabaseLeerTablaCompleta(tablaH, null);
@@ -18088,7 +19558,7 @@ tr.act td.barra span{background:linear-gradient(90deg,#0b7a5a,#10b981)}
                         try { actualizarKpisVigilancia(); } catch (e) { console.warn('[VEA casos] KPI', e); }
                         try { actualizarCalculosYGraficos(); } catch (e) { console.warn('[VEA casos] gráficos', e); }
                         try {
-                            if (['soat', 'vih', 'tbc', 'iass'].includes(tabActiva)) {
+                            if (['soat', 'vih', 'tbc', 'iass', 'diabetes'].includes(tabActiva)) {
                                 if (tabActiva === 'soat') {
                                     if (soatEstadoV1.datasetRef !== datosModulosIndependientes.soat || !soatEstadoV1.filas.length) requestAnimationFrame(() => actualizarSoatV1());
                                     requestAnimationFrame(() => programaRenderVea('soat'));
@@ -18169,6 +19639,7 @@ tr.act td.barra span{background:linear-gradient(90deg,#0b7a5a,#10b981)}
                 datosModulosIndependientes.vih = respaldoRepositorioVea.vih;
                 datosModulosIndependientes.tbc = respaldoRepositorioVea.tbc;
                 datosModulosIndependientes.iass = respaldoRepositorioVea.iass;
+                datosModulosIndependientes.diabetes = respaldoRepositorioVea.diabetes || [];
                 await veaAplicarSeedIass();
                 reinicializarEstadosFiltrosTrasCargaVea();
                 if (txtEstadoSupabase) {
@@ -21819,9 +23290,10 @@ const VEA_MODULOS_PESTAÑA = {
     soat: ['soat'],
     vih: ['vih'],
     tbc: ['tbc'],
-    iass: ['iass']
+    iass: ['iass'],
+    diabetes: ['diabetes']
 };
-const VEA_CONTENEDOR_PESTANA = ['contentDashboard', 'contentDatos', 'contentCasos', 'contentHospitalizados', 'contentSoat', 'contentVih', 'contentTbc', 'contentIass'];
+const VEA_CONTENEDOR_PESTANA = ['contentDashboard', 'contentDatos', 'contentCasos', 'contentHospitalizados', 'contentSoat', 'contentVih', 'contentTbc', 'contentIass', 'contentDiabetes'];
 
 function veaAplicarPermisosModulos(sesion) {
     if (!sesion || sesion.autenticado !== true) return;
@@ -23334,7 +24806,8 @@ const ADM_MODULOS = [
     { id: 'soat', nombre: 'SOAT', color: '#22d3ee' },
     { id: 'vih', nombre: 'VIH', color: '#fb7185' },
     { id: 'tbc', nombre: 'TBC', color: '#f59e0b' },
-    { id: 'iass', nombre: 'IAAS', color: '#34d399' }
+    { id: 'iass', nombre: 'IAAS', color: '#34d399' },
+    { id: 'diabetes', nombre: 'DIABETES', color: '#22d3ee' }
 ];
 
 /* ===== VEA ADM · Pestaña PERMISOS =====

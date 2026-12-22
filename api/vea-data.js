@@ -33,7 +33,7 @@ module.exports = async function handler(req, res) {
     });
   }
 
-  const allowed = new Set(['edas', 'iras', 'febriles', 'individual', 'soat', 'vih', 'tbc', 'arbovirosis']);
+  const allowed = new Set(['edas', 'iras', 'febriles', 'individual', 'soat', 'vih', 'tbc', 'arbovirosis', 'diabetes']);
   const table = String(req.query.table || '').toLowerCase();
   if (!allowed.has(table)) return res.status(400).json({ error: 'Tabla no permitida' });
 
