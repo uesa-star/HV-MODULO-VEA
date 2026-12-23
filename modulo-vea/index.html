@@ -1412,6 +1412,15 @@ html[data-vea-theme="light"] :is(#contentDashboard,#contentHospitalizados,#conte
 html[data-vea-theme="light"] #contentDiabetes [class*="text-cyan-200"],
 html[data-vea-theme="light"] #contentDiabetes [class*="text-cyan-300"],
 html[data-vea-theme="light"] #contentDiabetes [class*="text-cyan-400"]{color:#0e7490!important}
+/* SOAT / VIH / TBC / IAAS: mismos acentos legibles en tema claro que DIABETES. */
+html[data-vea-theme="light"] :is(#contentSoat,#contentVih,#contentTbc,#contentIass) [class*="text-cyan-200"],
+html[data-vea-theme="light"] :is(#contentSoat,#contentVih,#contentTbc,#contentIass) [class*="text-cyan-300"],
+html[data-vea-theme="light"] :is(#contentSoat,#contentVih,#contentTbc,#contentIass) [class*="text-cyan-400"]{color:#0e7490!important}
+html[data-vea-theme="light"] :is(#contentSoat,#contentVih,#contentTbc,#contentIass) [class*="text-emerald-300"],
+html[data-vea-theme="light"] :is(#contentSoat,#contentVih,#contentTbc,#contentIass) [class*="text-emerald-400"]{color:#047857!important}
+html[data-vea-theme="light"] :is(#contentSoat,#contentVih,#contentTbc,#contentIass) [class*="text-rose-300"],
+html[data-vea-theme="light"] :is(#contentSoat,#contentVih,#contentTbc,#contentIass) [class*="text-rose-400"]{color:#be123c!important}
+html[data-vea-theme="light"] :is(#contentSoat,#contentVih,#contentTbc,#contentIass) [class*="text-amber-400"]{color:#b45309!important}
 /* F4.91 — Canal Endémico legible en ambos temas, sin superficies blancas fundidas. */
 #canalPanelCompartido{background:#020817;border-color:#23324a;box-shadow:0 10px 28px rgba(2,8,23,.22)}
 #canalGraficoSuperficie{padding:14px;border:1px solid #22314a;border-radius:14px;background:#071225}
@@ -3808,52 +3817,60 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
                     </div>
                 </div>
 
-                <div id="soatPanelFiltrosProfesionales" class="mt-5 rounded-2xl border border-slate-800 bg-slate-950/55 p-4" aria-label="Filtros de segmentación SOAT">
+                <div class="mt-4 flex flex-wrap items-center justify-end gap-2">
+                    <button type="button" onclick="descargarGraficosModuloVeaF469()" class="vea-btn-descargar-graficos min-h-10 whitespace-nowrap rounded-xl border border-cyan-600/50 bg-cyan-950/30 px-3 py-2 text-xs font-black text-cyan-300 transition-colors hover:bg-cyan-900/40" title="Descargar las láminas del módulo SOAT">⬇ Gráficos</button>
+                    <button id="soatTabBoletin" type="button" onclick="programaAbrirBoletinVea('soat')" class="min-h-10 whitespace-nowrap rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-black text-slate-200 transition-colors hover:bg-slate-800">📰 Boletín</button>
+                    <button type="button" onclick="descargarGraficosModuloVeaF469({ preview: true })" class="min-h-10 whitespace-nowrap rounded-xl border border-rose-700 bg-rose-700 px-3 py-2 text-xs font-black text-white transition-colors hover:bg-rose-600">🖼 Sala Situacional PDF</button>
+                </div>
+                <div id="soatPanelFiltrosProfesionales" class="mt-4 rounded-2xl border border-slate-800 bg-slate-950/55 p-4" aria-label="Filtros de segmentación SOAT">
                     <div class="flex items-start gap-3">
                         <span class="mt-0.5 text-xl text-violet-400" aria-hidden="true">▽</span>
                         <div><h4 class="text-base font-black text-slate-100">Filtros de Segmentación</h4><p class="mt-0.5 text-[10px] font-semibold text-cyan-300">Seleccione los parámetros para el recálculo automático del análisis de accidentes.</p></div>
                     </div>
-                    <div id="soatGridFiltrosProfesionales" class="mt-5 grid grid-cols-1 items-end gap-3 sm:grid-cols-2 xl:grid-cols-[repeat(3,minmax(0,1fr))_auto]">
-                        <fieldset id="soatFiltroAniosControl" class="block relative"><legend class="text-[10px] font-black uppercase tracking-wider text-slate-500">Años de análisis / Comparar</legend><button id="soatFiltroAniosBoton" type="button" onclick="soatToggleAniosV1()" aria-expanded="false" aria-controls="soatFiltroAniosPanel" class="mt-1 w-full min-h-10 bg-slate-950 border border-slate-700 hover:border-cyan-700 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs font-bold text-slate-200 focus:border-cyan-500 outline-none"><span id="soatFiltroAniosResumen" class="truncate">AÑOS: —</span><span id="soatFiltroAniosFlecha" class="text-cyan-400 shrink-0">▾</span></button><div id="soatFiltroAniosPanel" class="hidden absolute left-0 right-0 z-30 mt-1 bg-slate-950 border border-slate-700 rounded-xl shadow-2xl p-2"><div id="soatFiltroAnios" class="max-h-52 overflow-y-auto grid grid-cols-1 gap-1" aria-label="Años SOAT"></div></div></fieldset>
-                        <label class="block"><span class="text-[10px] font-black uppercase tracking-wider text-slate-500">Mes</span><select id="soatFiltroMes" onchange="actualizarFiltroSoatV1()" class="mt-1 min-h-10 w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 focus:border-cyan-500 outline-none"><option value="Todos">Todos los meses</option></select></label>
-                        <div class="flex gap-2 sm:col-span-2 xl:col-span-1">
-                            <button id="soatBtnLimpiarFiltros" type="button" onclick="limpiarFiltrosSoatV1()" class="min-h-10 flex-1 whitespace-nowrap rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-black text-slate-200 transition-colors hover:bg-slate-800">⌫ Limpiar filtros</button>
-                            <button id="soatTabBoletin" type="button" onclick="programaAbrirBoletinVea('soat')" class="min-h-10 flex-1 whitespace-nowrap rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-black text-slate-200 transition-colors hover:bg-slate-800">📰 Boletín</button>
-                        </div>
+                    <div id="soatGridFiltrosProfesionales" class="mt-5 flex flex-wrap items-end gap-3">
+                        <fieldset id="soatFiltroAniosControl" class="block relative flex-1 min-w-[220px]"><legend class="text-[10px] font-black uppercase tracking-wider text-slate-500">Años de análisis / Comparar</legend><button id="soatFiltroAniosBoton" type="button" onclick="soatToggleAniosV1()" aria-expanded="false" aria-controls="soatFiltroAniosPanel" class="mt-1 w-full min-h-10 bg-slate-950 border border-slate-700 hover:border-cyan-700 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs font-bold text-slate-200 focus:border-cyan-500 outline-none"><span id="soatFiltroAniosResumen" class="truncate">AÑOS: —</span><span id="soatFiltroAniosFlecha" class="text-cyan-400 shrink-0">▾</span></button><div id="soatFiltroAniosPanel" class="hidden absolute left-0 right-0 z-30 mt-1 bg-slate-950 border border-slate-700 rounded-xl shadow-2xl p-2"><div id="soatFiltroAnios" class="max-h-52 overflow-y-auto grid grid-cols-1 gap-1" aria-label="Años SOAT"></div></div></fieldset>
+                        <label class="block flex-1 min-w-[180px]"><span class="text-[10px] font-black uppercase tracking-wider text-slate-500">Mes</span><select id="soatFiltroMes" onchange="actualizarFiltroSoatV1()" class="mt-1 min-h-10 w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 focus:border-cyan-500 outline-none"><option value="Todos">Todos los meses</option></select></label>
                     </div>
-                    <p id="soatResumenFiltrosProfesionales" class="mt-3 text-[10px] font-semibold text-slate-500">Filtros activos · Sin datos disponibles</p>
+                    <div class="mt-4 flex flex-wrap items-center gap-3">
+                        <button id="soatBtnLimpiarFiltros" type="button" onclick="limpiarFiltrosSoatV1()" class="min-h-10 whitespace-nowrap rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-black text-slate-200 transition-colors hover:bg-slate-800">⌫ Limpiar filtros</button>
+                        <p id="soatResumenFiltrosProfesionales" class="text-[10px] font-semibold text-slate-500">Filtros activos · Sin datos disponibles</p>
+                    </div>
                 </div>
             </section>
 
-            <div id="soatVistaKpis">
+            <div id="soatVistaKpis" class="space-y-4">
             <section id="soatKpisCuatro" class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Cuatro indicadores principales SOAT">
-                <article class="relative min-h-[164px] rounded-xl border border-slate-800 bg-slate-950 p-4 shadow-sm">
-                    <div class="pr-12 text-[10px] font-black uppercase tracking-wider text-slate-400">Total histórico ingresados</div>
-                    <span class="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-xl border border-blue-800/70 bg-blue-950 text-cyan-400" aria-hidden="true"><svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6m3-3h-6"/></svg></span>
-                    <div id="soatKpiHistoricoPeriodo" class="mt-0 text-xs font-black text-indigo-400">—</div>
-                    <div id="soatKpiHistorico" class="mt-2 text-3xl font-black text-slate-100">0</div>
-                    <div class="absolute bottom-4 left-4 text-xs text-slate-500">Todos los años</div>
+                <article class="relative min-h-[130px] overflow-hidden rounded-xl border border-slate-800 bg-slate-950 p-4 shadow-sm">
+                    <span class="absolute left-0 top-4 bottom-4 w-[3px] rounded bg-cyan-400" aria-hidden="true"></span>
+                    <div class="pl-3">
+                        <div class="text-[10px] font-black uppercase tracking-wider text-cyan-300">Total histórico</div>
+                        <div id="soatKpiHistorico" class="mt-2 text-3xl font-black text-slate-100">0</div>
+                        <div id="soatKpiHistoricoPeriodo" class="mt-2 text-[11px] font-semibold text-slate-500">—</div>
+                    </div>
                 </article>
-                <article class="relative min-h-[164px] rounded-xl border border-slate-800 bg-slate-950 p-4 shadow-sm">
-                    <div class="pr-12 text-[10px] font-black uppercase tracking-wider text-slate-400">Casos según filtros</div>
-                    <span class="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-xl border border-blue-800/70 bg-blue-950 text-cyan-400" aria-hidden="true"><svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z"/></svg></span>
-                    <div id="soatKpiTotalAnios" class="mt-0 text-xs font-black text-emerald-400">—</div>
-                    <div id="soatKpiTotal" class="mt-2 text-3xl font-black text-slate-100">0</div>
-                    <div class="absolute bottom-4 left-4 text-xs text-slate-500">Años seleccionados</div>
+                <article class="relative min-h-[130px] overflow-hidden rounded-xl border border-slate-800 bg-slate-950 p-4 shadow-sm">
+                    <span class="absolute left-0 top-4 bottom-4 w-[3px] rounded bg-emerald-400" aria-hidden="true"></span>
+                    <div class="pl-3">
+                        <div class="text-[10px] font-black uppercase tracking-wider text-emerald-400">Casos según filtros</div>
+                        <div id="soatKpiTotal" class="mt-2 text-3xl font-black text-slate-100">0</div>
+                        <div id="soatKpiTotalAnios" class="mt-2 truncate text-[11px] font-semibold text-slate-500">—</div>
+                    </div>
                 </article>
-                <article class="relative min-h-[164px] rounded-xl border border-slate-800 bg-slate-950 p-4 shadow-sm">
-                    <div class="pr-12 text-[10px] font-black uppercase tracking-wider text-slate-400">Casos registrados</div>
-                    <span class="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-xl border border-blue-800/70 bg-blue-950 text-cyan-400" aria-hidden="true"><svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
-                    <div id="soatKpiRegistradosAnio" class="mt-0 text-xs font-black text-rose-400">—</div>
-                    <div id="soatKpiRegistrados" class="mt-2 text-3xl font-black text-slate-100">0</div>
-                    <div id="soatKpiRegistradosDetalle" class="absolute bottom-4 left-4 text-xs text-slate-500">Mes · Año activo</div>
+                <article class="relative min-h-[130px] overflow-hidden rounded-xl border border-slate-800 bg-slate-950 p-4 shadow-sm">
+                    <span class="absolute left-0 top-4 bottom-4 w-[3px] rounded bg-rose-400" aria-hidden="true"></span>
+                    <div class="pl-3">
+                        <div class="text-[10px] font-black uppercase tracking-wider text-rose-400">Casos · año activo <span id="soatKpiRegistradosAnio">—</span></div>
+                        <div id="soatKpiRegistrados" class="mt-2 text-3xl font-black text-slate-100">0</div>
+                        <div id="soatKpiRegistradosDetalle" class="mt-2 text-[11px] font-semibold text-slate-500">Mes · Año activo</div>
+                    </div>
                 </article>
-                <article class="relative min-h-[164px] rounded-xl border border-slate-800 bg-slate-950 p-4 shadow-sm">
-                    <div class="pr-12 text-[10px] font-black uppercase tracking-wider text-slate-400">Grupo etario</div>
-                    <span class="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-xl border border-blue-800/70 bg-blue-950 text-cyan-400" aria-hidden="true"><svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
-                    <div id="soatKpiEdadAnio" class="mt-0 text-xs font-black text-amber-400">—</div>
-                    <div id="soatKpiEdad" class="mt-2 text-2xl font-black text-orange-400">—</div>
-                    <div id="soatKpiEdadDetalle" class="absolute bottom-4 left-4 text-xs text-slate-500">0 casos · Mayor concentración</div>
+                <article class="relative min-h-[130px] overflow-hidden rounded-xl border border-slate-800 bg-slate-950 p-4 shadow-sm">
+                    <span class="absolute left-0 top-4 bottom-4 w-[3px] rounded bg-amber-400" aria-hidden="true"></span>
+                    <div class="pl-3">
+                        <div class="text-[10px] font-black uppercase tracking-wider text-amber-400">Grupo etario <span id="soatKpiEdadAnio">—</span></div>
+                        <div id="soatKpiEdad" class="mt-2 text-2xl font-black text-slate-100">—</div>
+                        <div id="soatKpiEdadDetalle" class="mt-2 text-[11px] font-semibold text-slate-500">0 casos · Mayor concentración</div>
+                    </div>
                 </article>
             </section>
 
@@ -3864,6 +3881,18 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
                 <article class="bg-slate-950 border border-slate-800 rounded-2xl p-4"><h4 class="text-sm font-black text-slate-100">Casos SOAT por Sexo</h4><p class="text-[10px] text-slate-500 mt-1">Categorías presentes en SEXO.</p><div class="relative h-64 mt-3"><canvas id="soatChartSexo"></canvas><div id="soatEstadoSexo" class="absolute inset-0 hidden items-center justify-center text-xs text-slate-500">Sin datos.</div></div></article>
                 <article class="bg-slate-950 border border-slate-800 rounded-2xl p-4"><h4 class="text-sm font-black text-slate-100">Accidentes según Hora de Ocurrencia</h4><p class="text-[10px] text-slate-500 mt-1">Rangos calculados exclusivamente desde HOR_ACCID.</p><div class="relative h-64 mt-3"><canvas id="soatChartHora"></canvas><div id="soatEstadoHora" class="absolute inset-0 hidden items-center justify-center text-xs text-slate-500">Sin datos.</div></div></article>
                 <article class="bg-slate-950 border border-slate-800 rounded-2xl p-4"><h4 class="text-sm font-black text-slate-100">Lugar del Accidente (Distrito)</h4><p class="text-[10px] text-slate-500 mt-1">Top 15 distritos donde ocurrió el accidente (DIST_ACC).</p><div class="relative h-64 mt-3"><canvas id="soatChartLugar"></canvas><div id="soatEstadoLugar" class="absolute inset-0 hidden items-center justify-center text-xs text-slate-500">Sin datos.</div></div></article>
+            </section>
+            <section class="bg-slate-950 border border-slate-800 rounded-2xl p-4">
+                <div class="flex flex-wrap items-start justify-between gap-2">
+                    <div><h4 class="text-sm font-black text-slate-100">Tabla comparativa por año</h4><p class="text-[10px] text-slate-500 mt-1">Casos por sexo según los filtros activos</p></div>
+                    <span class="text-[10px] font-semibold text-slate-500">Años seleccionados</span>
+                </div>
+                <div class="mt-3 overflow-x-auto">
+                    <table class="w-full min-w-[720px] border-collapse text-left text-xs">
+                        <thead id="soatTablaComparativaHead"></thead>
+                        <tbody id="soatTablaComparativaBody"></tbody>
+                    </table>
+                </div>
             </section>
             </div>
 
@@ -13492,18 +13521,82 @@ const veaMetricasPrimerIngresoF402 = window.veaMetricasPrimerIngresoF402 || {};
             const anioActivo = soatEstadoV1.seleccionAnios.length ? Math.max(...soatEstadoV1.seleccionAnios) : Math.max(...soatEstadoV1.filas.map(f=>f.anio).filter(Number.isFinite));
             const filasAnio = filtrados.filter(f=>f.anio===anioActivo);
             const aniosHistoricos=soatEstadoV1.aniosDisponibles;
-            const historico=document.getElementById('soatKpiHistorico');if(historico)historico.textContent=soatEstadoV1.filas.length.toLocaleString();
-            const historicoPeriodo=document.getElementById('soatKpiHistoricoPeriodo');if(historicoPeriodo)historicoPeriodo.textContent=aniosHistoricos.length?`${aniosHistoricos[0]} – ${aniosHistoricos.at(-1)}`:'Sin datos';
-            const aniosSeleccionados=document.getElementById('soatKpiTotalAnios');if(aniosSeleccionados)aniosSeleccionados.textContent=soatEstadoV1.seleccionAnios.length?soatEstadoV1.seleccionAnios.slice().sort((a,b)=>a-b).join(' · '):'Ningún año';
-            const total=document.getElementById('soatKpiTotal');if(total)total.textContent=filtrados.length.toLocaleString();
-            const registrados=document.getElementById('soatKpiRegistrados');if(registrados)registrados.textContent=filasAnio.length.toLocaleString();
-            const registradosAnio=document.getElementById('soatKpiRegistradosAnio');if(registradosAnio)registradosAnio.textContent=Number.isFinite(anioActivo)?String(anioActivo):'Sin año activo';
-            const mesActivo=soatEstadoV1.mes==='Todos'?'Todos los meses':(SOAT_MESES_V1[Number(soatEstadoV1.mes)-1]||'Mes activo');
-            const registradosDetalle=document.getElementById('soatKpiRegistradosDetalle');if(registradosDetalle)registradosDetalle.textContent=`${mesActivo} · Año activo`;
+            const aniosSel=soatEstadoV1.seleccionAnios.slice().sort((a,b)=>a-b);
+            const historico=document.getElementById('soatKpiHistorico');if(historico)historico.textContent=soatEstadoV1.filas.length.toLocaleString('es-PE');
+            const historicoPeriodo=document.getElementById('soatKpiHistoricoPeriodo');if(historicoPeriodo)historicoPeriodo.textContent=aniosHistoricos.length?`${aniosHistoricos[0]} – ${aniosHistoricos.at(-1)} · Todos los años`:'Sin datos';
+            const aniosSeleccionados=document.getElementById('soatKpiTotalAnios');if(aniosSeleccionados)aniosSeleccionados.textContent=aniosSel.length?`${aniosSel.join(' · ')} · ${aniosSel.length} año${aniosSel.length===1?'':'s'}`:'Ningún año';
+            const total=document.getElementById('soatKpiTotal');if(total)total.textContent=filtrados.length.toLocaleString('es-PE');
+            const registrados=document.getElementById('soatKpiRegistrados');if(registrados)registrados.textContent=filasAnio.length.toLocaleString('es-PE');
+            const registradosAnio=document.getElementById('soatKpiRegistradosAnio');if(registradosAnio)registradosAnio.textContent=Number.isFinite(anioActivo)?String(anioActivo):'—';
+            const mesesConDatos=filasAnio.map(f=>Number(f.mes)).filter(m=>Number.isInteger(m)&&m>=1&&m<=12);
+            const ultimoMes=mesesConDatos.length?Math.max(...mesesConDatos):null;
+            let detalleRegistrados='Sin casos';
+            if(Number.isFinite(anioActivo)){
+                detalleRegistrados=soatEstadoV1.mes!=='Todos'
+                    ? `Mes ${SOAT_MESES_V1[Number(soatEstadoV1.mes)-1]||soatEstadoV1.mes} · Año ${anioActivo}`
+                    : (ultimoMes!==null?`Hasta ${SOAT_MESES_V1[ultimoMes-1].toLowerCase()} ${anioActivo}`:`Año ${anioActivo}`);
+            }
+            const registradosDetalle=document.getElementById('soatKpiRegistradosDetalle');if(registradosDetalle)registradosDetalle.textContent=detalleRegistrados;
             const edadPrincipal=soatConteoV1(filasAnio,'grupoEdad',SOAT_GRUPOS_EDAD_V1)[0];
-            const edadAnio=document.getElementById('soatKpiEdadAnio');if(edadAnio)edadAnio.textContent=Number.isFinite(anioActivo)?String(anioActivo):'Sin año activo';
+            const edadAnio=document.getElementById('soatKpiEdadAnio');if(edadAnio)edadAnio.textContent=Number.isFinite(anioActivo)?String(anioActivo):'—';
             const ke=document.getElementById('soatKpiEdad');if(ke)ke.textContent=edadPrincipal?.[0]||'—';
-            const ked=document.getElementById('soatKpiEdadDetalle');if(ked)ked.textContent=edadPrincipal?`${edadPrincipal[1].toLocaleString()} casos · Mayor concentración`:'0 casos · Mayor concentración';
+            const ked=document.getElementById('soatKpiEdadDetalle');if(ked)ked.textContent=edadPrincipal?`${edadPrincipal[1].toLocaleString('es-PE')} casos · Mayor concentración`:'0 casos · Mayor concentración';
+        }
+
+        function soatRenderTablaComparativaVea(filtrados) {
+            const thead=document.getElementById('soatTablaComparativaHead');
+            const tbody=document.getElementById('soatTablaComparativaBody');
+            if(!thead||!tbody)return;
+            const anios=soatEstadoV1.seleccionAnios.slice().sort((a,b)=>a-b);
+            const anioActivo=anios.length?anios[anios.length-1]:null;
+            if(!anios.length){
+                thead.innerHTML='<tr class="border-b border-slate-800 text-slate-500"><th class="py-2 pr-3 font-black">Año</th><th class="py-2 px-3 text-right font-black">Total</th></tr>';
+                tbody.innerHTML='<tr><td colspan="2" class="py-4 text-slate-500">Seleccione al menos un año de análisis.</td></tr>';
+                return;
+            }
+            if(!filtrados.length){
+                thead.innerHTML='<tr class="border-b border-slate-800 text-slate-500"><th class="py-2 pr-3 font-black">Año</th><th class="py-2 px-3 text-right font-black">Total</th><th class="py-2 pl-3 text-right font-black">% del total</th></tr>';
+                tbody.innerHTML='<tr><td colspan="3" class="py-4 text-slate-500">Sin casos para los filtros seleccionados.</td></tr>';
+                return;
+            }
+            const norm=s=>diabetesNormalizarSexoVea(s);
+            const orden=['Femenino','Masculino','No especificado'];
+            const setSexos=new Set(filtrados.map(f=>norm(f.sexo)));
+            const sexos=[
+                ...orden.filter(s=>setSexos.has(s)),
+                ...[...setSexos].filter(s=>!orden.includes(s)).sort((a,b)=>String(a).localeCompare(String(b),'es'))
+            ];
+            const total=filtrados.length;
+            thead.innerHTML=`<tr class="border-b border-slate-800 text-slate-500">
+                <th class="py-2 pr-3 font-black">Año</th>
+                <th class="py-2 px-3 text-right font-black">Total</th>
+                ${sexos.map(s=>`<th class="whitespace-nowrap px-3 py-2 text-right font-black">Sexo: ${boletinEscVea(s)}</th>`).join('')}
+                <th class="whitespace-nowrap py-2 pl-3 text-right font-black">% del total</th>
+            </tr>`;
+            const celdasSexo=(filas,cls)=>{
+                const mapa=new Map();
+                filas.forEach(f=>{const s=norm(f.sexo);mapa.set(s,(mapa.get(s)||0)+1);});
+                return sexos.map(s=>`<td class="px-3 py-2 text-right ${cls}">${(mapa.get(s)||0).toLocaleString('es-PE')}</td>`).join('');
+            };
+            const filas=anios.map(a=>{
+                const filasA=filtrados.filter(f=>f.anio===a);
+                const totalA=filasA.length;
+                const activo=a===anioActivo;
+                const cls=activo?'text-cyan-200 font-bold':'text-slate-300';
+                return `<tr class="border-b border-slate-800 ${activo?'bg-cyan-950/25':''}">
+                    <td class="py-2 pr-3 font-black ${activo?'text-cyan-300':'text-slate-200'}">${activo?'▸ ':''}${a}</td>
+                    <td class="px-3 py-2 text-right font-black text-slate-100">${totalA.toLocaleString('es-PE')}</td>
+                    ${celdasSexo(filasA,cls)}
+                    <td class="py-2 pl-3 text-right text-slate-400">${total?((totalA/total)*100).toFixed(1):'0.0'}%</td>
+                </tr>`;
+            }).join('');
+            const filaTotal=`<tr class="border-t-2 border-slate-700 font-black">
+                <td class="py-2 pr-3 text-slate-100">Total</td>
+                <td class="px-3 py-2 text-right text-cyan-300">${total.toLocaleString('es-PE')}</td>
+                ${celdasSexo(filtrados,'text-slate-200')}
+                <td class="py-2 pl-3 text-right text-slate-400">100.0%</td>
+            </tr>`;
+            tbody.innerHTML=filas+filaTotal;
         }
 
         function soatChartV1(clave,canvasId,estadoId,tipo,data,options={}) {
@@ -13536,6 +13629,7 @@ const veaMetricasPrimerIngresoF402 = window.veaMetricasPrimerIngresoF402 || {};
             const rangosHora=categorias('hora',SOAT_RANGOS_HORA_V1);soatChartV1('hora','soatChartHora','soatEstadoHora','bar',{labels:rangosHora,datasets:datasets('hora',rangosHora)});
             const lugaresCat=categorias('lugar').sort((a,b)=>{const totalA=anios.reduce((s,x)=>s+(resumen.get(x).lugar.get(a)||0),0);const totalB=anios.reduce((s,x)=>s+(resumen.get(x).lugar.get(b)||0),0);return totalB-totalA;}).slice(0,15);
             soatChartV1('lugar','soatChartLugar','soatEstadoLugar','bar',{labels:lugaresCat,datasets:datasets('lugar',lugaresCat)},{indexAxis:'y',scales:{x:{beginAtZero:true,ticks:{precision:0,color:'#94a3b8'},grid:{color:'rgba(148,163,184,.08)'}},y:{ticks:{color:'#94a3b8'},grid:{display:false}}}});
+            soatRenderTablaComparativaVea(filtrados);
         }
 
         function soatFirmaVisualV1() { return [soatEstadoV1.seleccionAnios.slice().sort((a,b)=>a-b).join(','),soatEstadoV1.mes,soatEstadoV1.semana].join('|'); }
@@ -13561,6 +13655,7 @@ const veaMetricasPrimerIngresoF402 = window.veaMetricasPrimerIngresoF402 || {};
             const contAnios=document.getElementById('soatFiltroAnios'); soatEstadoV1.seleccionAnios=contAnios?[...contAnios.querySelectorAll('input[type="checkbox"]:checked')].map(o=>Number(o.value)).filter(Number.isFinite):[];
             soatEstadoV1.mes=document.getElementById('soatFiltroMes')?.value||'Todos';
             soatEstadoV1.semana=document.getElementById('soatFiltroSemana')?.value||'Todas';
+            soatCerrarAniosV1();
             soatActualizarResumenAniosV1();
             soatActualizarResumenFiltrosV92();
             soatProgramarVisualV1();
@@ -13587,10 +13682,22 @@ const veaMetricasPrimerIngresoF402 = window.veaMetricasPrimerIngresoF402 || {};
         // === MÓDULOS PROGRAMAS · SOAT · VIH · TBC · IASS (F8.00) ===
         // Dashboard genérico compartido: KPIs, gráficos, Boletín y Sala Situacional.
         const PROGRAMAS_MODULOS_VEA = {
-            soat: { nombre: 'SOAT', color: '#22d3ee', colorRgb: '34,211,238' },
-            vih:  { nombre: 'VIH',  color: '#f43f5e', colorRgb: '244,63,94' },
-            tbc:  { nombre: 'TBC',  color: '#f59e0b', colorRgb: '245,158,11' },
-            iass: { nombre: 'IAAS', color: '#34d399', colorRgb: '52,211,153' },
+            soat: {
+                nombre: 'SOAT', color: '#22d3ee', colorRgb: '34,211,238',
+                tabla: { dims: ['sexo'], desc: 'Casos por sexo según los filtros activos' }
+            },
+            vih: {
+                nombre: 'VIH', color: '#f43f5e', colorRgb: '244,63,94',
+                tabla: { dims: ['dx', 'sexo'], labels: { dx: 'Estadio clínico', sexo: 'Sexo' }, desc: 'Casos por estadio clínico y sexo' }
+            },
+            tbc: {
+                nombre: 'TBC', color: '#f59e0b', colorRgb: '245,158,11',
+                tabla: { dims: ['dx', 'sexo'], labels: { dx: 'Localización', sexo: 'Sexo' }, desc: 'Casos por localización y sexo' }
+            },
+            iass: {
+                nombre: 'IAAS', color: '#34d399', colorRgb: '52,211,153',
+                tabla: { dims: ['sexo', 'servicio', 'dispositivo'], top: { servicio: 5, dispositivo: 4 }, labels: { sexo: 'Sexo', servicio: 'Servicio', dispositivo: 'Dispositivo' }, desc: 'Casos por sexo, servicio y dispositivo' }
+            },
             diabetes: { nombre: 'DIABETES', color: '#22d3ee', colorRgb: '34,211,238' }
         };
         const PROGRAMAS_MESES_VEA = MESES_RESUMEN_ANUAL_V6B;
@@ -13678,55 +13785,69 @@ const veaMetricasPrimerIngresoF402 = window.veaMetricasPrimerIngresoF402 || {};
             const panel = document.getElementById(`progPanel${clave.charAt(0).toUpperCase() + clave.slice(1)}`);
             if (!cfg || !panel || estado.montado) return;
             const C = clave.toUpperCase();
+            const btnAccion = 'min-h-10 whitespace-nowrap rounded-xl border px-3 py-2 text-xs font-black transition-colors';
             panel.innerHTML = `
-                <div id="${clave}VistaKpis">
+                <div id="${clave}VistaKpis" class="space-y-4">
+                    <div class="flex flex-wrap items-center justify-end gap-2">
+                        <button type="button" onclick="descargarGraficosModuloVeaF469()" class="${btnAccion} vea-btn-descargar-graficos border-cyan-600/50 bg-cyan-950/30 text-cyan-300 hover:bg-cyan-900/40" title="Descargar las láminas del módulo ${cfg.nombre}">⬇ Gráficos</button>
+                        <button id="${clave}TabBoletin" type="button" onclick="programaAbrirBoletinVea('${clave}')" class="${btnAccion} border-slate-700 bg-slate-900 text-slate-200 hover:bg-slate-800">📰 Boletín</button>
+                        ${clave === 'iass' ? `<button id="${clave}TabInforme" type="button" onclick="programaAbrirInformeVea('${clave}')" class="${btnAccion} border-emerald-700 bg-emerald-950/40 text-emerald-300 hover:bg-emerald-900/50">📋 Informe IAAS</button>` : ''}
+                        <button type="button" onclick="descargarGraficosModuloVeaF469({ preview: true })" class="${btnAccion} border-rose-700 bg-rose-700 text-white hover:bg-rose-600">🖼 Sala Situacional PDF</button>
+                    </div>
                     <section id="${clave}PanelFiltros" class="rounded-2xl border border-slate-800 bg-slate-950/55 p-4 shadow-sm" aria-label="Filtros de segmentación ${cfg.nombre}">
                         <div class="flex items-start gap-3">
                             <span class="mt-0.5 text-xl text-violet-400" aria-hidden="true">▽</span>
                             <div><h4 class="text-base font-black text-slate-100">Filtros de Segmentación</h4><p class="mt-0.5 text-[10px] font-semibold" style="color:${cfg.color}">Seleccione los parámetros para el recálculo automático del análisis de ${cfg.nombre}.</p></div>
                         </div>
-                        <div class="mt-5 grid grid-cols-1 items-end gap-3 sm:grid-cols-2 xl:grid-cols-[repeat(3,minmax(0,1fr))_auto]">
-                            <fieldset id="${clave}FiltroAniosControl" class="block relative">
+                        <div class="mt-5 flex flex-wrap items-end gap-3">
+                            <fieldset id="${clave}FiltroAniosControl" class="block relative flex-1 min-w-[220px]">
                                 <legend class="text-[10px] font-black uppercase tracking-wider text-slate-500">Años de análisis / Comparar</legend>
                                 <button id="${clave}FiltroAniosBoton" type="button" onclick="programaToggleAniosVea('${clave}')" aria-expanded="false" aria-controls="${clave}FiltroAniosPanel" class="mt-1 w-full min-h-10 bg-slate-950 border border-slate-700 hover:border-cyan-700 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs font-bold text-slate-200 focus:border-cyan-500 outline-none"><span id="${clave}FiltroAniosResumen" class="truncate">AÑOS: —</span><span id="${clave}FiltroAniosFlecha" class="text-cyan-400 shrink-0">▾</span></button>
                                 <div id="${clave}FiltroAniosPanel" class="hidden absolute left-0 right-0 z-30 mt-1 bg-slate-950 border border-slate-700 rounded-xl shadow-2xl p-2"><div id="${clave}FiltroAnios" class="max-h-52 overflow-y-auto grid grid-cols-1 gap-1" aria-label="Años ${cfg.nombre}"></div></div>
                             </fieldset>
-                            <label class="block"><span class="text-[10px] font-black uppercase tracking-wider text-slate-500">Mes</span><select id="${clave}FiltroMes" onchange="programaActualizarFiltroVea('${clave}')" class="mt-1 min-h-10 w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 focus:border-cyan-500 outline-none"><option value="Todos">Todos los meses</option></select></label>
-                            <div class="flex gap-2 sm:col-span-2 xl:col-span-1">
-                                <button id="${clave}BtnLimpiarFiltros" type="button" onclick="programaLimpiarFiltrosVea('${clave}')" class="min-h-10 flex-1 whitespace-nowrap rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-black text-slate-200 transition-colors hover:bg-slate-800">⌫ Limpiar filtros</button>
-                                <button id="${clave}TabBoletin" type="button" onclick="programaAbrirBoletinVea('${clave}')" class="min-h-10 flex-1 whitespace-nowrap rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-black text-slate-200 transition-colors hover:bg-slate-800">📰 Boletín</button>
-                                ${clave === 'iass' ? `<button id="${clave}TabInforme" type="button" onclick="programaAbrirInformeVea('${clave}')" class="min-h-10 flex-1 whitespace-nowrap rounded-xl border border-emerald-700 bg-emerald-950/40 px-3 py-2 text-xs font-black text-emerald-300 transition-colors hover:bg-emerald-900/50">📋 Informe IAAS</button>` : ''}
-                            </div>
+                            <label class="block flex-1 min-w-[180px]"><span class="text-[10px] font-black uppercase tracking-wider text-slate-500">Mes</span><select id="${clave}FiltroMes" onchange="programaActualizarFiltroVea('${clave}')" class="mt-1 min-h-10 w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 focus:border-cyan-500 outline-none"><option value="Todos">Todos los meses</option></select></label>
+                            <label id="${clave}FiltroSemanaControl" class="hidden block flex-1 min-w-[180px]"><span class="text-[10px] font-black uppercase tracking-wider text-slate-500">Semana epidemiológica</span><select id="${clave}FiltroSemana" onchange="programaActualizarFiltroVea('${clave}')" class="mt-1 min-h-10 w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 focus:border-cyan-500 outline-none"><option value="Todas">Todas las semanas</option></select></label>
                         </div>
-                        <p id="${clave}ResumenFiltros" class="mt-3 text-[10px] font-semibold text-slate-500">Filtros activos · Sin datos disponibles</p>
+                        <div class="mt-4 flex flex-wrap items-center gap-3">
+                            <button id="${clave}BtnLimpiarFiltros" type="button" onclick="programaLimpiarFiltrosVea('${clave}')" class="min-h-10 whitespace-nowrap rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-black text-slate-200 transition-colors hover:bg-slate-800">⌫ Limpiar filtros</button>
+                            <p id="${clave}ResumenFiltros" class="text-[10px] font-semibold text-slate-500">Filtros activos · Sin datos disponibles</p>
+                        </div>
                     </section>
-                    <section id="${clave}KpisCuatro" class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4 mt-4" aria-label="Indicadores principales ${cfg.nombre}">
-                        <article class="relative min-h-[150px] rounded-xl border border-slate-800 bg-slate-950 p-4 shadow-sm">
-                            <div class="pr-12 text-[10px] font-black uppercase tracking-wider text-slate-400">Total histórico</div>
-                            <div id="${clave}KpiHistoricoPeriodo" class="mt-0 text-xs font-black" style="color:${cfg.color}">—</div>
-                            <div id="${clave}KpiHistorico" class="mt-2 text-3xl font-black text-slate-100">0</div>
-                            <div class="absolute bottom-4 left-4 text-xs text-slate-500">Todos los años</div>
+                    <section id="${clave}KpisCuatro" class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Indicadores principales ${cfg.nombre}">
+                        <article class="relative min-h-[130px] overflow-hidden rounded-xl border border-slate-800 bg-slate-950 p-4 shadow-sm">
+                            <span class="absolute left-0 top-4 bottom-4 w-[3px] rounded bg-cyan-400" aria-hidden="true"></span>
+                            <div class="pl-3">
+                                <div class="text-[10px] font-black uppercase tracking-wider text-cyan-300">Total histórico</div>
+                                <div id="${clave}KpiHistorico" class="mt-2 text-3xl font-black text-slate-100">0</div>
+                                <div id="${clave}KpiHistoricoPeriodo" class="mt-2 text-[11px] font-semibold text-slate-500">—</div>
+                            </div>
                         </article>
-                        <article class="relative min-h-[150px] rounded-xl border border-slate-800 bg-slate-950 p-4 shadow-sm">
-                            <div class="pr-12 text-[10px] font-black uppercase tracking-wider text-slate-400">Casos según filtros</div>
-                            <div id="${clave}KpiTotalAnios" class="mt-0 text-xs font-black text-emerald-400">—</div>
-                            <div id="${clave}KpiTotal" class="mt-2 text-3xl font-black text-slate-100">0</div>
-                            <div class="absolute bottom-4 left-4 text-xs text-slate-500">Años seleccionados</div>
+                        <article class="relative min-h-[130px] overflow-hidden rounded-xl border border-slate-800 bg-slate-950 p-4 shadow-sm">
+                            <span class="absolute left-0 top-4 bottom-4 w-[3px] rounded bg-emerald-400" aria-hidden="true"></span>
+                            <div class="pl-3">
+                                <div class="text-[10px] font-black uppercase tracking-wider text-emerald-400">Casos según filtros</div>
+                                <div id="${clave}KpiTotal" class="mt-2 text-3xl font-black text-slate-100">0</div>
+                                <div id="${clave}KpiTotalAnios" class="mt-2 truncate text-[11px] font-semibold text-slate-500">—</div>
+                            </div>
                         </article>
-                        <article class="relative min-h-[150px] rounded-xl border border-slate-800 bg-slate-950 p-4 shadow-sm">
-                            <div class="pr-12 text-[10px] font-black uppercase tracking-wider text-slate-400">Casos año activo</div>
-                            <div id="${clave}KpiAnioActivo" class="mt-0 text-xs font-black text-indigo-400">—</div>
-                            <div id="${clave}KpiAnioTotal" class="mt-2 text-3xl font-black text-slate-100">0</div>
-                            <div id="${clave}KpiAnioDetalle" class="absolute bottom-4 left-4 text-xs text-slate-500">% del total</div>
+                        <article class="relative min-h-[130px] overflow-hidden rounded-xl border border-slate-800 bg-slate-950 p-4 shadow-sm">
+                            <span class="absolute left-0 top-4 bottom-4 w-[3px] rounded bg-rose-400" aria-hidden="true"></span>
+                            <div class="pl-3">
+                                <div class="text-[10px] font-black uppercase tracking-wider text-rose-400">Casos · año activo <span id="${clave}KpiAnioActivo">—</span></div>
+                                <div id="${clave}KpiAnioTotal" class="mt-2 text-3xl font-black text-slate-100">0</div>
+                                <div id="${clave}KpiAnioDetalle" class="mt-2 text-[11px] font-semibold text-slate-500">% de los filtrados</div>
+                            </div>
                         </article>
-                        <article class="relative min-h-[150px] rounded-xl border border-slate-800 bg-slate-950 p-4 shadow-sm">
-                            <div class="pr-12 text-[10px] font-black uppercase tracking-wider text-slate-400">Mes pico</div>
-                            <div id="${clave}KpiMesPicoAnio" class="mt-0 text-xs font-black text-amber-400">—</div>
-                            <div id="${clave}KpiMesPico" class="mt-2 text-2xl font-black text-orange-400">—</div>
-                            <div id="${clave}KpiMesPicoDetalle" class="absolute bottom-4 left-4 text-xs text-slate-500">0 casos · Mayor concentración</div>
+                        <article class="relative min-h-[130px] overflow-hidden rounded-xl border border-slate-800 bg-slate-950 p-4 shadow-sm">
+                            <span class="absolute left-0 top-4 bottom-4 w-[3px] rounded bg-amber-400" aria-hidden="true"></span>
+                            <div class="pl-3">
+                                <div class="text-[10px] font-black uppercase tracking-wider text-amber-400">Mes pico <span id="${clave}KpiMesPicoAnio">—</span></div>
+                                <div id="${clave}KpiMesPico" class="mt-2 text-2xl font-black text-slate-100">—</div>
+                                <div id="${clave}KpiMesPicoDetalle" class="mt-2 text-[11px] font-semibold text-slate-500">0 casos · Mayor concentración</div>
+                            </div>
                         </article>
                     </section>
-                    <section class="grid grid-cols-1 xl:grid-cols-2 gap-4 mt-4">
+                    <section class="grid grid-cols-1 xl:grid-cols-2 gap-4">
                         <article class="bg-slate-950 border border-slate-800 rounded-2xl p-4"><h4 class="text-sm font-black text-slate-100">Comparativo por Año</h4><p class="text-[10px] text-slate-500 mt-1">Registros ${cfg.nombre} por año.</p><div class="relative h-64 mt-3"><canvas id="${clave}ChartAnual"></canvas><div id="${clave}EstadoAnual" class="absolute inset-0 hidden items-center justify-center text-xs text-slate-500">Sin datos.</div></div></article>
                         <article class="bg-slate-950 border border-slate-800 rounded-2xl p-4"><h4 class="text-sm font-black text-slate-100">Comparativo por Mes</h4><p class="text-[10px] text-slate-500 mt-1">Una línea por año; sin completar meses inexistentes.</p><div class="relative h-64 mt-3"><canvas id="${clave}ChartMensual"></canvas><div id="${clave}EstadoMensual" class="absolute inset-0 hidden items-center justify-center text-xs text-slate-500">Sin datos.</div></div></article>
                         <article id="${clave}ArticuloEdad" class="hidden bg-slate-950 border border-slate-800 rounded-2xl p-4"><h4 class="text-sm font-black text-slate-100">Casos por Grupo de Edad</h4><p class="text-[10px] text-slate-500 mt-1">Grupos: &lt;1, 1–5, 6–11, 12–17, 18–29, 30–59 y 60+.</p><div class="relative h-64 mt-3"><canvas id="${clave}ChartEdad"></canvas><div id="${clave}EstadoEdad" class="absolute inset-0 hidden items-center justify-center text-xs text-slate-500">Sin datos.</div></div></article>
@@ -13738,6 +13859,18 @@ const veaMetricasPrimerIngresoF402 = window.veaMetricasPrimerIngresoF402 || {};
                         <article id="${clave}ArticuloDensidad" class="hidden bg-slate-950 border border-slate-800 rounded-2xl p-4"><h4 class="text-sm font-black text-slate-100">Densidad de IAAS por Dispositivo (×1000 días)</h4><p class="text-[10px] text-slate-500 mt-1">Infecciones por 1000 días-dispositivo del año activo (solo filas con días de exposición).</p><div class="relative h-64 mt-3"><canvas id="${clave}ChartDensidad"></canvas><div id="${clave}EstadoDensidad" class="absolute inset-0 hidden items-center justify-center text-xs text-slate-500">Sin datos.</div></div></article>
                         <article id="${clave}ArticuloExposicion" class="hidden bg-slate-950 border border-slate-800 rounded-2xl p-4"><h4 class="text-sm font-black text-slate-100">Días-Dispositivo por Servicio</h4><p class="text-[10px] text-slate-500 mt-1">Exposición acumulada (denominador de la densidad) del año activo.</p><div class="relative h-64 mt-3"><canvas id="${clave}ChartExposicion"></canvas><div id="${clave}EstadoExposicion" class="absolute inset-0 hidden items-center justify-center text-xs text-slate-500">Sin datos.</div></div></article>
                         <article id="${clave}ArticuloTendencia" class="hidden bg-slate-950 border border-slate-800 rounded-2xl p-4"><h4 class="text-sm font-black text-slate-100">Tendencia Mensual de IAAS</h4><p class="text-[10px] text-slate-500 mt-1">Casos de IAAS y días-dispositivo por mes del año activo (eje derecho: IAAS).</p><div class="relative h-64 mt-3"><canvas id="${clave}ChartTendencia"></canvas><div id="${clave}EstadoTendencia" class="absolute inset-0 hidden items-center justify-center text-xs text-slate-500">Sin datos.</div></div></article>
+                    </section>
+                    <section class="bg-slate-950 border border-slate-800 rounded-2xl p-4">
+                        <div class="flex flex-wrap items-start justify-between gap-2">
+                            <div><h4 class="text-sm font-black text-slate-100">Tabla comparativa por año</h4><p class="text-[10px] text-slate-500 mt-1">${(cfg.tabla && cfg.tabla.desc) ? cfg.tabla.desc : `Casos ${cfg.nombre} por año según los filtros activos`}</p></div>
+                            <span class="text-[10px] font-semibold text-slate-500">Años seleccionados</span>
+                        </div>
+                        <div class="mt-3 overflow-x-auto">
+                            <table class="w-full min-w-[720px] border-collapse text-left text-xs">
+                                <thead id="${clave}TablaComparativaHead"></thead>
+                                <tbody id="${clave}TablaComparativaBody"></tbody>
+                            </table>
+                        </div>
                     </section>
                 </div>
                 <div id="${clave}VistaBoletin" class="hidden bg-slate-950 border border-slate-800 rounded-2xl p-6 shadow-sm">
@@ -13889,6 +14022,7 @@ const veaMetricasPrimerIngresoF402 = window.veaMetricasPrimerIngresoF402 || {};
                 : [];
             estado.mes = document.getElementById(`${clave}FiltroMes`)?.value || 'Todos';
             estado.semana = document.getElementById(`${clave}FiltroSemana`)?.value || 'Todas';
+            programaCerrarAniosVea(clave);
             programaActualizarResumenAniosVea(clave);
             programaActualizarResumenFiltrosVea(clave);
             programaRenderVea(clave, { soloDatos: true });
@@ -13960,19 +14094,21 @@ const veaMetricasPrimerIngresoF402 = window.veaMetricasPrimerIngresoF402 || {};
             const total = registros.length;
 
             const hp = document.getElementById(`${clave}KpiHistoricoPeriodo`);
-            if (hp) hp.textContent = anios.length ? `${anios[0]} – ${anios[anios.length - 1]}` : 'Sin datos';
+            if (hp) hp.textContent = anios.length ? `${anios[0]} – ${anios[anios.length - 1]} · Todos los años` : 'Sin datos';
             const h = document.getElementById(`${clave}KpiHistorico`);
-            if (h) h.textContent = total.toLocaleString();
+            if (h) h.textContent = total.toLocaleString('es-PE');
 
             const ta = document.getElementById(`${clave}KpiTotalAnios`);
-            if (ta) ta.textContent = estado.seleccionAnios.length ? estado.seleccionAnios.slice().sort((a, b) => a - b).join(' · ') : 'Ningún año';
+            if (ta) ta.textContent = estado.seleccionAnios.length
+                ? `${estado.seleccionAnios.slice().sort((a, b) => a - b).join(' · ')} · ${estado.seleccionAnios.length} año${estado.seleccionAnios.length === 1 ? '' : 's'}`
+                : 'Ningún año';
             const tt = document.getElementById(`${clave}KpiTotal`);
-            if (tt) tt.textContent = filtrados.length.toLocaleString();
+            if (tt) tt.textContent = filtrados.length.toLocaleString('es-PE');
 
             const aa = document.getElementById(`${clave}KpiAnioActivo`);
-            if (aa) aa.textContent = Number.isFinite(anioActivo) ? String(anioActivo) : 'Sin año activo';
+            if (aa) aa.textContent = Number.isFinite(anioActivo) ? String(anioActivo) : '';
             const at = document.getElementById(`${clave}KpiAnioTotal`);
-            if (at) at.textContent = delAnio.length.toLocaleString();
+            if (at) at.textContent = delAnio.length.toLocaleString('es-PE');
             const ad = document.getElementById(`${clave}KpiAnioDetalle`);
             if (ad) ad.textContent = filtrados.length ? `${((delAnio.length / filtrados.length) * 100).toFixed(1)}% de los filtrados` : '0% de los filtrados';
 
@@ -13986,7 +14122,7 @@ const veaMetricasPrimerIngresoF402 = window.veaMetricasPrimerIngresoF402 || {};
             const mp = document.getElementById(`${clave}KpiMesPico`);
             if (mp) mp.textContent = mesPico || '—';
             const mpd = document.getElementById(`${clave}KpiMesPicoDetalle`);
-            if (mpd) mpd.textContent = mesPico ? `${mesPicoVal.toLocaleString()} casos · Mayor concentración` : '0 casos · Mayor concentración';
+            if (mpd) mpd.textContent = mesPico ? `${mesPicoVal.toLocaleString('es-PE')} casos · Mayor concentración` : '0 casos · Mayor concentración';
             const mpa = document.getElementById(`${clave}KpiMesPicoAnio`);
             if (mpa) mpa.textContent = Number.isFinite(anioActivo) ? String(anioActivo) : '—';
 
@@ -14270,15 +14406,10 @@ const veaMetricasPrimerIngresoF402 = window.veaMetricasPrimerIngresoF402 || {};
         }
         window.iassRenderExtrasVea = iassRenderExtrasVea;
 
-        function programaRenderChartsComparativoVea(clave, filtrados) {
-            const cfg = PROGRAMAS_MODULOS_VEA[clave];
+        function programaDimsResueltasVea(clave, registros) {
             const comp = PROGRAMAS_COMPARATIVOS_VEA[clave];
-            const estado = programaEstadoVea(clave);
-            const registros = programaRegistrosVea(clave);
-            const anios = estado.seleccionAnios.slice().sort((a, b) => a - b);
-            const paleta = PROGRAMA_PALETA_COMPARATIVA_VEA;
-
-            const dims = comp.dims.map(dim => {
+            if (!comp) return [];
+            return comp.dims.map(dim => {
                 let valor;
                 if (dim.canon) {
                     valor = r => dim.extraer(programaValorCanonicoVea(r, dim.canon));
@@ -14288,6 +14419,17 @@ const veaMetricasPrimerIngresoF402 = window.veaMetricasPrimerIngresoF402 || {};
                 }
                 return { ...dim, valor };
             });
+        }
+
+        function programaRenderChartsComparativoVea(clave, filtrados) {
+            const cfg = PROGRAMAS_MODULOS_VEA[clave];
+            const comp = PROGRAMAS_COMPARATIVOS_VEA[clave];
+            const estado = programaEstadoVea(clave);
+            const registros = programaRegistrosVea(clave);
+            const anios = estado.seleccionAnios.slice().sort((a, b) => a - b);
+            const paleta = PROGRAMA_PALETA_COMPARATIVA_VEA;
+
+            const dims = programaDimsResueltasVea(clave, registros);
 
             const resumen = new Map(anios.map(a => [a, {
                 total: 0, mes: Array(12).fill(0), mesObservado: new Set(),
@@ -14365,6 +14507,81 @@ const veaMetricasPrimerIngresoF402 = window.veaMetricasPrimerIngresoF402 || {};
             });
 
             if (clave === 'iass') iassRenderExtrasVea(clave, filtrados);
+        }
+
+        const PROGRAMA_TABLA_ETIQUETAS_VEA = { sexo: 'Sexo', dx: 'Diagnóstico', servicio: 'Servicio', dispositivo: 'Dispositivo', edad: 'Edad', lugar: 'Lugar' };
+
+        function programaRenderTablaComparativaVea(clave, filtrados) {
+            const cfg = PROGRAMAS_MODULOS_VEA[clave];
+            const thead = document.getElementById(`${clave}TablaComparativaHead`);
+            const tbody = document.getElementById(`${clave}TablaComparativaBody`);
+            if (!cfg || !thead || !tbody) return;
+            const estado = programaEstadoVea(clave);
+            const registros = programaRegistrosVea(clave);
+            const anios = estado.seleccionAnios.slice().sort((a, b) => a - b);
+            const anioActivo = anios.length ? anios[anios.length - 1] : null;
+            const tabla = cfg.tabla || {};
+            const todasDims = programaDimsResueltasVea(clave, registros);
+            const dims = (tabla.dims || todasDims.map(d => d.id))
+                .map(id => todasDims.find(d => d.id === id))
+                .filter(Boolean);
+            if (!anios.length) {
+                thead.innerHTML = '<tr class="border-b border-slate-800 text-slate-500"><th class="py-2 pr-3 font-black">Año</th><th class="py-2 px-3 text-right font-black">Total</th></tr>';
+                tbody.innerHTML = '<tr><td colspan="2" class="py-4 text-slate-500">Seleccione al menos un año de análisis.</td></tr>';
+                return;
+            }
+            if (!filtrados.length) {
+                thead.innerHTML = '<tr class="border-b border-slate-800 text-slate-500"><th class="py-2 pr-3 font-black">Año</th><th class="py-2 px-3 text-right font-black">Total</th><th class="py-2 pl-3 text-right font-black">% del total</th></tr>';
+                tbody.innerHTML = '<tr><td colspan="3" class="py-4 text-slate-500">Sin casos para los filtros seleccionados.</td></tr>';
+                return;
+            }
+            const totalesPorDim = dims.map(() => new Map());
+            filtrados.forEach(r => {
+                dims.forEach((d, i) => {
+                    const v = d.valor(r);
+                    if (v) totalesPorDim[i].set(v, (totalesPorDim[i].get(v) || 0) + 1);
+                });
+            });
+            const columnas = dims.map((d, i) => {
+                const mapa = totalesPorDim[i];
+                const tope = (tabla.top && tabla.top[d.id]) || d.top || 8;
+                const cats = (d.cats && d.cats.length)
+                    ? d.cats.filter(c => mapa.has(c))
+                    : [...mapa.keys()].sort((a, b) => (mapa.get(b) || 0) - (mapa.get(a) || 0)).slice(0, tope);
+                const etiqueta = (tabla.labels && tabla.labels[d.id]) || PROGRAMA_TABLA_ETIQUETAS_VEA[d.id] || d.sfx || d.id;
+                return { dim: d, cats, etiqueta };
+            });
+            const total = filtrados.length;
+            thead.innerHTML = `<tr class="border-b border-slate-800 text-slate-500">
+                <th class="py-2 pr-3 font-black">Año</th>
+                <th class="py-2 px-3 text-right font-black">Total</th>
+                ${columnas.map(c => c.cats.map(cat => `<th class="whitespace-nowrap px-3 py-2 text-right font-black">${boletinEscVea(c.etiqueta)}: ${boletinEscVea(cat)}</th>`).join('')).join('')}
+                <th class="whitespace-nowrap py-2 pl-3 text-right font-black">% del total</th>
+            </tr>`;
+            const celdasAnio = (filas, anioCls, activo) => columnas.map(c => {
+                const mapa = new Map();
+                filas.forEach(r => { const v = c.dim.valor(r); if (v) mapa.set(v, (mapa.get(v) || 0) + 1); });
+                return c.cats.map(cat => `<td class="px-3 py-2 text-right ${anioCls}">${(mapa.get(cat) || 0).toLocaleString('es-PE')}</td>`).join('');
+            }).join('');
+            const filas = anios.map(a => {
+                const filasA = filtrados.filter(r => programaAnioRegistroVea(r) === a);
+                const totalA = filasA.length;
+                const activo = a === anioActivo;
+                const cls = activo ? 'text-cyan-200 font-bold' : 'text-slate-300';
+                return `<tr class="border-b border-slate-800 ${activo ? 'bg-cyan-950/25' : ''}">
+                    <td class="py-2 pr-3 font-black ${activo ? 'text-cyan-300' : 'text-slate-200'}">${activo ? '▸ ' : ''}${a}</td>
+                    <td class="px-3 py-2 text-right font-black text-slate-100">${totalA.toLocaleString('es-PE')}</td>
+                    ${celdasAnio(filasA, cls, activo)}
+                    <td class="py-2 pl-3 text-right text-slate-400">${total ? ((totalA / total) * 100).toFixed(1) : '0.0'}%</td>
+                </tr>`;
+            }).join('');
+            const filaTotal = `<tr class="border-t-2 border-slate-700 font-black">
+                <td class="py-2 pr-3 text-slate-100">Total</td>
+                <td class="px-3 py-2 text-right text-cyan-300">${total.toLocaleString('es-PE')}</td>
+                ${celdasAnio(filtrados, 'text-slate-200', false)}
+                <td class="py-2 pl-3 text-right text-slate-400">100.0%</td>
+            </tr>`;
+            tbody.innerHTML = filas + filaTotal;
         }
 
         function programaRenderChartsVea(clave, filtrados) {
@@ -14517,6 +14734,7 @@ const veaMetricasPrimerIngresoF402 = window.veaMetricasPrimerIngresoF402 || {};
             const filtrados = programaFiltrarVea(clave);
             programaRenderKpisVea(clave, filtrados);
             programaRenderChartsVea(clave, filtrados);
+            programaRenderTablaComparativaVea(clave, filtrados);
             programaRenderSalaVea(clave, filtrados);
             programaActualizarResumenFiltrosVea(clave);
             programaVistaVea(clave, estado.vista || 'kpis');
@@ -17645,7 +17863,7 @@ tr.act td.barra span{background:linear-gradient(90deg,#0b7a5a,#10b981)}
         function veaResumenFiltrosDescargaF469(contenedor) {
             const sala = tabActiva === 'informes' && window.__veaSalaInformeFiltros;
             if (sala) return `Evento: ${sala.etiquetaEvento} · Años: ${sala.anios.join(', ')} · S.E. ${sala.se}${sala.seReal ? '' : ' (referencial por mes)'}`;
-            const resumen = contenedor?.querySelector('#ciResumenFiltros, #resumenFiltrosDatosAcumulados, #resumenFiltrosDatosAcumuladosV6B, #diabetesResumenFiltros');
+            const resumen = contenedor?.querySelector('#ciResumenFiltros, #resumenFiltrosDatosAcumulados, #resumenFiltrosDatosAcumuladosV6B, #diabetesResumenFiltros, #soatResumenFiltrosProfesionales, #vihResumenFiltros, #tbcResumenFiltros, #iassResumenFiltros');
             if (resumen?.textContent?.trim()) return resumen.textContent.trim();
             const valores = [...document.querySelectorAll('#filtrosVigilancia select')]
                 .map(select => select.options[select.selectedIndex]?.textContent?.trim()).filter(Boolean);
